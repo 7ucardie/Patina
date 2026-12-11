@@ -6,7 +6,7 @@
       "repo": "7ucardie/Redline",
       "binary": "redline",
       "description": "Processes: what is running and what it is doing",
-      "min_patina": "0.1.0",
+      "min_patina": "0.2.0",
       "protocol": 1,
       "module": false
     },
@@ -15,7 +15,7 @@
       "repo": "7ucardie/RustDU",
       "binary": "rustdu",
       "description": "Disk: where the space went",
-      "min_patina": "0.1.0",
+      "min_patina": "0.2.0",
       "protocol": 1,
       "module": false
     },
@@ -24,7 +24,7 @@
       "repo": "evandervecht/hangar",
       "binary": "hangar",
       "description": "Projects: every AI coding project on this machine",
-      "min_patina": "0.1.0",
+      "min_patina": "0.2.0",
       "protocol": 1,
       "module": false
     },
@@ -33,7 +33,7 @@
       "repo": "7ucardie/Ignition",
       "binary": "ignition",
       "description": "Startup: everything that starts by itself",
-      "min_patina": "0.1.0",
+      "min_patina": "0.2.0",
       "protocol": 1,
       "module": false
     },
@@ -42,7 +42,7 @@
       "repo": "7ucardie/Spare",
       "binary": "spare",
       "description": "Backups: what would be lost if this disk died",
-      "min_patina": "0.1.0",
+      "min_patina": "0.2.0",
       "protocol": 1,
       "module": true
     },
@@ -51,7 +51,7 @@
       "repo": "7ucardie/Relay",
       "binary": "relay",
       "description": "Network: every connection and listening port, by process",
-      "min_patina": "0.1.0",
+      "min_patina": "0.2.0",
       "protocol": 1,
       "module": false
     }

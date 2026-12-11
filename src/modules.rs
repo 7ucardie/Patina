@@ -834,7 +834,9 @@ nothex  other.tar.gz
     #[test]
     fn which_catalog_modules_this_patina_runs() {
         let mut known = parse_catalog(BUNDLED_CATALOG).unwrap().remove(4);
-        assert_eq!(usable(&known, "0.1.0", 1), Ok(()));
+        // The bundled catalog asks for the Patina that brought modules.
+        assert_eq!(usable(&known, "0.2.0", 1), Ok(()));
+        assert!(usable(&known, "0.1.0", 1).unwrap_err().contains("0.2.0"));
         known.min_patina = "0.3.0".to_string();
         assert!(usable(&known, "0.2.0", 1).unwrap_err().contains("0.3.0"));
         known.min_patina = "0.1.0".to_string();
