@@ -24,6 +24,7 @@ enum Incoming {
     Incompatible(u32),
     Output(Box<module::Output>, usize, Instant),
     Repaint(Duration),
+    Dialog(module::Dialog),
     Closed(Option<ExitStatus>),
 }
 
@@ -101,7 +102,10 @@ impl Process {
 
             std::thread::spawn(move || {
                 for message in to_rx {
-                    let bytes = module::encode(&message);
+                    let bytes = match &message {
+                        ToModule::Hello { .. } => module::encode_hello(&message),
+                        _ => module::encode(&message),
+                    };
                     if module::write_frame(&mut stdin, &bytes).is_err() {
                         break;
                     }
@@ -147,6 +151,7 @@ impl Process {
                     Ok(FromModule::Output(output)) => {
                         Incoming::Output(output, bytes.len(), Instant::now())
                     }
+                    Ok(FromModule::Dialog(dialog)) => Incoming::Dialog(dialog),
                     Ok(FromModule::Repaint { after_ms }) => {
                         let after = Duration::from_millis(after_ms);
                         let _ = from_tx.send(Incoming::Repaint(after));
@@ -283,6 +288,8 @@ pub struct Host {
     textures: HashMap<egui::TextureId, egui::TextureHandle>,
     menus: Vec<redline::Menu>,
     links: Vec<module::Link>,
+    /// File panels asked for and not shown yet; the module asks for one at a time.
+    dialogs: VecDeque<module::Dialog>,
     cursor: egui::CursorIcon,
     ime: Option<egui::output::IMEOutput>,
     /// Sent and not answered yet: only one frame is ever on its way.
@@ -317,6 +324,7 @@ impl Host {
             textures: HashMap::new(),
             menus: Vec::new(),
             links: Vec::new(),
+            dialogs: VecDeque::new(),
             cursor: egui::CursorIcon::Default,
             ime: None,
             in_flight: None,
@@ -342,6 +350,7 @@ impl Host {
         self.meshes.clear();
         self.textures.clear();
         self.menus.clear();
+        self.dialogs.clear();
         self.in_flight = None;
         self.due = Some(Instant::now());
         self.sent = None;
@@ -365,6 +374,19 @@ impl Host {
     #[allow(dead_code)]
     pub fn pid(&self) -> Option<u32> {
         self.process.as_ref().and_then(Process::pid)
+    }
+
+    /// A file panel the module asked for, for the window to show while the module is on
+    /// screen and answer with `answer_dialog`.
+    pub fn take_dialog(&mut self) -> Option<module::Dialog> {
+        self.dialogs.pop_front()
+    }
+
+    pub fn answer_dialog(&mut self, id: String, path: Option<PathBuf>) {
+        if let Some(process) = &self.process {
+            let _ = process.to.send(ToModule::DialogResult { id, path });
+            self.due = Some(Instant::now());
+        }
     }
 
     fn fail(&mut self, why: String) {
@@ -401,6 +423,7 @@ impl Host {
                         closed = Some(why);
                     }
                     Incoming::Output(output, bytes, at) => self.take(*output, bytes, at),
+                    Incoming::Dialog(dialog) => self.dialogs.push_back(dialog),
                     Incoming::Repaint(after) => {
                         let at = Instant::now() + after;
                         self.due = Some(self.due.map_or(at, |due| due.min(at)));

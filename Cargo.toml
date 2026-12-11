@@ -18,6 +18,8 @@ serde = { version = "1", features = ["derive"] }
 # The system fonts eframe falls back on, for a module's own context (src/module.rs).
 egui_system_font_provider = { version = "0.38.0", default-features = false }
 postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
+# The file panels modules ask for (src/module.rs). The version the apps use, so there is one copy.
+rfd = "0.18.0"
 # Reads GitHub's description of a release when an app is added.
 # preserve_order: Connect edits Claude Desktop's settings and keeps the user's key order.
 serde_json = { version = "1", features = ["preserve_order"] }
