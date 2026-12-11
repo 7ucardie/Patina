@@ -22,8 +22,9 @@
   <img alt="macOS arm64 and x64" src="https://img.shields.io/badge/macOS-arm64%20%7C%20x64-000000.svg?logo=apple&logoColor=white&style=for-the-badge">
 </p>
 
-Four tools for your Mac in one window: what is running, where the disk space went, which
-projects live on it, and what starts by itself. Each is an app of its own; Patina puts them side by side and carries the folder
+Six tools for your Mac in one window: what is running, where the disk space went, which
+projects live on it, what starts by itself, what would be lost if the disk died, and who it talks
+to. Each is an app of its own; Patina puts them side by side and carries the folder
 you are looking at from one to the next. Rust and egui, for macOS.
 
 ## Install
@@ -39,13 +40,15 @@ There is no release yet: [build it yourself](#build-and-run), or make `Patina.ap
 | RustDU (⌘2) | [RustDU](https://github.com/7ucardie/RustDU) | Disk usage of a folder as a sortable tree, the git repositories in it, and the volumes |
 | Hangar (⌘3) | [Hangar](https://github.com/evandervecht/hangar) | Every AI coding project on the machine: its agent, sessions, git state and plugins |
 | Ignition (⌘4) | [Ignition](https://github.com/7ucardie/Ignition) | Everything that starts by itself: launch agents and daemons, login items, cron jobs and extensions, with their state, what starts them and who signed them |
+| Spare (⌘5) | [Spare](https://github.com/7ucardie/Spare) | Whether Time Machine is set up and recent, and for each folder and git repository whether the work in it exists anywhere else: a backup, a cloud-synced folder, a git remote |
+| Relay (⌘6) | [Relay](https://github.com/7ucardie/Relay) | Every network connection and listening port, per process, with the remote host's name from reverse DNS and the traffic on each |
 
 The rail on the left switches between them. An app starts the first time you open its section, and
 keeps working while you look at another: a scan started in RustDU finishes while you are in Redline.
 Redline stops sampling while it is off screen.
 
 **The menu bar** at the top of the screen shows the menus of the section on screen: View and Process
-for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition. Patina adds Apps… and Theme… to
+for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition, File, View, Backup and Folder for Spare, View and Connection for Relay. Patina adds Apps… and Theme… to
 its own menu, and Go, with the sections.
 
 **Inspect in …**: right-click a row, or use the buttons in an app's inspector, to open what you are
@@ -61,6 +64,9 @@ looking at in another section of the same window.
 | Hangar | a project | Inspect in Redline | Redline, listing the processes using the project folder |
 | Ignition | a running item | Inspect in Redline | Redline, on that process |
 | Ignition | an item | Inspect in RustDU | RustDU, scanning the folder of its program |
+| Spare | a folder | Inspect in RustDU | RustDU, scanning that folder |
+| Spare | a git repository | Inspect in Hangar | Hangar, on that project |
+| Relay | a connection or port | Inspect in Redline | Redline, on the process that owns it |
 
 In Redline the folder shows as a chip next to the search field; click it to list everything again.
 When Hangar does not know a project for a folder, it searches for the folder's name instead.
@@ -117,7 +123,7 @@ files, sockets and threads.
 
 ## Build and run
 
-The four apps are fetched next to this crate, then it builds like any other:
+The six apps are fetched next to this crate, then it builds like any other:
 
 ```sh
 sh scripts/fetch-apps.sh
@@ -161,8 +167,8 @@ src/external.rs         apps added from GitHub: choosing the download, unpacking
 src/settings.rs         what Patina remembers between runs
 src/theme.rs            themes: the file format, the colors they set, the Theme window
 themes/                 the system themes that ship with Patina
-scripts/fetch-apps.sh   clones Redline, RustDU, Hangar and Ignition into apps/
-apps/                   the four apps, each a library with `App::embedded`; not in this repository
+scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare and Relay into apps/
+apps/                   the six apps, each a library with `App::embedded`; not in this repository
 assets/                 icons
 packaging/              macOS .app script
 ```

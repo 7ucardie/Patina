@@ -21,3 +21,5 @@ fetch redline https://github.com/7ucardie/Redline.git main
 fetch rustdu https://github.com/7ucardie/RustDU.git patina-embed
 fetch hangar https://github.com/7ucardie/hangar.git patina-embed
 fetch ignition https://github.com/7ucardie/Ignition.git main
+fetch spare https://github.com/7ucardie/Spare.git main
+fetch relay https://github.com/7ucardie/Relay.git main

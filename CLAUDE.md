@@ -1,6 +1,6 @@
 # Patina
 
-Redline, RustDU, Hangar and Ignition in one window: Rust (edition 2024), egui/eframe. macOS only, because
+Redline, RustDU, Hangar, Ignition, Spare and Relay in one window: Rust (edition 2024), egui/eframe. macOS only, because
 Redline is.
 
 ## Checks

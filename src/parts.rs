@@ -25,6 +25,8 @@ pub fn start(section: Section, ctx: &egui::Context) -> Box<dyn Part> {
         Section::RustDu => Box::new(rustdu::App::embedded(ctx)),
         Section::Hangar => Box::new(hangar::App::embedded(ctx)),
         Section::Ignition => Box::new(ignition::App::embedded(ctx)),
+        Section::Spare => Box::new(spare::App::embedded(ctx)),
+        Section::Relay => Box::new(relay::App::embedded(ctx)),
     }
 }
 
@@ -68,6 +70,8 @@ macro_rules! menus_from {
 menus_from!(rustdu_menus, rustdu);
 menus_from!(hangar_menus, hangar);
 menus_from!(ignition_menus, ignition);
+menus_from!(spare_menus, spare);
+menus_from!(relay_menus, relay);
 
 impl From<redline::Link> for Jump {
     fn from(link: redline::Link) -> Self {
@@ -101,6 +105,23 @@ impl From<ignition::Link> for Jump {
         match link {
             ignition::Link::Process(pid) => Jump::Process(pid),
             ignition::Link::DiskUsage(folder) => Jump::Disk(folder),
+        }
+    }
+}
+
+impl From<spare::Link> for Jump {
+    fn from(link: spare::Link) -> Self {
+        match link {
+            spare::Link::DiskUsage(folder) => Jump::Disk(folder),
+            spare::Link::Project(folder) => Jump::Project(folder),
+        }
+    }
+}
+
+impl From<relay::Link> for Jump {
+    fn from(link: relay::Link) -> Self {
+        match link {
+            relay::Link::Process(pid) => Jump::Process(pid),
         }
     }
 }
@@ -188,6 +209,54 @@ impl Part for ignition::App {
     }
     fn menu_action(&mut self, ctx: &egui::Context, id: &str) {
         ignition::App::menu_action(self, ctx, id);
+    }
+    fn take_jumps(&mut self) -> Vec<Jump> {
+        self.take_links().into_iter().map(Jump::from).collect()
+    }
+    fn open(&mut self, jump: Jump) {
+        if let Jump::Search(_, text) = jump {
+            self.show_search(&text);
+        }
+    }
+}
+
+impl Part for spare::App {
+    fn logic(&mut self, ctx: &egui::Context, active: bool) {
+        spare::App::logic(self, ctx, active);
+    }
+    fn ui(&mut self, ui: &mut egui::Ui) {
+        spare::App::ui(self, ui);
+    }
+    fn menus(&self) -> Vec<redline::Menu> {
+        spare_menus(spare::App::menus(self))
+    }
+    fn menu_action(&mut self, ctx: &egui::Context, id: &str) {
+        spare::App::menu_action(self, ctx, id);
+    }
+    fn take_jumps(&mut self) -> Vec<Jump> {
+        self.take_links().into_iter().map(Jump::from).collect()
+    }
+    fn open(&mut self, jump: Jump) {
+        match jump {
+            Jump::Backup(folder) => self.show_folder(folder),
+            Jump::Search(_, text) => self.show_search(&text),
+            _ => {}
+        }
+    }
+}
+
+impl Part for relay::App {
+    fn logic(&mut self, ctx: &egui::Context, active: bool) {
+        relay::App::logic(self, ctx, active);
+    }
+    fn ui(&mut self, ui: &mut egui::Ui) {
+        relay::App::ui(self, ui);
+    }
+    fn menus(&self) -> Vec<redline::Menu> {
+        relay_menus(relay::App::menus(self))
+    }
+    fn menu_action(&mut self, ctx: &egui::Context, id: &str) {
+        relay::App::menu_action(self, ctx, id);
     }
     fn take_jumps(&mut self) -> Vec<Jump> {
         self.take_links().into_iter().map(Jump::from).collect()

@@ -1,4 +1,4 @@
-//! Patina: Redline, RustDU, Hangar and Ignition in one window. Each app draws its own section; what
+//! Patina: Redline, RustDU, Hangar, Ignition, Spare and Relay in one window. Each app draws its own section; what
 //! Patina adds is the way from one to the other with the folder you were looking at.
 
 #[cfg(not(target_os = "macos"))]
@@ -19,14 +19,18 @@ enum Section {
     RustDu,
     Hangar,
     Ignition,
+    Spare,
+    Relay,
 }
 
 impl Section {
-    const ALL: [Section; 4] = [
+    const ALL: [Section; 6] = [
         Section::Redline,
         Section::RustDu,
         Section::Hangar,
         Section::Ignition,
+        Section::Spare,
+        Section::Relay,
     ];
 
     fn name(self) -> &'static str {
@@ -35,6 +39,8 @@ impl Section {
             Section::RustDu => "RustDU",
             Section::Hangar => "Hangar",
             Section::Ignition => "Ignition",
+            Section::Spare => "Spare",
+            Section::Relay => "Relay",
         }
     }
 
@@ -44,6 +50,8 @@ impl Section {
             Section::RustDu => "Disk: where the space went",
             Section::Hangar => "Projects: every AI coding project on this machine",
             Section::Ignition => "Startup: everything that starts by itself",
+            Section::Spare => "Backups: what would be lost if this disk died",
+            Section::Relay => "Network: every connection and listening port, by process",
         }
     }
 
@@ -83,6 +91,8 @@ enum Jump {
     Project(PathBuf),
     /// One process (Redline).
     Process(i32),
+    /// Whether this folder exists anywhere else (Spare).
+    Backup(PathBuf),
     /// A search in a section that has nothing better to open with.
     Search(Section, String),
 }
@@ -93,6 +103,7 @@ impl Jump {
             Jump::Disk(_) => Section::RustDu,
             Jump::Processes(_) | Jump::Process(_) => Section::Redline,
             Jump::Project(_) => Section::Hangar,
+            Jump::Backup(_) => Section::Spare,
             Jump::Search(section, _) => *section,
         }
     }
@@ -103,7 +114,10 @@ impl Jump {
             Section::Redline => Jump::Processes(folder),
             Section::RustDu => Jump::Disk(folder),
             Section::Hangar => Jump::Project(folder),
-            Section::Ignition => Jump::Search(section, folder.to_string_lossy().into_owned()),
+            Section::Spare => Jump::Backup(folder),
+            Section::Ignition | Section::Relay => {
+                Jump::Search(section, folder.to_string_lossy().into_owned())
+            }
         }
     }
 }
@@ -239,6 +253,8 @@ impl Suite {
                 icon("rustdu", include_bytes!("../assets/rustdu.png")),
                 icon("hangar", include_bytes!("../assets/hangar.png")),
                 icon("ignition", include_bytes!("../assets/ignition.png")),
+                icon("spare", include_bytes!("../assets/spare.png")),
+                icon("relay", include_bytes!("../assets/relay.png")),
             ],
             themes: theme::Themes::load(settings.get("theme")),
             theme_open: false,
@@ -874,6 +890,14 @@ mod tests {
                 Jump::with_folder(Section::Ignition, folder()),
                 Section::Ignition,
             ),
+            (
+                Jump::from(spare::Link::DiskUsage(folder())),
+                Section::RustDu,
+            ),
+            (Jump::from(spare::Link::Project(folder())), Section::Hangar),
+            (Jump::with_folder(Section::Spare, folder()), Section::Spare),
+            (Jump::from(relay::Link::Process(42)), Section::Redline),
+            (Jump::with_folder(Section::Relay, folder()), Section::Relay),
         ];
         for (jump, section) in cases {
             assert_eq!(jump.section(), section, "{jump:?}");
@@ -888,7 +912,7 @@ mod tests {
     fn the_rail_is_saved_and_read_back() {
         let rail = parse_rail(
             Some("hangar, github:7ucardie/RustDU, redline, hangar, nonsense, github:bad"),
-            Some("rustdu, ignition"),
+            Some("rustdu, ignition, spare, relay"),
         );
         assert_eq!(
             rail,
@@ -902,7 +926,7 @@ mod tests {
             format_rail(&rail),
             "hangar, github:7ucardie/RustDU, redline"
         );
-        assert_eq!(format_hidden(&rail), "rustdu, ignition");
+        assert_eq!(format_hidden(&rail), "rustdu, ignition, spare, relay");
         assert_eq!(
             parse_rail(Some(&format_rail(&rail)), Some(&format_hidden(&rail))),
             rail
@@ -917,7 +941,7 @@ mod tests {
         assert_eq!(
             parse_rail(
                 Some("github:a/b"),
-                Some("redline, rustdu, hangar, ignition")
+                Some("redline, rustdu, hangar, ignition, spare, relay")
             )
             .len(),
             Section::ALL.len() + 1
