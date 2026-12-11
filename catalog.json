@@ -8,7 +8,7 @@
       "description": "Processes: what is running and what it is doing",
       "min_patina": "0.2.0",
       "protocol": 1,
-      "module": false
+      "module": true
     },
     {
       "name": "RustDU",

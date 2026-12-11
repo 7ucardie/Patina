@@ -138,11 +138,25 @@ for 5 seconds is shown as not responding, with Restart. Patina itself keeps runn
 module named like a built-in section takes its place (its icon, ⌘ number and links); the built-in one
 is not started.
 
+**File panels**: a module has no window to hang a save, open or folder panel on, so it asks Patina
+(`FromModule::Dialog`: an id, the kind with its suggested name and file types, a title and the folder
+to open in). Patina shows the system's panel as a sheet on its window while the module is on screen,
+one at a time, and sends the path chosen, or none when cancelled, back with the same id
+(`ToModule::DialogResult`). An app asks through `module::ask` and picks the answer up with
+`module::answer`, the same code in its own window, where rfd shows the panel at once.
+
+**Protocol and revisions**: the hello on both sides starts with the protocol, 1, and the two only talk
+when theirs are equal. Messages added since are a revision, which each side names after its hello and
+uses only when the other side named it too: revision 1 adds the file panels. Patina 0.2.0 and Spare
+0.2.0 name none, and keep working with a newer side: Patina 0.3.0 runs Spare 0.2.0 as before, and a
+module of revision 1 in Patina 0.2.0 never asks for a panel, and says "Update Patina to choose files
+here" instead.
+
 **Catalog**: the Apps window lists the modules Patina knows, from `catalog.json` in this repository
 (Patina has a copy built in and fetches the published one at most once a day, when the Apps window
 opens or the update check runs). Each shows its description and Install, or the version installed with
-Update and Remove. Only Spare speaks the module protocol so far; the others say "not available as a
-module yet". Any `owner/name` or github.com link can be installed by hand below the list.
+Update and Remove. Spare and Redline speak the module protocol so far; the others say "not available
+as a module yet". Any `owner/name` or github.com link can be installed by hand below the list.
 
 **Install** fetches the latest release for this Mac's processor (`<app>-<version>-darwin-<arm64|amd64>.tar.gz`)
 and its `SHA256SUMS`, and refuses when the checksum does not match or the file is not listed. It unpacks
@@ -161,7 +175,7 @@ To work on a module, name its app (or its program) in Patina's settings file,
 `~/Library/Application Support/Patina/settings`:
 
 ```
-module = /path/to/Spare.app
+module = /path/to/Spare.app, /path/to/Redline.app
 ```
 
 Several are separated by commas. Set `PATINA_MODULE_STATS=1` when starting Patina to print the size and
