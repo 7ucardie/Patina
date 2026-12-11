@@ -1,0 +1,7 @@
+# Near-black blue, light grey text, mint accent.
+base       = dark
+background = #0e1117
+surface    = #0a0b10
+text       = #ededed
+accent     = #4aeabc
+border     = #253040
