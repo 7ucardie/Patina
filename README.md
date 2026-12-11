@@ -22,8 +22,8 @@
   <img alt="macOS arm64 and x64" src="https://img.shields.io/badge/macOS-arm64%20%7C%20x64-000000.svg?logo=apple&logoColor=white&style=for-the-badge">
 </p>
 
-Three tools for your Mac in one window: what is running, where the disk space went, and which
-projects live on it. Each is an app of its own; Patina puts them side by side and carries the folder
+Four tools for your Mac in one window: what is running, where the disk space went, which
+projects live on it, and what starts by itself. Each is an app of its own; Patina puts them side by side and carries the folder
 you are looking at from one to the next. Rust and egui, for macOS.
 
 ## Install
@@ -38,13 +38,14 @@ There is no release yet: [build it yourself](#build-and-run), or make `Patina.ap
 | Redline (⌘1) | [Redline](https://github.com/7ucardie/Redline) | Every process with CPU, memory, disk and network, and for the selected one what it is, who started and signed it, its open files, sockets, threads and a stack sample |
 | RustDU (⌘2) | [RustDU](https://github.com/7ucardie/RustDU) | Disk usage of a folder as a sortable tree, the git repositories in it, and the volumes |
 | Hangar (⌘3) | [Hangar](https://github.com/evandervecht/hangar) | Every AI coding project on the machine: its agent, sessions, git state and plugins |
+| Ignition (⌘4) | [Ignition](https://github.com/7ucardie/Ignition) | Everything that starts by itself: launch agents and daemons, login items, cron jobs and extensions, with their state, what starts them and who signed them |
 
 The rail on the left switches between them. An app starts the first time you open its section, and
 keeps working while you look at another: a scan started in RustDU finishes while you are in Redline.
 Redline stops sampling while it is off screen.
 
 **The menu bar** at the top of the screen shows the menus of the section on screen: View and Process
-for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar. Patina adds Apps… and Theme… to
+for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition. Patina adds Apps… and Theme… to
 its own menu, and Go, with the sections.
 
 **Inspect in …**: right-click a row, or use the buttons in an app's inspector, to open what you are
@@ -58,17 +59,19 @@ looking at in another section of the same window.
 | RustDU | a git repository | Inspect in Hangar | Hangar, on that project |
 | Hangar | a project | Inspect in RustDU | RustDU, scanning the project folder |
 | Hangar | a project | Inspect in Redline | Redline, listing the processes using the project folder |
+| Ignition | a running item | Inspect in Redline | Redline, on that process |
+| Ignition | an item | Inspect in RustDU | RustDU, scanning the folder of its program |
 
 In Redline the folder shows as a chip next to the search field; click it to list everything again.
 When Hangar does not know a project for a folder, it searches for the folder's name instead.
 
 **Apps** (Apps, at the bottom of the rail, or right-click an icon): hide a built-in section, show it
-again, and put the icons in the order you want. **Add from GitHub** takes `owner/name` or a github.com
+again (a section that comes with a newer Patina shows up at the end of the rail), and put the icons in the order you want. **Add from GitHub** takes `owner/name` or a github.com
 link, downloads the latest release of that repository for macOS (a `.tar.gz`, `.zip` or `.dmg` holding
 an `.app`, for this Mac's processor when there is a choice) and adds its icon to the rail. Update
 fetches the latest release again; Remove deletes the app.
 
-An added app opens in a window of its own: only the three built-in apps are part of the Patina window
+An added app opens in a window of its own: only the built-in apps are part of the Patina window
 and take part in Inspect in …. It is kept in `~/Library/Application Support/Patina/apps/` and marked as
 a download, so macOS checks it the first time it opens, exactly as if you had downloaded it yourself.
 Patina only fetches from github.com, and only when you choose Add or Update.
@@ -101,7 +104,7 @@ border     = #253040
 
 Every key is optional; a color that is left out keeps the one of the base. Lines starting with `#` are
 comments. Edit a file by hand and choose Reload; a file with a mistake is listed with the line it is on.
-The theme applies to all three sections. Colors that carry meaning (the CPU bars, Hangar's git state)
+The theme applies to every section. Colors that carry meaning (the CPU bars, Hangar's git state)
 stay as the apps draw them.
 
 **Each app keeps its own settings and data** in the place it uses when run alone: RustDU's last scan,
@@ -114,7 +117,7 @@ files, sockets and threads.
 
 ## Build and run
 
-The three apps are fetched next to this crate, then it builds like any other:
+The four apps are fetched next to this crate, then it builds like any other:
 
 ```sh
 sh scripts/fetch-apps.sh
@@ -153,12 +156,13 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" sh packaging/macos-
 
 ```
 src/main.rs             the window: rail, sections, menu bar, and which app answers which link
+src/parts.rs            each app behind one adapter: start it, draw it, its menus and its links
 src/external.rs         apps added from GitHub: choosing the download, unpacking, removing
 src/settings.rs         what Patina remembers between runs
 src/theme.rs            themes: the file format, the colors they set, the Theme window
 themes/                 the system themes that ship with Patina
-scripts/fetch-apps.sh   clones Redline, RustDU and Hangar into apps/
-apps/                   the three apps, each a library with `App::embedded`; not in this repository
+scripts/fetch-apps.sh   clones Redline, RustDU, Hangar and Ignition into apps/
+apps/                   the four apps, each a library with `App::embedded`; not in this repository
 assets/                 icons
 packaging/              macOS .app script
 ```

@@ -13,6 +13,7 @@ eframe = "0.38.0"
 serde_json = "1"
 # The three apps, fetched next to this crate by scripts/fetch-apps.sh.
 hangar = { path = "apps/hangar" }
+ignition = { path = "apps/ignition" }
 redline = { path = "apps/redline" }
 rustdu = { path = "apps/rustdu" }
 

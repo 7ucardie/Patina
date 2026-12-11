@@ -1,6 +1,6 @@
 # Patina
 
-Redline, RustDU and Hangar in one window: Rust (edition 2024), egui/eframe. macOS only, because
+Redline, RustDU, Hangar and Ignition in one window: Rust (edition 2024), egui/eframe. macOS only, because
 Redline is.
 
 ## Checks
@@ -8,7 +8,7 @@ Redline is.
 Run all three before saying a change works, and quote their result:
 
 ```sh
-sh scripts/fetch-apps.sh    # once: puts the three apps in apps/
+sh scripts/fetch-apps.sh    # once: puts the apps in apps/
 cargo fmt --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
@@ -18,10 +18,12 @@ cargo test --locked
 
 - Patina holds no feature of its own. It owns the window, the rail and the way from one app to
   another; anything an app shows or does is changed in that app's repository.
-- The apps do not know each other. Each raises a `Link` naming a folder; `Jump` in src/main.rs
-  decides which app answers it. A new link is a variant there, with a line in the test.
+- The apps do not know each other. Each raises a `Link`; `Jump` in src/main.rs decides which app
+  answers it. A new link is a variant there, with a line in the test.
+- Patina reaches an app only through `Part` in src/parts.rs. A new app is a `Section`, an impl of
+  `Part`, a line in `parts::start`, an icon in assets/ and a line in scripts/fetch-apps.sh.
 - An app starts the first time its section is opened and is paused or idle while off screen.
-- All three apps are on the same eframe version as Patina: two versions of egui cannot share
+- All the apps are on the same eframe version as Patina: two versions of egui cannot share
   a window.
 - Patina owns the look: an embedded app never sets visuals. Theme files are parsed by
   `Theme::parse`, a plain function with fixture tests; a new key gets a row in the README table.

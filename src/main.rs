@@ -1,10 +1,11 @@
-//! Patina: Redline, RustDU and Hangar in one window. Each app draws its own section; what
+//! Patina: Redline, RustDU, Hangar and Ignition in one window. Each app draws its own section; what
 //! Patina adds is the way from one to the other with the folder you were looking at.
 
 #[cfg(not(target_os = "macos"))]
 compile_error!("Patina includes Redline, which reads macOS process APIs: it only builds on macOS.");
 
 mod external;
+mod parts;
 mod settings;
 mod theme;
 
@@ -17,16 +18,23 @@ enum Section {
     Redline,
     RustDu,
     Hangar,
+    Ignition,
 }
 
 impl Section {
-    const ALL: [Section; 3] = [Section::Redline, Section::RustDu, Section::Hangar];
+    const ALL: [Section; 4] = [
+        Section::Redline,
+        Section::RustDu,
+        Section::Hangar,
+        Section::Ignition,
+    ];
 
     fn name(self) -> &'static str {
         match self {
             Section::Redline => "Redline",
             Section::RustDu => "RustDU",
             Section::Hangar => "Hangar",
+            Section::Ignition => "Ignition",
         }
     }
 
@@ -35,11 +43,29 @@ impl Section {
             Section::Redline => "Processes: what is running and what it is doing",
             Section::RustDu => "Disk: where the space went",
             Section::Hangar => "Projects: every AI coding project on this machine",
+            Section::Ignition => "Startup: everything that starts by itself",
         }
     }
 
-    fn icon(self) -> usize {
+    /// Its place in `ALL`: its icon, its slot and its ⌘ number.
+    fn index(self) -> usize {
         Section::ALL.iter().position(|s| *s == self).unwrap_or(0)
+    }
+
+    /// ⌘1, ⌘2, …: the key that opens it.
+    fn key(self) -> egui::Key {
+        const KEYS: [egui::Key; 9] = [
+            egui::Key::Num1,
+            egui::Key::Num2,
+            egui::Key::Num3,
+            egui::Key::Num4,
+            egui::Key::Num5,
+            egui::Key::Num6,
+            egui::Key::Num7,
+            egui::Key::Num8,
+            egui::Key::Num9,
+        ];
+        KEYS[self.index().min(KEYS.len() - 1)]
     }
 
     fn parse(text: &str) -> Option<Section> {
@@ -49,90 +75,38 @@ impl Section {
     }
 }
 
-/// A request to show a folder in another section, whichever app it came from.
+/// A request to show something in another section, whichever app it came from.
 #[derive(Debug, PartialEq)]
 enum Jump {
     Disk(PathBuf),
     Processes(PathBuf),
     Project(PathBuf),
+    /// One process (Redline).
+    Process(i32),
+    /// A search in a section that has nothing better to open with.
+    Search(Section, String),
 }
 
 impl Jump {
     fn section(&self) -> Section {
         match self {
             Jump::Disk(_) => Section::RustDu,
-            Jump::Processes(_) => Section::Redline,
+            Jump::Processes(_) | Jump::Process(_) => Section::Redline,
             Jump::Project(_) => Section::Hangar,
+            Jump::Search(section, _) => *section,
+        }
+    }
+
+    /// What a folder given on the command line means for a section.
+    fn with_folder(section: Section, folder: PathBuf) -> Jump {
+        match section {
+            Section::Redline => Jump::Processes(folder),
+            Section::RustDu => Jump::Disk(folder),
+            Section::Hangar => Jump::Project(folder),
+            Section::Ignition => Jump::Search(section, folder.to_string_lossy().into_owned()),
         }
     }
 }
-
-impl From<redline::Link> for Jump {
-    fn from(link: redline::Link) -> Self {
-        match link {
-            redline::Link::DiskUsage(folder) => Jump::Disk(folder),
-            redline::Link::Project(folder) => Jump::Project(folder),
-        }
-    }
-}
-
-impl From<rustdu::Link> for Jump {
-    fn from(link: rustdu::Link) -> Self {
-        match link {
-            rustdu::Link::Processes(folder) => Jump::Processes(folder),
-            rustdu::Link::Project(folder) => Jump::Project(folder),
-        }
-    }
-}
-
-impl From<hangar::Link> for Jump {
-    fn from(link: hangar::Link) -> Self {
-        match link {
-            hangar::Link::DiskUsage(folder) => Jump::Disk(folder),
-            hangar::Link::Processes(folder) => Jump::Processes(folder),
-        }
-    }
-}
-
-/// The three apps each describe their menus with a type of their own, alike field for
-/// field; the menu bar takes Redline's.
-macro_rules! menus_from {
-    ($name:ident, $app:ident) => {
-        fn $name(menus: Vec<$app::Menu>) -> Vec<redline::Menu> {
-            fn convert(item: $app::MenuItem) -> redline::MenuItem {
-                match item {
-                    $app::MenuItem::Action {
-                        id,
-                        label,
-                        enabled,
-                        checked,
-                        shortcut,
-                    } => redline::MenuItem::Action {
-                        id,
-                        label,
-                        enabled,
-                        checked,
-                        shortcut,
-                    },
-                    $app::MenuItem::Submenu(menu) => redline::MenuItem::Submenu(redline::Menu {
-                        title: menu.title,
-                        items: menu.items.into_iter().map(convert).collect(),
-                    }),
-                    $app::MenuItem::Separator => redline::MenuItem::Separator,
-                }
-            }
-            menus
-                .into_iter()
-                .map(|menu| redline::Menu {
-                    title: menu.title,
-                    items: menu.items.into_iter().map(convert).collect(),
-                })
-                .collect()
-        }
-    };
-}
-menus_from!(rustdu_menus, rustdu);
-menus_from!(hangar_menus, hangar);
 
 /// One place in the rail: a built-in section, or an app added from GitHub by `owner/name`.
 #[derive(Clone, Debug, PartialEq)]
@@ -141,9 +115,10 @@ enum Entry {
     Added(String),
 }
 
-/// The rail as it was saved: `redline, rustdu, github:owner/name`. A built-in section that
-/// is not named is hidden; with none named at all, the three are back.
-fn parse_rail(text: Option<&str>) -> Vec<Entry> {
+/// The rail as it was saved: `redline, rustdu, github:owner/name`, and the built-in sections
+/// the user hid. A section in neither is new since the rail was saved and goes at the end;
+/// with no built-in section left at all, they all come back.
+fn parse_rail(text: Option<&str>, hidden: Option<&str>) -> Vec<Entry> {
     let mut rail: Vec<Entry> = Vec::new();
     for word in text.unwrap_or_default().split(',').map(str::trim) {
         let entry = match word.strip_prefix("github:") {
@@ -154,10 +129,32 @@ fn parse_rail(text: Option<&str>) -> Vec<Entry> {
             rail.push(entry);
         }
     }
+    let hidden: Vec<Section> = hidden
+        .unwrap_or_default()
+        .split(',')
+        .filter_map(|word| Section::parse(word.trim()))
+        .collect();
+    if text.is_some() {
+        for section in Section::ALL {
+            if !hidden.contains(&section) && !rail.contains(&Entry::Built(section)) {
+                rail.push(Entry::Built(section));
+            }
+        }
+    }
     if !rail.iter().any(|e| matches!(e, Entry::Built(_))) {
         rail.splice(0..0, Section::ALL.map(Entry::Built));
     }
     rail
+}
+
+/// The built-in sections that are not in the rail, to save next to it.
+fn format_hidden(rail: &[Entry]) -> String {
+    Section::ALL
+        .into_iter()
+        .filter(|s| !rail.contains(&Entry::Built(*s)))
+        .map(|s| s.name().to_lowercase())
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 fn format_rail(rail: &[Entry]) -> String {
@@ -205,10 +202,8 @@ struct Suite {
     titled: Option<Section>,
     // Each app starts the first time its section is opened, so one that is never looked at
     // runs no threads and reads nothing.
-    redline: Option<redline::App>,
-    rustdu: Option<rustdu::App>,
-    hangar: Option<hangar::App>,
-    icons: [egui::TextureHandle; 3],
+    parts: Vec<Option<Box<dyn parts::Part>>>,
+    icons: Vec<egui::TextureHandle>,
     themes: theme::Themes,
     theme_open: bool,
     settings: settings::Settings,
@@ -238,13 +233,12 @@ impl Suite {
         let mut suite = Suite {
             section,
             titled: None,
-            redline: None,
-            rustdu: None,
-            hangar: None,
-            icons: [
+            parts: Section::ALL.iter().map(|_| None).collect(),
+            icons: vec![
                 icon("redline", include_bytes!("../assets/redline.png")),
                 icon("rustdu", include_bytes!("../assets/rustdu.png")),
                 icon("hangar", include_bytes!("../assets/hangar.png")),
+                icon("ignition", include_bytes!("../assets/ignition.png")),
             ],
             themes: theme::Themes::load(settings.get("theme")),
             theme_open: false,
@@ -259,7 +253,7 @@ impl Suite {
             settings,
         };
         let dir = settings::dir();
-        for entry in parse_rail(suite.settings.get("rail")) {
+        for entry in parse_rail(suite.settings.get("rail"), suite.settings.get("hidden")) {
             // An app whose folder was deleted by hand drops out of the rail.
             let found = match &entry {
                 Entry::Built(_) => true,
@@ -280,35 +274,24 @@ impl Suite {
             suite.rail.push(Entry::Built(section));
         }
         if let Some(folder) = folder {
-            suite.go(
-                ctx,
-                match section {
-                    Section::Redline => Jump::Processes(folder),
-                    Section::RustDu => Jump::Disk(folder),
-                    Section::Hangar => Jump::Project(folder),
-                },
-            );
+            suite.go(ctx, Jump::with_folder(section, folder));
         }
         suite
     }
 
-    /// Open the section a jump belongs to and hand it the folder.
+    /// The app behind a section, started the first time it is asked for.
+    fn part(&mut self, section: Section, ctx: &egui::Context) -> &mut Box<dyn parts::Part> {
+        self.parts[section.index()].get_or_insert_with(|| parts::start(section, ctx))
+    }
+
+    /// Open the section a jump belongs to and hand it what to show.
     fn go(&mut self, ctx: &egui::Context, jump: Jump) {
-        self.section = jump.section();
-        match jump {
-            Jump::Disk(folder) => self
-                .rustdu
-                .get_or_insert_with(|| rustdu::App::embedded(ctx))
-                .open_folder(folder),
-            Jump::Processes(folder) => self
-                .redline
-                .get_or_insert_with(|| redline::App::embedded(ctx))
-                .show_folder(folder),
-            Jump::Project(folder) => self
-                .hangar
-                .get_or_insert_with(|| hangar::App::embedded(ctx))
-                .open_project(&folder),
+        let section = jump.section();
+        self.section = section;
+        if !self.rail.contains(&Entry::Built(section)) {
+            self.rail.push(Entry::Built(section));
         }
+        self.part(section, ctx).open(jump);
     }
 
     fn rail(&mut self, ui: &mut egui::Ui, edits: &mut Vec<Edit>) {
@@ -329,7 +312,7 @@ impl Suite {
                     };
                     let (name, icon, selected) = match (entry, added) {
                         (Entry::Built(s), _) => {
-                            (s.name(), Some(&self.icons[s.icon()]), self.section == *s)
+                            (s.name(), Some(&self.icons[s.index()]), self.section == *s)
                         }
                         (_, Some(a)) => (a.info.name.as_str(), a.icon.as_ref(), false),
                         (_, None) => continue,
@@ -397,7 +380,7 @@ impl Suite {
                             let response = response.on_hover_text(format!(
                                 "{}  (⌘{})",
                                 section.about(),
-                                section.icon() + 1
+                                section.index() + 1
                             ));
                             if response.clicked() {
                                 self.section = section;
@@ -661,22 +644,19 @@ impl Suite {
                 MenuItem::action("patina.theme", "Theme…"),
             ],
         }];
-        menus.extend(
-            match self.section {
-                Section::Redline => self.redline.as_ref().map(|a| a.menus()),
-                Section::RustDu => self.rustdu.as_ref().map(|a| rustdu_menus(a.menus())),
-                Section::Hangar => self.hangar.as_ref().map(|a| hangar_menus(a.menus())),
-            }
-            .unwrap_or_default(),
-        );
+        if let Some(part) = &self.parts[self.section.index()] {
+            menus.extend(part.menus());
+        }
         let go = Section::ALL
             .into_iter()
-            .zip([egui::Key::Num1, egui::Key::Num2, egui::Key::Num3])
-            .filter(|(section, _)| self.rail.contains(&Entry::Built(*section)))
-            .map(|(section, key)| {
+            .filter(|section| self.rail.contains(&Entry::Built(*section)))
+            .map(|section| {
                 MenuItem::action(&format!("patina.go.{}", section.name()), section.name())
                     .checked(self.section == section)
-                    .shortcut(egui::KeyboardShortcut::new(egui::Modifiers::COMMAND, key))
+                    .shortcut(egui::KeyboardShortcut::new(
+                        egui::Modifiers::COMMAND,
+                        section.key(),
+                    ))
             })
             .collect();
         // Before Help, which macOS expects last.
@@ -704,23 +684,11 @@ impl Suite {
                 }
             }
             // Anything else belongs to the app whose menus are showing.
-            None => match self.section {
-                Section::Redline => {
-                    if let Some(app) = &mut self.redline {
-                        app.menu_action(ctx, id);
-                    }
+            None => {
+                if let Some(part) = &mut self.parts[self.section.index()] {
+                    part.menu_action(ctx, id);
                 }
-                Section::RustDu => {
-                    if let Some(app) = &mut self.rustdu {
-                        app.menu_action(ctx, id);
-                    }
-                }
-                Section::Hangar => {
-                    if let Some(app) = &mut self.hangar {
-                        app.menu_action(ctx, id);
-                    }
-                }
-            },
+            }
         }
     }
 
@@ -750,6 +718,8 @@ impl Suite {
         }
         let rail = format_rail(&self.rail);
         self.settings.set("rail", &rail);
+        let hidden = format_hidden(&self.rail);
+        self.settings.set("hidden", &hidden);
         let theme = self.themes.chosen().to_string();
         self.settings.set("theme", &theme);
     }
@@ -785,43 +755,23 @@ impl eframe::App for Suite {
         for id in self.bar.clicked() {
             self.menu_action(ctx, &id);
         }
-        for (key, section) in [egui::Key::Num1, egui::Key::Num2, egui::Key::Num3]
-            .into_iter()
-            .zip(Section::ALL)
-        {
-            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, key))
+        for section in Section::ALL {
+            if ctx.input_mut(|i| i.consume_key(egui::Modifiers::COMMAND, section.key()))
                 && self.rail.contains(&Entry::Built(section))
             {
                 self.section = section;
             }
         }
-        match self.section {
-            Section::Redline if self.redline.is_none() => {
-                self.redline = Some(redline::App::embedded(ctx));
-            }
-            Section::RustDu if self.rustdu.is_none() => {
-                self.rustdu = Some(rustdu::App::embedded(ctx));
-            }
-            Section::Hangar if self.hangar.is_none() => {
-                self.hangar = Some(hangar::App::embedded(ctx));
-            }
-            _ => {}
-        }
+        self.part(self.section, ctx);
 
         // Every started app keeps receiving its background results, so a scan started in one
         // section finishes while another is on screen.
         let mut jumps: Vec<Jump> = Vec::new();
-        if let Some(app) = &mut self.redline {
-            app.logic(ctx, self.section == Section::Redline);
-            jumps.extend(app.take_links().into_iter().map(Jump::from));
-        }
-        if let Some(app) = &mut self.rustdu {
-            app.logic(ctx, self.section == Section::RustDu);
-            jumps.extend(app.take_links().into_iter().map(Jump::from));
-        }
-        if let Some(app) = &mut self.hangar {
-            app.logic(ctx, self.section == Section::Hangar);
-            jumps.extend(app.take_links().into_iter().map(Jump::from));
+        for (section, part) in Section::ALL.into_iter().zip(&mut self.parts) {
+            if let Some(part) = part {
+                part.logic(ctx, self.section == section);
+                jumps.extend(part.take_jumps());
+            }
         }
         for jump in jumps {
             self.go(ctx, jump);
@@ -854,21 +804,10 @@ impl eframe::App for Suite {
         }
         // The apps name their panels alike ("top", "inspector"); the section keeps the sizes
         // the user gave them apart.
-        ui.push_id(self.section.name(), |ui| match self.section {
-            Section::Redline => {
-                if let Some(app) = &mut self.redline {
-                    app.ui(ui);
-                }
-            }
-            Section::RustDu => {
-                if let Some(app) = &mut self.rustdu {
-                    app.ui(ui);
-                }
-            }
-            Section::Hangar => {
-                if let Some(app) = &mut self.hangar {
-                    app.ui(ui);
-                }
+        let section = self.section;
+        ui.push_id(section.name(), |ui| {
+            if let Some(part) = &mut self.parts[section.index()] {
+                part.ui(ui);
             }
         });
     }
@@ -926,6 +865,15 @@ mod tests {
                 Jump::from(hangar::Link::Processes(folder())),
                 Section::Redline,
             ),
+            (Jump::from(ignition::Link::Process(42)), Section::Redline),
+            (
+                Jump::from(ignition::Link::DiskUsage(folder())),
+                Section::RustDu,
+            ),
+            (
+                Jump::with_folder(Section::Ignition, folder()),
+                Section::Ignition,
+            ),
         ];
         for (jump, section) in cases {
             assert_eq!(jump.section(), section, "{jump:?}");
@@ -938,9 +886,10 @@ mod tests {
 
     #[test]
     fn the_rail_is_saved_and_read_back() {
-        let rail = parse_rail(Some(
-            "hangar, github:7ucardie/RustDU, redline, hangar, nonsense, github:bad",
-        ));
+        let rail = parse_rail(
+            Some("hangar, github:7ucardie/RustDU, redline, hangar, nonsense, github:bad"),
+            Some("rustdu, ignition"),
+        );
         assert_eq!(
             rail,
             [
@@ -953,10 +902,26 @@ mod tests {
             format_rail(&rail),
             "hangar, github:7ucardie/RustDU, redline"
         );
-        assert_eq!(parse_rail(Some(&format_rail(&rail))), rail);
-        assert_eq!(parse_rail(None), Section::ALL.map(Entry::Built));
+        assert_eq!(format_hidden(&rail), "rustdu, ignition");
+        assert_eq!(
+            parse_rail(Some(&format_rail(&rail)), Some(&format_hidden(&rail))),
+            rail
+        );
+        assert_eq!(parse_rail(None, None), Section::ALL.map(Entry::Built));
+        // A section added to Patina after the rail was saved shows up, at the end.
+        assert_eq!(
+            parse_rail(Some("redline, rustdu, hangar"), None),
+            Section::ALL.map(Entry::Built)
+        );
         // Only added apps: the built-in ones come back, the window needs something to show.
-        assert_eq!(parse_rail(Some("github:a/b")).len(), 4);
+        assert_eq!(
+            parse_rail(
+                Some("github:a/b"),
+                Some("redline, rustdu, hangar, ignition")
+            )
+            .len(),
+            Section::ALL.len() + 1
+        );
     }
 
     #[test]
