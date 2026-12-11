@@ -35,7 +35,7 @@
       "description": "Startup: everything that starts by itself",
       "min_patina": "0.2.0",
       "protocol": 1,
-      "module": false
+      "module": true
     },
     {
       "name": "Spare",
@@ -53,7 +53,7 @@
       "description": "Network: every connection and listening port, by process",
       "min_patina": "0.2.0",
       "protocol": 1,
-      "module": false
+      "module": true
     }
   ]
 }

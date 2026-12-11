@@ -155,8 +155,8 @@ here" instead.
 **Catalog**: the Apps window lists the modules Patina knows, from `catalog.json` in this repository
 (Patina has a copy built in and fetches the published one at most once a day, when the Apps window
 opens or the update check runs). Each shows its description and Install, or the version installed with
-Update and Remove. Spare and Redline speak the module protocol so far; the others say "not available
-as a module yet". Any `owner/name` or github.com link can be installed by hand below the list.
+Update and Remove. Redline, Spare, Ignition and Relay speak the module protocol; RustDU and Hangar
+say "not available as a module yet" until a release of theirs does. Any `owner/name` or github.com link can be installed by hand below the list.
 
 **Install** fetches the latest release for this Mac's processor (`<app>-<version>-darwin-<arm64|amd64>.tar.gz`)
 and its `SHA256SUMS`, and refuses when the checksum does not match or the file is not listed. It unpacks
