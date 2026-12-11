@@ -1,7 +1,8 @@
 # Patina
 
 Redline, RustDU, Hangar, Ignition, Spare and Relay in one window: Rust (edition 2024), egui/eframe. macOS only, because
-Redline is.
+Redline is. Patina is a shell: the apps are compiled-in sections today, and become modules (processes
+of their own that draw in the window) one by one; Spare is the first.
 
 ## Checks
 
@@ -20,8 +21,18 @@ cargo test --locked
   another; anything an app shows or does is changed in that app's repository.
 - The apps do not know each other. Each raises a `Link`; `Jump` in src/main.rs decides which app
   answers it. A new link is a variant there, with a line in the test.
-- Patina reaches an app only through `Part` in src/parts.rs. A new app is a `Section`, an impl of
-  `Part`, a line in `parts::start`, an icon in assets/ and a line in scripts/fetch-apps.sh.
+- Patina reaches an app only through `Part` in src/parts.rs. A new compiled-in app is a `Section`, an
+  impl of `Part`, a line in `parts::start`, an icon in assets/ and a line in scripts/fetch-apps.sh.
+- A module is an app run as a process of its own (`<app> --patina-module`) that draws inside the
+  window: src/module.rs is the protocol and is copied verbatim into every module, so change it in all of
+  them at once and bump `PROTOCOL` when a message changes (keep `Hello` variant 0 with `protocol`
+  first). src/host.rs runs one behind `Part`: all pipe I/O on its own threads, the window shows the last
+  frame and never waits; a module that exits, crashes or stops answering for 5 s shows its reason and
+  Restart, and never takes Patina down. A module named like a section stands in for it.
+- Modules live in `~/Library/Application Support/Patina/modules/<owner>__<name>/` (the `.app` and an
+  `info` file); `module = /path/App.app` in the settings runs a local build as one. src/modules.rs
+  installs, finds and removes them, parses catalog.json, compares versions and swaps Patina's bundle;
+  each of those is a plain function with a test.
 - An app starts the first time its section is opened and is paused or idle while off screen.
 - All the apps are on the same eframe version as Patina: two versions of egui cannot share
   a window.
@@ -29,8 +40,19 @@ cargo test --locked
   `Theme::parse`, a plain function with fixture tests; a new key gets a row in the README table.
 - The menu bar is built from each app's `menus()`; Patina's own ids start with `patina.`, every
   other id goes to the app on screen.
-- Patina reaches the network only in src/external.rs, only github.com over https, and only when
-  the user chooses Add or Update. An added app is always marked as a download (quarantine), so
-  macOS checks it; never remove that.
+- Patina reaches the network only in src/external.rs, over https, at three places: GitHub's release
+  API (api.github.com), the downloads a release lists (github.com), and the catalog at
+  `external::CATALOG_URL` (that host and path only). It does so when the user installs or updates, when
+  the Apps window opens (the catalog, at most once a day), and for the update check at start and every 6
+  hours, which a setting turns off.
+- An install checks the archive against the release's `SHA256SUMS` and refuses on a mismatch or a
+  missing entry, unpacks it marked as a download (quarantine), and asks macOS (`spctl`). An app macOS
+  accepts is installed with its quarantine left alone; only for one it rejects, after the user chose
+  "Install and allow", is the quarantine removed from that bundle. Never remove it otherwise. An app
+  added from GitHub before modules (`github:` in the rail) stays marked.
+- Patina replaces its own bundle only when it runs from one: unpacked next to it, swapped by rename,
+  the old one kept until the new one has started, and put back if it does not.
 - apps/ is not part of this repository. Never commit it.
-- Comment only the why. Update README.md when a section, link or script changes.
+- Comment only the why. Update README.md when a section, link, script, module, catalog entry or
+  network use changes. A module's whole pipeline (hello, a first frame, Quit) is tested in that app's
+  repository against its own binary.

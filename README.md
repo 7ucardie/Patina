@@ -54,8 +54,9 @@ keeps working while you look at another: a scan started in RustDU finishes while
 Redline stops sampling while it is off screen.
 
 **The menu bar** at the top of the screen shows the menus of the section on screen: View and Process
-for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition, File, View, Backup and Folder for Spare, View and Connection for Relay. Patina adds Apps… and Theme… to
-its own menu, and Go, with the sections.
+for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition, File, View, Backup and Folder for Spare, View and Connection for Relay. Patina adds Apps…, Theme…, Check for
+Updates (and "Patina x.y.z is available…" when it is) to its own menu, and Go, with the sections and
+modules.
 
 **Inspect in …**: right-click a row, or use the buttons in an app's inspector, to open what you are
 looking at in another section of the same window.
@@ -78,15 +79,8 @@ In Redline the folder shows as a chip next to the search field; click it to list
 When Hangar does not know a project for a folder, it searches for the folder's name instead.
 
 **Apps** (Apps, at the bottom of the rail, or right-click an icon): hide a built-in section, show it
-again (a section that comes with a newer Patina shows up at the end of the rail), and put the icons in the order you want. **Add from GitHub** takes `owner/name` or a github.com
-link, downloads the latest release of that repository for macOS (a `.tar.gz`, `.zip` or `.dmg` holding
-an `.app`, for this Mac's processor when there is a choice) and adds its icon to the rail. Update
-fetches the latest release again; Remove deletes the app.
-
-An added app opens in a window of its own: only the built-in apps are part of the Patina window
-and take part in Inspect in …. It is kept in `~/Library/Application Support/Patina/apps/` and marked as
-a download, so macOS checks it the first time it opens, exactly as if you had downloaded it yourself.
-Patina only fetches from github.com, and only when you choose Add or Update.
+again (a section that comes with a newer Patina shows up at the end of the rail), and put the icons in
+the order you want. The window also lists the modules, the updates, and Patina's own version.
 
 **Themes** (Theme, at the bottom of the rail), in two groups. **System**: Auto (light or dark as macOS
 is set), Light, Dark and Mint. **User**: your own. Type a name and choose Add from current to start one
@@ -121,11 +115,68 @@ stay as the apps draw them.
 
 **Each app keeps its own settings and data** in the place it uses when run alone: RustDU's last scan,
 Hangar's database and configuration. Patina itself stores the chosen theme, your themes, the order of
-the rail and the apps you added. Their menu-bar icons, start at
+the rail, the modules and the apps you added. Their menu-bar icons, start at
 login and theme choices belong to the standalone apps and are left out here.
 
 **Other users' processes** show CPU and memory only, as in Redline: run `sudo patina` to see their
 files, sockets and threads.
+
+## Modules
+
+A module is one of the apps running as a process of its own and drawing inside the Patina window:
+Patina sends it the mouse and keyboard and the theme, and shows what it draws, its menus in the menu bar
+and its Inspect in … links, which work across modules and built-in sections alike. When a module stops
+(it crashed, or was stopped), its section says how and offers **Restart**; one that has not answered
+for 5 seconds is shown as not responding, with Restart. Patina itself keeps running either way. A
+module named like a built-in section takes its place (its icon, ⌘ number and links); the built-in one
+is not started.
+
+**Catalog**: the Apps window lists the modules Patina knows, from `catalog.json` in this repository
+(Patina has a copy built in and fetches the published one at most once a day, when the Apps window
+opens or the update check runs). Each shows its description and Install, or the version installed with
+Update and Remove. Only Spare speaks the module protocol so far; the others say "not available as a
+module yet". Any `owner/name` or github.com link can be installed by hand below the list.
+
+**Install** fetches the latest release for this Mac's processor (`<app>-<version>-darwin-<arm64|amd64>.tar.gz`)
+and its `SHA256SUMS`, and refuses when the checksum does not match or the file is not listed. It unpacks
+the app marked as a download (quarantine) and asks macOS whether it would run it (`spctl --assess`):
+
+| macOS says | What happens |
+| --- | --- |
+| accepted (signed with a Developer ID and notarized) | Installed without a question; the quarantine stays and macOS checks the app as usual |
+| rejected (signed ad hoc, not notarized) | Patina asks once, naming the repository and saying the app is not notarized by Apple: **Install and allow** removes the quarantine from that app and installs it; Cancel deletes the download |
+
+macOS kills a quarantined, un-notarized program that Patina starts as a module, so without that step it
+could not run. Modules are kept in `~/Library/Application Support/Patina/modules/<owner>__<name>/`, the
+`.app` and an `info` file with the repository, the release and when it was installed.
+
+To work on a module, name its app (or its program) in Patina's settings file,
+`~/Library/Application Support/Patina/settings`:
+
+```
+module = /path/to/Spare.app
+```
+
+Several are separated by commas. Set `PATINA_MODULE_STATS=1` when starting Patina to print the size and
+round trip of every frame on stderr.
+
+**Updates**: Patina looks up the latest release of every installed module and of itself at start and
+every 6 hours (Check for Updates in the Patina menu does it now; "Check for updates automatically" in
+the Apps window turns the automatic checks off). A newer one shows as a dot on the module's icon and a
+line in the Apps window, "Spare 0.2.0 is available — you have 0.1.0", with Update: the same checked
+install, then the module is asked to quit and started again. A pre-release is only offered to someone
+who runs a pre-release. "Patina 0.2.0 is available" shows in the Patina menu and the Apps window; Install
+puts the new `Patina.app` next to the running one, swaps the two and offers Restart, which starts the new
+one and keeps the old one until it has started (and puts it back if it does not). A Patina run from
+`target/` only shows that an update exists.
+
+**Apps added from GitHub before modules** (`github:` entries in the rail) still open in a window of
+their own, from `~/Library/Application Support/Patina/apps/`, marked as a download so macOS checks them.
+
+**The network**: Patina reaches GitHub's release API and downloads (when you install or update, and for
+the update check), and `https://raw.githubusercontent.com/7ucardie/Patina/main/catalog.json`, nothing
+else. With automatic checks off it only goes online when you open the Apps window (the catalog, once a
+day) or choose Install, Update or Check for Updates.
 
 ## Build and run
 
@@ -169,7 +220,11 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" sh packaging/macos-
 ```
 src/main.rs             the window: rail, sections, menu bar, and which app answers which link
 src/parts.rs            each app behind one adapter: start it, draw it, its menus and its links
-src/external.rs         apps added from GitHub: choosing the download, unpacking, removing
+src/module.rs           the module protocol, the same file in every module
+src/host.rs             a module in a section: its process, its pipes, painting what it drew
+src/modules.rs          modules on disk, installing and checking them, the catalog, versions, self-update
+src/external.rs         everything that reaches the network, and apps added from GitHub before modules
+catalog.json            the modules Patina knows, fetched from this repository
 src/settings.rs         what Patina remembers between runs
 src/theme.rs            themes: the file format, the colors they set, the Theme window
 themes/                 the system themes that ship with Patina
