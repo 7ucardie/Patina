@@ -73,6 +73,35 @@ menus_from!(ignition_menus, ignition);
 menus_from!(spare_menus, spare);
 menus_from!(relay_menus, relay);
 
+/// A link a module raised: the protocol names every kind of link in the suite.
+impl From<crate::module::Link> for Jump {
+    fn from(link: crate::module::Link) -> Self {
+        use crate::module::Link;
+        match link {
+            Link::DiskUsage(folder) => Jump::Disk(folder),
+            Link::Processes(folder) => Jump::Processes(folder),
+            Link::Process(pid) => Jump::Process(pid),
+            Link::Project(folder) => Jump::Project(folder),
+            Link::Backup(folder) => Jump::Backup(folder),
+        }
+    }
+}
+
+impl Jump {
+    /// What a jump asks of a module: a folder, a process or a search.
+    pub fn request(self) -> crate::module::Request {
+        use crate::module::Request;
+        match self {
+            Jump::Disk(folder)
+            | Jump::Processes(folder)
+            | Jump::Project(folder)
+            | Jump::Backup(folder) => Request::Folder(folder),
+            Jump::Process(pid) => Request::Pid(pid),
+            Jump::Search(_, text) => Request::Search(text),
+        }
+    }
+}
+
 impl From<redline::Link> for Jump {
     fn from(link: redline::Link) -> Self {
         match link {

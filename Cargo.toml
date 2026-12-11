@@ -9,6 +9,11 @@ repository = "https://github.com/7ucardie/Patina"
 
 [dependencies]
 eframe = "0.38.0"
+# egui's own types (input, meshes, textures, visuals) are what goes over a module's pipes.
+egui = { version = "0.38.0", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+# The module protocol's wire format: compact, no schema, maintained, and nothing beyond serde.
+postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
 # Reads GitHub's description of a release when an app is added.
 serde_json = "1"
 # The three apps, fetched next to this crate by scripts/fetch-apps.sh.

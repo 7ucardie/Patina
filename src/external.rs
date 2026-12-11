@@ -1,6 +1,8 @@
-//! Apps added from GitHub: the latest macOS release of a repository, kept in Patina's own
-//! folder and opened in a window of its own. They are not part of the Patina window: only
-//! the three built-in apps are compiled in.
+//! Everything that reaches the network: GitHub's description of a repository's releases, the
+//! downloads they list, and Patina's module catalog. Nothing else in Patina does.
+//!
+//! Also the apps added from GitHub before modules existed: the latest macOS release of a
+//! repository, kept in Patina's own folder and opened in a window of its own.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -86,7 +88,7 @@ fn folder(dir: &Path, repo: &str) -> PathBuf {
     dir.join("apps").join(repo.replace('/', "__"))
 }
 
-fn find_app(dir: &Path, depth: u32) -> Option<PathBuf> {
+pub fn find_app(dir: &Path, depth: u32) -> Option<PathBuf> {
     let mut entries: Vec<PathBuf> = std::fs::read_dir(dir)
         .ok()?
         .flatten()
@@ -148,7 +150,14 @@ fn run(cmd: &mut Command, what: &str) -> Result<Vec<u8>, String> {
 fn curl() -> Command {
     let mut cmd = Command::new("/usr/bin/curl");
     cmd.args(["--silent", "--show-error", "--fail", "--location"])
-        .args(["--proto", "=https", "--max-time", "600"])
+        .args([
+            "--proto",
+            "=https",
+            "--proto-redir",
+            "=https",
+            "--max-time",
+            "600",
+        ])
         .args(["--user-agent", "patina"]);
     cmd
 }
@@ -157,24 +166,91 @@ fn curl() -> Command {
 pub fn parse_release(json: &str) -> Result<(String, Vec<(String, String)>), String> {
     let value: serde_json::Value =
         serde_json::from_str(json).map_err(|_| "GitHub's answer could not be read".to_string())?;
-    let tag = value["tag_name"]
-        .as_str()
-        .ok_or("this repository has no release")?
-        .to_string();
-    let assets = value["assets"]
-        .as_array()
-        .map(|list| {
-            list.iter()
-                .filter_map(|a| {
-                    Some((
-                        a["name"].as_str()?.to_string(),
-                        a["browser_download_url"].as_str()?.to_string(),
-                    ))
-                })
-                .collect()
-        })
-        .unwrap_or_default();
-    Ok((tag, assets))
+    let release = release_of(&value).ok_or("this repository has no release")?;
+    Ok((release.tag, release.assets))
+}
+
+/// One release as GitHub describes it.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Release {
+    pub tag: String,
+    pub prerelease: bool,
+    /// Name and download address of each file.
+    pub assets: Vec<(String, String)>,
+}
+
+fn release_of(value: &serde_json::Value) -> Option<Release> {
+    // A draft has no download addresses that work for anyone else.
+    if value["draft"].as_bool() == Some(true) {
+        return None;
+    }
+    Some(Release {
+        tag: value["tag_name"].as_str()?.to_string(),
+        prerelease: value["prerelease"].as_bool().unwrap_or(false),
+        assets: value["assets"]
+            .as_array()
+            .map(|list| {
+                list.iter()
+                    .filter_map(|a| {
+                        Some((
+                            a["name"].as_str()?.to_string(),
+                            a["browser_download_url"].as_str()?.to_string(),
+                        ))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default(),
+    })
+}
+
+/// GitHub's answer for the latest release, or for the list of releases.
+pub fn parse_releases(json: &str) -> Result<Vec<Release>, String> {
+    let value: serde_json::Value =
+        serde_json::from_str(json).map_err(|_| "GitHub's answer could not be read".to_string())?;
+    let releases: Vec<Release> = match value.as_array() {
+        Some(list) => list.iter().filter_map(release_of).collect(),
+        None => release_of(&value).into_iter().collect(),
+    };
+    if releases.is_empty() {
+        return Err("this repository has no release".to_string());
+    }
+    Ok(releases)
+}
+
+/// The releases of `owner/name`: the latest one, or with `pre` the recent ones, pre-releases
+/// included (GitHub's latest never is one). Takes as long as the network: not on the window's thread.
+pub fn releases(repo: &str, pre: bool) -> Result<Vec<Release>, String> {
+    let (owner, name) = parse_repo(repo).ok_or("not a repository")?;
+    let api = if pre {
+        format!("https://api.github.com/repos/{owner}/{name}/releases?per_page=20")
+    } else {
+        format!("https://api.github.com/repos/{owner}/{name}/releases/latest")
+    };
+    let json = run(curl().arg(&api), "asking GitHub for the releases")
+        .map_err(|e| format!("{e} (is {repo} public, and does it have a release?)"))?;
+    parse_releases(&String::from_utf8_lossy(&json))
+}
+
+/// Downloads one file a release lists. Only GitHub's own addresses: the list came from the
+/// network.
+pub fn download(url: &str, to: &Path) -> Result<(), String> {
+    if !url.starts_with("https://github.com/") {
+        return Err("the release points to a download outside GitHub".to_string());
+    }
+    run(curl().arg("--output").arg(to).arg(url), "downloading").map(|_| ())
+}
+
+/// Where Patina's module catalog is published: the file at the root of its repository.
+pub const CATALOG_URL: &str = "https://raw.githubusercontent.com/7ucardie/Patina/main/catalog.json";
+
+/// The published catalog, as text. The one address besides GitHub's release API and downloads
+/// that Patina reaches.
+pub fn fetch_catalog() -> Result<String, String> {
+    let text = run(
+        curl().args(["--max-filesize", "1000000"]).arg(CATALOG_URL),
+        "fetching the module catalog",
+    )?;
+    String::from_utf8(text).map_err(|_| "the catalog is not text".to_string())
 }
 
 /// Downloads the latest macOS release of `owner/name` and unpacks its app into Patina's
@@ -392,6 +468,32 @@ mod tests {
                 .contains("no release")
         );
         assert!(parse_release("<html>").is_err());
+    }
+
+    #[test]
+    fn releases_as_github_lists_them() {
+        let json = r#"[
+            {"tag_name":"v0.3.0-rc.1","prerelease":true,"draft":false,"assets":[]},
+            {"tag_name":"v0.4.0","draft":true,"assets":[]},
+            {"tag_name":"v0.2.0","prerelease":false,"assets":[{"name":"SHA256SUMS","browser_download_url":"https://github.com/o/a/releases/download/v0.2.0/SHA256SUMS"}]}
+        ]"#;
+        let releases = parse_releases(json).unwrap();
+        assert_eq!(releases.len(), 2);
+        assert!(releases[0].prerelease);
+        assert_eq!(releases[1].tag, "v0.2.0");
+        assert_eq!(releases[1].assets[0].0, "SHA256SUMS");
+        let one = parse_releases(r#"{"tag_name":"v1","assets":[]}"#).unwrap();
+        assert_eq!(one[0].tag, "v1");
+        assert!(parse_releases("[]").is_err());
+        assert!(parse_releases(r#"{"message":"Not Found"}"#).is_err());
+    }
+
+    #[test]
+    fn downloads_only_from_github() {
+        let to = std::env::temp_dir().join("patina-never-written");
+        assert!(download("https://example.com/a.tar.gz", &to).is_err());
+        assert!(download("http://github.com/a.tar.gz", &to).is_err());
+        assert!(!to.exists());
     }
 
     #[test]
