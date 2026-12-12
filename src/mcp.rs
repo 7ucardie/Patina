@@ -721,6 +721,20 @@ mod tests {
     }
 
     #[test]
+    fn ai_mode_never_reaches_contain() {
+        // Contain is the app that acts; a tool only reads, so none leads to it, and Patina does
+        // not even link it: it is only ever a module the user installs.
+        let all = share(true, &Kind::ALL);
+        for t in tools() {
+            assert!(!t.name.contains("contain"), "{}", t.name);
+        }
+        for name in ["contain", "contain_process", "block_address", "quarantine"] {
+            assert!(run_tool(name, &json!({"pid": 1}), &all).is_err(), "{name}");
+        }
+        assert!(!include_str!("../Cargo.toml").contains("contain"));
+    }
+
+    #[test]
     fn tool_calls_become_command_lines_without_args() {
         let dir = std::env::temp_dir();
         let d = dir.to_string_lossy().into_owned();

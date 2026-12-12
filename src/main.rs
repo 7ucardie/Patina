@@ -117,16 +117,91 @@ enum Jump {
     Backup(PathBuf),
     /// A search in a section that has nothing better to open with.
     Search(Section, String),
+    /// Something for Contain to act on (`Suite::contain`).
+    Contain(Contain),
+}
+
+/// What a Contain link fills Contain in with. Contain is the one app of the suite that acts, so it
+/// is only ever a module installed from the catalog, never compiled in, and it asks in its own
+/// dialog before it does anything.
+#[derive(Clone, Debug, PartialEq)]
+enum Contain {
+    Process(i32),
+    /// A file to quarantine.
+    File(PathBuf),
+    /// A remote address to block.
+    Address(String),
+}
+
+impl Contain {
+    /// How the line in the Apps window names it.
+    fn describe(&self) -> String {
+        match self {
+            Contain::Process(pid) => format!("process {pid}"),
+            Contain::File(path) => path.display().to_string(),
+            Contain::Address(address) => address.clone(),
+        }
+    }
+}
+
+/// What Contain links become: with the Contain module at `module`, each its request, in order;
+/// without it, the line the Apps window opens on. Nothing installs Contain but the user.
+#[derive(Debug, PartialEq)]
+enum ToContain {
+    Send(usize, Vec<module::Request>),
+    Install(String),
+}
+
+fn to_contain(module: Option<usize>, targets: &[Contain]) -> ToContain {
+    match module {
+        Some(i) => ToContain::Send(
+            i,
+            targets
+                .iter()
+                .map(|t| Jump::Contain(t.clone()).request())
+                .collect(),
+        ),
+        None => {
+            let names: Vec<String> = targets.iter().map(Contain::describe).collect();
+            let what = match names.split_last() {
+                Some((last, [])) => last.clone(),
+                Some((last, rest)) => format!("{} and {last}", rest.join(", ")),
+                None => "something".to_string(),
+            };
+            ToContain::Install(format!(
+                "Contain acts on processes, files and addresses after asking you. Install it to contain {what}."
+            ))
+        }
+    }
+}
+
+/// Whether a module is Contain: the one from its catalog repository, or a local build that calls
+/// itself Contain.
+fn is_contain(repo: Option<&str>, name: &str) -> bool {
+    match repo {
+        Some(repo) => repo.eq_ignore_ascii_case(modules::CONTAIN_REPO),
+        None => name.eq_ignore_ascii_case("Contain"),
+    }
+}
+
+/// Contain links waiting for Contain to be installed, while the Apps window shows them.
+struct ContainAsk {
+    line: String,
+    targets: Vec<Contain>,
+    /// The Apps window has not scrolled to Contain yet.
+    scroll: bool,
 }
 
 impl Jump {
-    fn section(&self) -> Section {
+    /// The section that answers it; None for Contain, which is a module and never a section.
+    fn section(&self) -> Option<Section> {
         match self {
-            Jump::Disk(_) => Section::RustDu,
-            Jump::Processes(_) | Jump::Process(_) => Section::Redline,
-            Jump::Project(_) => Section::Hangar,
-            Jump::Backup(_) => Section::Spare,
-            Jump::Search(section, _) => *section,
+            Jump::Disk(_) => Some(Section::RustDu),
+            Jump::Processes(_) | Jump::Process(_) => Some(Section::Redline),
+            Jump::Project(_) => Some(Section::Hangar),
+            Jump::Backup(_) => Some(Section::Spare),
+            Jump::Search(section, _) => Some(*section),
+            Jump::Contain(_) => None,
         }
     }
 
@@ -356,6 +431,7 @@ struct Suite {
     add_status: Option<String>,
     confirm_remove: Option<String>,
     confirm_remove_module: Option<String>,
+    contain_ask: Option<ContainAsk>,
     catalog: Vec<modules::Known>,
     /// The published catalog was asked for in this run (it is fetched at most once a day).
     catalog_asked: bool,
@@ -435,6 +511,7 @@ impl Suite {
             add_status: None,
             confirm_remove: None,
             confirm_remove_module: None,
+            contain_ask: None,
             catalog: modules::cached_catalog(dir.as_deref()),
             catalog_asked: false,
             updates: Vec::new(),
@@ -562,13 +639,52 @@ impl Suite {
 
     /// Open the section a jump belongs to and hand it what to show.
     fn go(&mut self, ctx: &egui::Context, jump: Jump) {
-        let section = jump.section();
+        let Some(section) = jump.section() else {
+            if let Jump::Contain(target) = jump {
+                self.contain(ctx, vec![target]);
+            }
+            return;
+        };
         self.section = section;
         self.module_on = None;
         if !self.rail.contains(&Entry::Built(section)) {
             self.rail.push(Entry::Built(section));
         }
         self.part(section, ctx).open(jump);
+    }
+
+    /// The installed Contain module, if there is one.
+    fn contain_module(&self) -> Option<usize> {
+        self.modules
+            .iter()
+            .position(|m| is_contain(m.info.repo.as_deref(), m.name()))
+    }
+
+    /// Shows Contain and fills it in with every target of one action, in order; a module that has
+    /// not started yet gets them after its hello, as any jump to a module does. Without Contain the
+    /// Apps window opens on it.
+    fn contain(&mut self, ctx: &egui::Context, targets: Vec<Contain>) {
+        match to_contain(self.contain_module(), &targets) {
+            ToContain::Send(i, requests) => {
+                let key = self.modules[i].info.key.clone();
+                if !self.rail.contains(&Entry::Module(key.clone())) {
+                    self.rail.push(Entry::Module(key.clone()));
+                }
+                self.module_on = Some(key);
+                let host = self.modules[i].start(ctx);
+                for request in requests {
+                    host.request(request);
+                }
+            }
+            ToContain::Install(line) => {
+                self.apps_open = true;
+                self.contain_ask = Some(ContainAsk {
+                    line,
+                    targets,
+                    scroll: true,
+                });
+            }
+        }
     }
 
     fn update_for(&self, key: &str) -> Option<&str> {
@@ -957,11 +1073,38 @@ impl Suite {
         ui.weak("Apps that run in a process of their own and draw in this window.");
         let busy = self.busy.is_some();
         let patina = env!("CARGO_PKG_VERSION");
+        // A Contain link with Contain not installed: Contain first, with what it would act on.
+        let asked = self
+            .contain_ask
+            .as_ref()
+            .and_then(|_| modules::contain_entry(&self.catalog));
+        if let (Some(known), Some(ask)) = (&asked, &self.contain_ask) {
+            let frame = egui::Frame::group(ui.style())
+                .fill(ui.visuals().selection.bg_fill.gamma_multiply(0.25))
+                .show(ui, |ui| {
+                    ui.horizontal(|ui| {
+                        ui.label(egui::RichText::new(&known.name).strong())
+                            .on_hover_text(format!("github.com/{}", known.repo));
+                        ui.label(&known.description);
+                    });
+                    ui.label(&ask.line);
+                    ui.horizontal(|ui| Self::install_button(ui, known, busy, edits));
+                });
+            if ask.scroll {
+                frame.response.scroll_to_me(Some(egui::Align::Center));
+            }
+        }
+        if let Some(ask) = &mut self.contain_ask {
+            ask.scroll = false;
+        }
         egui::Grid::new("patina-catalog")
             .num_columns(3)
             .spacing([12.0, 6.0])
             .show(ui, |ui| {
                 for known in &self.catalog {
+                    if asked.as_ref().is_some_and(|a| a.repo == known.repo) {
+                        continue;
+                    }
                     let installed = self
                         .modules
                         .iter()
@@ -971,26 +1114,7 @@ impl Suite {
                     ui.label(&known.description);
                     ui.horizontal(|ui| match installed {
                         Some(m) => self.module_actions(ui, m, busy, edits),
-                        None => match modules::usable(known, patina, module::PROTOCOL) {
-                            Ok(()) => {
-                                if ui
-                                    .add_enabled(!busy, egui::Button::new("Install"))
-                                    .on_hover_text(format!(
-                                        "The latest release from github.com/{}",
-                                        known.repo
-                                    ))
-                                    .clicked()
-                                {
-                                    edits.push(Edit::Install(
-                                        known.repo.clone(),
-                                        known.binary.clone(),
-                                    ));
-                                }
-                            }
-                            Err(why) => {
-                                ui.weak(why);
-                            }
-                        },
+                        None => Self::install_button(ui, known, busy, edits),
                     });
                     ui.end_row();
                 }
@@ -1096,6 +1220,29 @@ impl Suite {
             ui.weak(
                 "Apps added from GitHub before modules open in a window of their own. macOS checks them the first time they open, as for any download.",
             );
+        }
+    }
+
+    /// Install for a module the catalog lists, or why this Patina cannot run it.
+    fn install_button(
+        ui: &mut egui::Ui,
+        known: &modules::Known,
+        busy: bool,
+        edits: &mut Vec<Edit>,
+    ) {
+        match modules::usable(known, env!("CARGO_PKG_VERSION"), module::PROTOCOL) {
+            Ok(()) => {
+                if ui
+                    .add_enabled(!busy, egui::Button::new("Install"))
+                    .on_hover_text(format!("The latest release from github.com/{}", known.repo))
+                    .clicked()
+                {
+                    edits.push(Edit::Install(known.repo.clone(), known.binary.clone()));
+                }
+            }
+            Err(why) => {
+                ui.weak(why);
+            }
         }
     }
 
@@ -1550,6 +1697,10 @@ impl Suite {
             }
         }
         self.apps_were_open = self.apps_open;
+        // Closing the Apps window says no to installing Contain for what was waiting.
+        if !self.apps_open {
+            self.contain_ask = None;
+        }
         if let Some(at) = self.next_check {
             let now = std::time::Instant::now();
             if at <= now {
@@ -1629,6 +1780,12 @@ impl Suite {
                         }
                         self.module_on = Some(key);
                     }
+                }
+                // Installed from the line that asked for it: Contain gets what it was asked to contain.
+                if is_contain(self.modules[i].info.repo.as_deref(), self.modules[i].name())
+                    && let Some(ask) = self.contain_ask.take()
+                {
+                    self.contain(ctx, ask.targets);
                 }
             }
             Step::Installed(_, Ok((tag, _))) => {
@@ -1736,8 +1893,16 @@ impl eframe::App for Suite {
                 jumps.extend(parts::Part::take_jumps(host));
             }
         }
+        // One action may raise several Contain links (a process and its peer): they go together.
+        let mut contain = Vec::new();
         for jump in jumps {
-            self.go(ctx, jump);
+            match jump {
+                Jump::Contain(target) => contain.push(target),
+                jump => self.go(ctx, jump),
+            }
+        }
+        if !contain.is_empty() {
+            self.contain(ctx, contain);
         }
         // A module has no window to hang a file panel on: it is shown on this one, as a
         // compiled-in app's is, while the module is on screen.
@@ -1885,12 +2050,106 @@ mod tests {
             ),
         ];
         for (jump, section) in cases {
-            assert_eq!(jump.section(), section, "{jump:?}");
+            assert_eq!(jump.section(), Some(section), "{jump:?}");
         }
         assert_eq!(
             Jump::from(hangar::Link::DiskUsage(folder())),
             Jump::Disk(folder())
         );
+        // Contain is no section: its links go to the Contain module.
+        let file = || PathBuf::from("/tmp/x");
+        let addr = || "203.0.113.9".to_string();
+        let contain = [
+            (
+                Jump::from(redline::Link::ContainProcess(42)),
+                Contain::Process(42),
+            ),
+            (
+                Jump::from(relay::Link::ContainProcess(42)),
+                Contain::Process(42),
+            ),
+            (
+                Jump::from(relay::Link::ContainAddress(addr())),
+                Contain::Address(addr()),
+            ),
+            (
+                Jump::from(scout::Link::ContainProcess(42)),
+                Contain::Process(42),
+            ),
+            (
+                Jump::from(scout::Link::ContainFile(file())),
+                Contain::File(file()),
+            ),
+            (
+                Jump::from(scout::Link::ContainAddress(addr())),
+                Contain::Address(addr()),
+            ),
+            (
+                Jump::from(module::Link::ContainProcess(42)),
+                Contain::Process(42),
+            ),
+            (
+                Jump::from(module::Link::ContainFile(file())),
+                Contain::File(file()),
+            ),
+            (
+                Jump::from(module::Link::ContainAddress(addr())),
+                Contain::Address(addr()),
+            ),
+        ];
+        for (jump, target) in contain {
+            assert_eq!(jump.section(), None, "{jump:?}");
+            assert_eq!(jump, Jump::Contain(target));
+        }
+    }
+
+    #[test]
+    fn contain_gets_every_target_of_an_action_in_order() {
+        use module::Request;
+        // A Scout finding: its process, its file and the address it talks to.
+        let targets: Vec<Contain> = [
+            scout::Link::ContainProcess(42),
+            scout::Link::ContainFile(PathBuf::from("/Users/me/.updater/agent")),
+            scout::Link::ContainAddress("203.0.113.9".to_string()),
+        ]
+        .into_iter()
+        .map(|link| match Jump::from(link) {
+            Jump::Contain(target) => target,
+            other => panic!("{other:?}"),
+        })
+        .collect();
+        assert_eq!(
+            to_contain(Some(3), &targets),
+            ToContain::Send(
+                3,
+                vec![
+                    Request::Pid(42),
+                    Request::Folder(PathBuf::from("/Users/me/.updater/agent")),
+                    Request::Search("203.0.113.9".to_string()),
+                ]
+            )
+        );
+        // Not installed: the Apps window says what Contain would get, and installs nothing.
+        assert_eq!(
+            to_contain(None, &targets[..1]),
+            ToContain::Install(
+                "Contain acts on processes, files and addresses after asking you. Install it to contain process 42."
+                    .to_string()
+            )
+        );
+        let ToContain::Install(line) = to_contain(None, &targets) else {
+            panic!()
+        };
+        assert!(line.ends_with("contain process 42, /Users/me/.updater/agent and 203.0.113.9."));
+    }
+
+    #[test]
+    fn contain_is_found_by_its_repository_or_its_name() {
+        assert!(is_contain(Some("7ucardie/Contain"), "Whatever"));
+        assert!(!is_contain(Some("someone/Contain"), "Contain"));
+        // A local build named in the settings says who it is in its hello.
+        assert!(is_contain(None, "Contain"));
+        assert!(!is_contain(None, "Relay"));
     }
 
     #[test]

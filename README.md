@@ -81,9 +81,22 @@ looking at in another section of the same window.
 | Scout | a finding with a process | Inspect in Redline | Redline, on that process |
 | Scout | a startup item | Show in Ignition | Ignition, searching for it |
 | Scout | a finding with a process | Show in Relay | Relay, searching for its connections |
+| Redline | a live process | Contain… | Contain, filled in with that process |
+| Relay | a connection | Contain… | Contain, filled in with its process and the remote address |
+| Scout | a finding | Contain… | Contain, filled in with its process, its file and the remote addresses its process talks to |
 
 In Redline the folder shows as a chip next to the search field; click it to list everything again.
 When Hangar does not know a project for a folder, it searches for the folder's name instead.
+
+**Contain…** goes to [Contain](https://github.com/7ucardie/Contain), the one app of the suite that
+acts: it pauses or ends a process, quarantines a file or blocks an address, each only after its own
+dialog. The links only fill it in: a process as `Request::Pid`, a file as `Request::Folder`, an address
+as `Request::Search`, all of one action in the order raised. Contain is a module and nothing else:
+Patina selects it in the rail (adding it there if it is not), starts it if it is not running and hands it
+the targets once it has said hello. When it is not installed, the Apps window opens on Contain with
+"Contain acts on processes, files and addresses after asking you. Install it to contain …" and its
+Install button; Patina never installs it by itself. Installed from that line, Contain gets what was
+asked; closing the window drops it.
 
 **Apps** (Apps, at the bottom of the rail, or right-click an icon): hide a built-in section, show it
 again (a section that comes with a newer Patina shows up at the end of the rail), and put the icons in
@@ -147,7 +160,9 @@ one at a time, and sends the path chosen, or none when cancelled, back with the 
 
 **Protocol and revisions**: the hello on both sides starts with the protocol, 1, and the two only talk
 when theirs are equal. Messages added since are a revision, which each side names after its hello and
-uses only when the other side named it too: revision 1 adds the file panels. Patina 0.2.0 and Spare
+uses only when the other side named it too: revision 1 adds the file panels, revision 2 the links to
+Contain (`Link::ContainProcess`, `ContainFile`, `ContainAddress`), which a module only raises when the
+Patina serving it named revision 2 (Patina 0.4.0 does). Patina 0.2.0 and Spare
 0.2.0 name none, and keep working with a newer side: Patina 0.3.0 runs Spare 0.2.0 as before, and a
 module of revision 1 in Patina 0.2.0 never asks for a panel, and says "Update Patina to choose files
 here" instead.
@@ -155,8 +170,10 @@ here" instead.
 **Catalog**: the Apps window lists the modules Patina knows, from `catalog.json` in this repository
 (Patina has a copy built in and fetches the published one at most once a day, when the Apps window
 opens or the update check runs). Each shows its description and Install, or the version installed with
-Update and Remove. Redline, Spare, Ignition and Relay speak the module protocol; RustDU and Hangar
-say "not available as a module yet" until a release of theirs does. Any `owner/name` or github.com link can be installed by hand below the list.
+Update and Remove. Redline, Spare, Ignition, Relay and Contain speak the module protocol; RustDU and Hangar
+say "not available as a module yet" until a release of theirs does. Contain (needs Patina 0.4.0) installs
+only from the catalog: it is never compiled into Patina, and AI mode never reaches it, since `patina mcp`
+only serves reads. Any `owner/name` or github.com link can be installed by hand below the list.
 
 **Install** fetches the latest release for this Mac's processor (`<app>-<version>-darwin-<arm64|amd64>.tar.gz`)
 and its `SHA256SUMS`, and refuses when the checksum does not match or the file is not listed. It unpacks

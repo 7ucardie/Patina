@@ -1,7 +1,7 @@
 //! The apps Patina shows, each behind one adapter. Patina talks to `Part` only; what a new
 //! app needs is an impl here, a `Section` and a line in `start`.
 
-use crate::{Jump, Section};
+use crate::{Contain, Jump, Section};
 use eframe::egui;
 
 /// What Patina needs from an app it shows as a section.
@@ -90,12 +90,16 @@ impl From<crate::module::Link> for Jump {
             Link::Process(pid) => Jump::Process(pid),
             Link::Project(folder) => Jump::Project(folder),
             Link::Backup(folder) => Jump::Backup(folder),
+            Link::ContainProcess(pid) => Jump::Contain(Contain::Process(pid)),
+            Link::ContainFile(file) => Jump::Contain(Contain::File(file)),
+            Link::ContainAddress(address) => Jump::Contain(Contain::Address(address)),
         }
     }
 }
 
 impl Jump {
-    /// What a jump asks of a module: a folder, a process or a search.
+    /// What a jump asks of a module: a folder, a process or a search. Contain takes a file as a
+    /// folder and an address as a search.
     pub fn request(self) -> crate::module::Request {
         use crate::module::Request;
         match self {
@@ -105,6 +109,9 @@ impl Jump {
             | Jump::Backup(folder) => Request::Folder(folder),
             Jump::Process(pid) => Request::Pid(pid),
             Jump::Search(_, text) => Request::Search(text),
+            Jump::Contain(Contain::Process(pid)) => Request::Pid(pid),
+            Jump::Contain(Contain::File(file)) => Request::Folder(file),
+            Jump::Contain(Contain::Address(address)) => Request::Search(address),
         }
     }
 }
@@ -114,6 +121,7 @@ impl From<redline::Link> for Jump {
         match link {
             redline::Link::DiskUsage(folder) => Jump::Disk(folder),
             redline::Link::Project(folder) => Jump::Project(folder),
+            redline::Link::ContainProcess(pid) => Jump::Contain(Contain::Process(pid)),
         }
     }
 }
@@ -158,6 +166,8 @@ impl From<relay::Link> for Jump {
     fn from(link: relay::Link) -> Self {
         match link {
             relay::Link::Process(pid) => Jump::Process(pid),
+            relay::Link::ContainProcess(pid) => Jump::Contain(Contain::Process(pid)),
+            relay::Link::ContainAddress(address) => Jump::Contain(Contain::Address(address)),
         }
     }
 }
@@ -175,6 +185,9 @@ impl From<scout::Link> for Jump {
             scout::Link::Process(pid) => Jump::Process(pid),
             scout::Link::Startup(name) => Jump::Search(Section::Ignition, name),
             scout::Link::Network(name) => Jump::Search(Section::Relay, name),
+            scout::Link::ContainProcess(pid) => Jump::Contain(Contain::Process(pid)),
+            scout::Link::ContainFile(file) => Jump::Contain(Contain::File(file)),
+            scout::Link::ContainAddress(address) => Jump::Contain(Contain::Address(address)),
         }
     }
 }

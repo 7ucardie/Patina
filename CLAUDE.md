@@ -28,12 +28,16 @@ cargo test --locked
   them at once (keep `Hello` variant 0 with `protocol` first). A change an older side could not read
   bumps `PROTOCOL`; a message appended at the end of `ToModule` or `FromModule` bumps `REVISION`
   instead and is only sent to a side that named that revision after its hello (`encode_hello`,
-  `hello_revision`), so Patina 0.2.0 and the modules of protocol 1 keep working both ways. Postcard
+  `hello_revision`), so Patina 0.2.0 and the modules of protocol 1 keep working both ways. The protocol
+  is at revision 2: 1 added file panels, 2 the Contain links. Postcard
   names a variant by its index: never insert or reorder one. src/host.rs runs one behind `Part`: all
   pipe I/O on its own threads, the window shows the last frame and never waits, except for a file
   panel a module asked for (`FromModule::Dialog`), shown as a sheet on the window from `Suite::logic`
   while the module is on screen, as a compiled-in app's is; a module that exits, crashes or stops
   answering for 5 s shows its reason and Restart, and never takes Patina down. A module named like a section stands in for it.
+- Contain, the one app of the suite that acts, is only a module installed from the catalog: never a
+  compiled-in section, never reached by `patina mcp`. Its links are `Jump::Contain`; `Suite::contain`
+  hands them to the Contain module or opens the Apps window on it, and never installs it.
 - Modules live in `~/Library/Application Support/Patina/modules/<owner>__<name>/` (the `.app` and an
   `info` file); `module = /path/App.app` in the settings runs a local build as one. src/modules.rs
   installs, finds and removes them, parses catalog.json, compares versions and swaps Patina's bundle;

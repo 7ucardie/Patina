@@ -54,6 +54,15 @@
       "min_patina": "0.2.0",
       "protocol": 1,
       "module": true
+    },
+    {
+      "name": "Contain",
+      "repo": "7ucardie/Contain",
+      "binary": "contain",
+      "description": "Act: pause or end a process, quarantine a file, block an address, each after asking",
+      "min_patina": "0.4.0",
+      "protocol": 1,
+      "module": true
     }
   ]
 }

@@ -376,6 +376,14 @@ impl Host {
         self.process.as_ref().and_then(Process::pid)
     }
 
+    /// Asks the module to show something. Before its hello this waits in the pipe behind Patina's
+    /// own hello, so a module started for it gets it once it runs.
+    pub fn request(&mut self, request: module::Request) {
+        if let Some(process) = &self.process {
+            let _ = process.to.send(ToModule::Open(request));
+        }
+    }
+
     /// A file panel the module asked for, for the window to show while the module is on
     /// screen and answer with `answer_dialog`.
     pub fn take_dialog(&mut self) -> Option<module::Dialog> {
@@ -753,9 +761,7 @@ impl crate::parts::Part for Host {
     }
 
     fn open(&mut self, jump: crate::Jump) {
-        if let Some(process) = &self.process {
-            let _ = process.to.send(ToModule::Open(jump.request()));
-        }
+        self.request(jump.request());
     }
 }
 

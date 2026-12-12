@@ -5,11 +5,11 @@
 # worked on together.
 #
 # name     repository                                  branch        commit
-redline    https://github.com/7ucardie/Redline.git     main          3b4edd20d59e1bc3a84d8a349c13c8aab66d032bab932b72ed133184c57c90c7
+redline    https://github.com/7ucardie/Redline.git     main          280bf9133e886ac527ca654d8383aa75ed9f1ca7e94a9d2239a15faf891dfe98
 rustdu     https://github.com/7ucardie/RustDU.git      patina-embed  e3b24e345e02450ff4bf18bd45f4029173b6a0e3
 hangar     https://github.com/7ucardie/hangar.git      patina-embed  14f56b263f55dc723fd4746b070f0a1aa7983ea8
-ignition   https://github.com/7ucardie/Ignition.git    main          6a354d0cead7b98e81369e0aaa064863d91b1b71068bdb3aa2a6587579ee4e6e
-spare      https://github.com/7ucardie/Spare.git       main          790593b549949a94efbfb7d5c4eaf18532fa17a08631202a9e57e06e6530c9ab
-relay      https://github.com/7ucardie/Relay.git       main          bf94365b66a86885b5e09dcbe6ebcdfb1f946569059c50b2c9048e6577657da5
-scout      https://github.com/7ucardie/Scout.git       main          f4a3503f64b78bad17925b348fb69378f898d871c3b40919a05c00e4814c286a
-lookout    https://github.com/7ucardie/Lookout.git     main          916c6f5e30d99b4f5b0ac26c08a3f07336ca36a11165b121485100724e996786
+ignition   https://github.com/7ucardie/Ignition.git    main          6a19755a046f25d82241a7c53ad976d965ffb676fa05582f478180ffc358d6a0
+spare      https://github.com/7ucardie/Spare.git       main          01e16593f01a2997900bd2195530b69d6ededf6c1f21d6fbc5cb704b5e595543
+relay      https://github.com/7ucardie/Relay.git       main          7d938a79b8fe5f8d4600c85ab48aa48648262ee25e6c2a58e140afac766c3201
+scout      https://github.com/7ucardie/Scout.git       main          a44c94f7f0d2a32e47abdac8db0f5c084b61d351537cc20f66c8994919ae70d7
+lookout    https://github.com/7ucardie/Lookout.git     main          33b4d36b4eed9268fe8daff151c78734528303a679fcff309c72e4f53d24abc3
