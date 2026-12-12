@@ -6,6 +6,16 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # From GitHub's Actions tab, on a phone too: the version in Cargo.toml on main becomes the tag when
+  # the release is published.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The tag to release, like v0.3.0; it must match the version in Cargo.toml"
+        required: true
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 permissions:
   contents: read
@@ -30,25 +40,29 @@ jobs:
       - name: The tag names the version in Cargo.toml
         run: |
           set -euo pipefail
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::Run the release from main."
+            exit 1
+          fi
           version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          [ "${GITHUB_REF_NAME#v}" = "$version" ] || {
-            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in Cargo.toml."
+          [ "${TAG#v}" = "$version" ] || {
+            echo "::error::Tag $TAG does not match version $version in Cargo.toml."
             exit 1
           }
       - name: Draft release
         run: |
           set -euo pipefail
-          existing="$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || true)"
+          existing="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft 2>/dev/null || true)"
           if [ "$existing" = true ]; then
-            echo "Resuming the draft release for $GITHUB_REF_NAME"
+            echo "Resuming the draft release for $TAG"
             exit 0
           elif [ -n "$existing" ]; then
-            echo "::error::Release $GITHUB_REF_NAME is already published; refusing to overwrite its files."
+            echo "::error::Release $TAG is already published; refusing to overwrite its files."
             exit 1
           fi
-          pre=""; case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
+          pre=""; case "$TAG" in *-*) pre="--prerelease" ;; esac
           notes="The app is not signed with a Developer ID or notarized. On first start, allow Patina under System Settings › Privacy & Security › Open Anyway."
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --generate-notes --notes "$notes" --draft $pre
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --generate-notes --notes "$notes" --draft $pre
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -80,17 +94,17 @@ jobs:
         run: |
           set -euo pipefail
           mkdir out
-          sh packaging/macos-app.sh target/${{ matrix.target }}/release/patina "${GITHUB_REF_NAME#v}" out
+          sh packaging/macos-app.sh target/${{ matrix.target }}/release/patina "${TAG#v}" out
           codesign --verify --strict --verbose=2 "out/Patina.app"
-          tar -czf "patina-${GITHUB_REF_NAME#v}-darwin-${{ matrix.arch }}.tar.gz" -C out "Patina.app"
+          tar -czf "patina-${TAG#v}-darwin-${{ matrix.arch }}.tar.gz" -C out "Patina.app"
       - name: Upload
         run: |
           set -euo pipefail
-          [ "$(gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ] || {
-            echo "::error::Release $GITHUB_REF_NAME is no longer a draft; refusing to change its files."
+          [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ] || {
+            echo "::error::Release $TAG is no longer a draft; refusing to change its files."
             exit 1
           }
-          gh release upload "$GITHUB_REF_NAME" patina-*.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" patina-*.tar.gz --repo "$GITHUB_REPOSITORY" --clobber
         env:
           GH_TOKEN: ${{ github.token }}
 
@@ -103,11 +117,11 @@ jobs:
       - name: SHA256SUMS for every release file
         run: |
           set -euo pipefail
-          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern 'patina-*' --dir assets
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'patina-*' --dir assets
           cd assets && sha256sum patina-* > SHA256SUMS && cat SHA256SUMS
-          gh release upload "$GITHUB_REF_NAME" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$TAG" SHA256SUMS --repo "$GITHUB_REPOSITORY" --clobber
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: gh release edit "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft=false
+      - run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
         env:
           GH_TOKEN: ${{ github.token }}

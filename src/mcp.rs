@@ -227,7 +227,7 @@ pub fn tools() -> Vec<Tool> {
         Tool {
             name: "remote_view",
             kind: Kind::Remote,
-            description: "One view of one computer or cluster from Lookout's list, asked now through the user's own ssh, kubectl or cloud CLI, read only: overview, processes, disk, findings (computers); nodes, pods, deployments, events (Kubernetes); services, tasks (ECS); containerapps, cloudrun, servers (clouds). A refusal says which layer refused.",
+            description: "one view of one computer or cluster from Lookout's list, asked now through the user's own ssh, kubectl or cloud CLI, read only: overview, processes, disk, network, startup, findings (computers); nodes, pods, deployments, events (Kubernetes); services, tasks (ECS); containerapps, cloudrun, servers (clouds). A refusal says which layer refused.",
             schema: || {
                 json!({"type": "object", "required": ["target"], "properties": {
                     "target": {"type": "string", "description": "A name from remote_targets."},

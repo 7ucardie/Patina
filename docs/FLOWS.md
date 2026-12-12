@@ -1,6 +1,6 @@
 # Patina: flows
 
-How a question travels through the suite. Each app answers one question; Inspect in… carries what you are looking at to the next app, in the same window. The diagrams are [Mermaid](https://mermaid.js.org), which GitHub draws. Each app's own flows are in its repository: [Redline](https://github.com/7ucardie/Redline/blob/main/docs/FLOWS.md), [RustDU](https://github.com/7ucardie/RustDU/blob/patina-embed/docs/FLOWS.md), [Ignition](https://github.com/7ucardie/Ignition/blob/main/docs/FLOWS.md), [Spare](https://github.com/7ucardie/Spare/blob/main/docs/FLOWS.md), [Relay](https://github.com/7ucardie/Relay/blob/main/docs/FLOWS.md).
+How a question travels through the suite. Each app answers one question; Inspect in… carries what you are looking at to the next app, in the same window. The diagrams are [Mermaid](https://mermaid.js.org), which GitHub draws. Each app's own flows are in its repository: [Redline](https://github.com/7ucardie/Redline/blob/main/docs/FLOWS.md), [RustDU](https://github.com/7ucardie/RustDU/blob/patina-embed/docs/FLOWS.md), [Ignition](https://github.com/7ucardie/Ignition/blob/main/docs/FLOWS.md), [Spare](https://github.com/7ucardie/Spare/blob/main/docs/FLOWS.md), [Relay](https://github.com/7ucardie/Relay/blob/main/docs/FLOWS.md), [Scout](https://github.com/7ucardie/Scout/blob/main/docs/FLOWS.md), [Lookout](https://github.com/7ucardie/Lookout/blob/main/docs/FLOWS.md), [Contain](https://github.com/7ucardie/Contain/blob/main/docs/FLOWS.md).
 
 ## Every link between the apps
 
@@ -17,7 +17,13 @@ flowchart LR
     Spare -- "a folder: Inspect in RustDU" --> RustDU
     Spare -- "a repository: Inspect in Hangar" --> Hangar
     Relay -- "a connection: Inspect in Redline" --> Redline
+    Scout -- "a finding: Inspect in Redline" --> Redline
+    Scout -- "a startup item: Show in Ignition" --> Ignition
+    Scout -- "a process: Show in Relay" --> Relay
 ```
+
+Lookout raises no links: what it shows lives on another machine. Contain is not in the window yet; it
+is its own app.
 
 ## My Mac is slow
 
@@ -47,12 +53,28 @@ flowchart TD
 
 ```mermaid
 flowchart TD
+    S["Scout: what stands out,<br/>and why"] --> A
     A["Ignition: an unsigned launch agent"] --> B["Inspect in Redline:<br/>is it running, what does it hold open?"]
     C["Relay: an unknown host"] --> B
+    S -- "Follow" --> F2["Scout Follow: new connections,<br/>children, files"]
     B --> D["Inspect in RustDU:<br/>the folder of its program"]
     B --> E{"Stop it?"}
     E -- "now" --> F["Redline: Quit Process…"]
+    E -- "pause, quarantine, block" --> K["Contain: behind a dialog,<br/>in the journal, with Undo"]
     E -- "for good" --> G["Ignition: Disable… (your own agent)<br/>or remove it with its app"]
+```
+
+## A server or a cluster
+
+```mermaid
+flowchart TD
+    A["Lookout: add a computer (ssh)<br/>or a cluster (kubectl, ECS, a cloud CLI)"] --> B{"The tool there?"}
+    B -- "no" --> C["Lookout: how to install it"]
+    B -- "yes" --> D["Overview, processes, disk, findings<br/>or nodes, pods, services"]
+    D --> E{"Refused?"}
+    E -- "403" --> F["Which layer: your role, an SCP,<br/>Azure Policy, org policy or RBAC"]
+    D --> G["Alerts: a crash loop, a full disk"]
+    G --> H["Click the pod: logs and events"]
 ```
 
 ## Would I lose work?
@@ -73,8 +95,9 @@ flowchart TD
     A["Your AI tool<br/>(Claude Code, opencode…)"] -- "starts" --> B["patina mcp"]
     B --> C{"ai = on?"}
     C -- "no" --> D["No tools offered"]
-    C -- "yes" --> E["Only the kinds in ai.share:<br/>processes, disk, projects,<br/>startup, backups, network"]
+    C -- "yes" --> E["Only the kinds in ai.share:<br/>processes, disk, projects, startup,<br/>backups, network, findings, remote"]
     E --> F["The app's own command line,<br/>read-only"]
     F --> G["Answer to the AI tool"]
     H["Settings change"] -. "read again for every message" .-> C
+    I["AI Mode window: Connect…"] -- "after you confirm" --> A
 ```

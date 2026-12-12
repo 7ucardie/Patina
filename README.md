@@ -36,7 +36,9 @@ a Developer ID yet: the first time, macOS refuses to open it; allow it under Sys
 Security › Open Anyway.
 
 Or [build it yourself](#build-and-run). A tag `vX.Y.Z` that matches the version in Cargo.toml makes a
-release: the Release workflow builds both archives and publishes them.
+release: the Release workflow builds both archives and publishes them. The same workflow can be started
+from the Actions tab (Release › Run workflow, with the tag), which creates the tag on main when the
+release is published.
 
 ## What it shows
 
@@ -250,7 +252,7 @@ settings.
 
 ## Build and run
 
-The six apps are fetched next to this crate, then it builds like any other:
+The apps are fetched next to this crate, then it builds like any other:
 
 ```sh
 sh scripts/fetch-apps.sh
@@ -305,7 +307,11 @@ SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" sh packaging/macos-
   logins, encryption and one database with sensitive data from all of them, the opposite of "nothing leaves
   your Mac". Fleet tools (osquery, an MDM) do that, and the apps' `--json` output works with them.
 - **No background daemon.** The apps start when opened; the command lines answer and exit. Remote means
-  running them over SSH on demand (`ssh server rustdu-cli --json`); a remote view in the window is planned.
+  asking on demand: Lookout runs the command lines over your own ssh, and kubectl and the cloud CLIs,
+  when you look, and leaves nothing behind on the server.
+- **No acting from the apps that look.** Pausing, ending or quarantining what you do not trust, and
+  blocking an address, live in [Contain](https://github.com/7ucardie/Contain), a separate and optional
+  app: each action behind a dialog, in a journal with Undo, never started by AI.
 
 ## Support
 
