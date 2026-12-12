@@ -215,6 +215,7 @@ effect at once, and the AI tool is told its tool list changed.
 | `backups` | `backups` | Spare: Time Machine, and per folder whether the work exists anywhere else |
 | `network_connections` | `network` | Relay: connections and ports per process with their traffic; addresses and host names only with `network.addresses` too, and host names (reverse DNS) only when asked |
 | `findings` | `findings` | Scout: what stands out, with the names and paths involved |
+| `remote_targets`, `remote_view` | `remote` | Lookout: one view of one of your other computers or clusters, asked at that moment through your own ssh, kubectl or cloud CLI; never pod logs |
 
 What a tool returns goes to the AI tool, which often sends it to a cloud model.
 

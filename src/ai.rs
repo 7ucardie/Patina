@@ -20,6 +20,7 @@ pub fn label(kind: Kind) -> &'static str {
         Kind::Network => "Network",
         Kind::NetworkAddresses => "Addresses and host names",
         Kind::Findings => "Findings",
+        Kind::Remote => "Other computers and clusters",
     }
 }
 
@@ -42,6 +43,9 @@ pub fn shares(kind: Kind) -> &'static str {
         }
         Kind::Findings => {
             "Scout: what stands out, with the names and paths of the processes and items involved."
+        }
+        Kind::Remote => {
+            "Lookout: what your other computers and clusters show, asked through your ssh, kubectl or cloud CLI when the AI tool asks. Never pod logs."
         }
     }
 }

@@ -25,10 +25,12 @@ pub enum Kind {
     NetworkAddresses,
     /// Scout's findings: what stands out, with the names and paths involved.
     Findings,
+    /// Lookout's other computers and clusters: asking runs ssh, kubectl or a cloud CLI to them.
+    Remote,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 8] = [
+    pub const ALL: [Kind; 9] = [
         Kind::Processes,
         Kind::Disk,
         Kind::Projects,
@@ -37,6 +39,7 @@ impl Kind {
         Kind::Network,
         Kind::NetworkAddresses,
         Kind::Findings,
+        Kind::Remote,
     ];
 
     /// Its name in the `ai.share` setting.
@@ -50,6 +53,7 @@ impl Kind {
             Kind::Network => "network",
             Kind::NetworkAddresses => "network.addresses",
             Kind::Findings => "findings",
+            Kind::Remote => "remote",
         }
     }
 
@@ -211,6 +215,23 @@ pub fn tools() -> Vec<Tool> {
             schema: || {
                 json!({"type": "object", "properties": {
                     "unusual": {"type": "boolean", "description": "Only what is unusual or stands out."}
+                }})
+            },
+        },
+        Tool {
+            name: "remote_targets",
+            kind: Kind::Remote,
+            description: "The other computers and clusters in Lookout's list: each name, how it is reached (ssh, kubectl, aws ecs, az, gcloud, stackit) and the views it has.",
+            schema: || json!({"type": "object", "properties": {}}),
+        },
+        Tool {
+            name: "remote_view",
+            kind: Kind::Remote,
+            description: "One view of one computer or cluster from Lookout's list, asked now through the user's own ssh, kubectl or cloud CLI, read only: overview, processes, disk, findings (computers); nodes, pods, deployments, events (Kubernetes); services, tasks (ECS); containerapps, cloudrun, servers (clouds). A refusal says which layer refused.",
+            schema: || {
+                json!({"type": "object", "required": ["target"], "properties": {
+                    "target": {"type": "string", "description": "A name from remote_targets."},
+                    "view": {"type": "string", "description": "A view of that target; its first view when left out."}
                 }})
             },
         },
@@ -428,6 +449,21 @@ pub fn cli_args(tool: &str, args: &Value, share: &Share) -> Result<Vec<String>, 
                 out.push("--unusual".into());
             }
         }
+        "remote_targets" => {}
+        "remote_view" => {
+            let target = text("target").ok_or("target is required")?;
+            // A word that starts with - would be read as an option by lookout-cli.
+            if target.starts_with('-') {
+                return Err("target must be a name from remote_targets".into());
+            }
+            out.push(target.into());
+            if let Some(view) = text("view") {
+                if !view.chars().all(|c| c.is_ascii_lowercase()) {
+                    return Err("view must be one of the target's views".into());
+                }
+                out.push(view.into());
+            }
+        }
         _ => return Err(format!("{tool} is not a command-line tool")),
     }
     Ok(out)
@@ -454,6 +490,7 @@ fn run_tool(tool: &str, args: &Value, share: &Share) -> Result<String, String> {
         "backups" => spare::cli::output(&cli_args(tool, args, share)?),
         "network_connections" => relay::cli::output(&cli_args(tool, args, share)?),
         "findings" => scout::cli::output(&crate::source::Apps, &cli_args(tool, args, share)?),
+        "remote_targets" | "remote_view" => lookout::cli::output(&cli_args(tool, args, share)?),
         "ai_projects" => ai_projects(),
         _ => Err(format!("no tool called {tool:?}")),
     }
@@ -606,6 +643,10 @@ mod tests {
             ["startup_items", "backups", "network_connections"]
         );
         assert_eq!(names(&share(true, &[Kind::Findings])), ["findings"]);
+        assert_eq!(
+            names(&share(true, &[Kind::Remote])),
+            ["remote_targets", "remote_view"]
+        );
         // Addresses alone offer nothing: they refine the network tool.
         assert!(names(&share(true, &[Kind::NetworkAddresses])).is_empty());
         let t = &call(
@@ -708,6 +749,18 @@ mod tests {
             a("findings", json!({"unusual": true})).unwrap(),
             ["--json", "--unusual"]
         );
+        assert_eq!(a("remote_targets", json!({})).unwrap(), ["--json"]);
+        assert_eq!(
+            a(
+                "remote_view",
+                json!({"target": "devbox", "view": "processes"})
+            )
+            .unwrap(),
+            ["--json", "devbox", "processes"]
+        );
+        assert!(a("remote_view", json!({})).is_err());
+        assert!(a("remote_view", json!({"target": "--help"})).is_err());
+        assert!(a("remote_view", json!({"target": "devbox", "view": "--json"})).is_err());
         assert!(a("disk_usage", json!({"path": "/no/such/folder"})).is_err());
         assert!(a("largest_files", json!({})).is_err());
         assert!(a("disk_usage", json!({"path": "--logical"})).is_err());
