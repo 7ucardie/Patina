@@ -22,9 +22,9 @@
   <img alt="macOS arm64 and x64" src="https://img.shields.io/badge/macOS-arm64%20%7C%20x64-000000.svg?logo=apple&logoColor=white&style=for-the-badge">
 </p>
 
-Six tools for your Mac in one window: what is running, where the disk space went, which
-projects live on it, what starts by itself, what would be lost if the disk died, and who it talks
-to. Each is an app of its own; Patina puts them side by side and carries the folder
+Eight tools for your Mac in one window: what is running, where the disk space went, which
+projects live on it, what starts by itself, what would be lost if the disk died, who it talks
+to, what stands out that you may not trust, and how your other computers and clusters are doing. Each is an app of its own; Patina puts them side by side and carries the folder
 you are looking at from one to the next. Rust and egui, for macOS.
 
 ## Install
