@@ -3,8 +3,10 @@ name = "patina"
 version = "0.2.0"
 edition = "2024"
 rust-version = "1.95"
-description = "Redline, RustDU and Hangar in one window"
+description = "Six Mac tools in one window: processes, disk usage, AI coding projects, startup items, backups and network connections"
 license = "MIT"
+keywords = ["macos", "system-monitor", "disk-usage", "network-monitor", "egui"]
+categories = ["os::macos-apis", "gui", "development-tools"]
 repository = "https://github.com/7ucardie/Patina"
 
 [dependencies]
