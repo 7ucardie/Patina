@@ -49,13 +49,14 @@ release: the Release workflow builds both archives and publishes them.
 | Spare (⌘5) | [Spare](https://github.com/7ucardie/Spare) | Whether Time Machine is set up and recent, and for each folder and git repository whether the work in it exists anywhere else: a backup, a cloud-synced folder, a git remote |
 | Relay (⌘6) | [Relay](https://github.com/7ucardie/Relay) | Every network connection and listening port, per process, with the remote host's name from reverse DNS and the traffic on each |
 | Scout (⌘7) | [Scout](https://github.com/7ucardie/Scout) | What stands out across the other apps (unsigned startup items, programs running from temporary or hidden places, listeners on every interface), each with why, and Follow for a process you do not trust. It asks the apps Patina links, and only reads |
+| Lookout (⌘8) | [Lookout](https://github.com/7ucardie/Lookout) | Your other computers and clusters, many at once: processes, disks and findings of a computer over your own ssh (also through a jump host), and nodes, pods, deployments and events of any kubectl context (EKS, AKS, GKE). When a cloud refuses, it says which layer refused: your role, an organization rule (AWS SCP, Azure Policy, Google Cloud org policy) or the cluster's RBAC. Only reads |
 
 The rail on the left switches between them. An app starts the first time you open its section, and
 keeps working while you look at another: a scan started in RustDU finishes while you are in Redline.
 Redline stops sampling while it is off screen.
 
 **The menu bar** at the top of the screen shows the menus of the section on screen: View and Process
-for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition, File, View, Backup and Folder for Spare, View and Connection for Relay, File, View and Finding for Scout. Patina adds Apps…, Theme…, Check for
+for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition, File, View, Backup and Folder for Spare, View and Connection for Relay, File, View and Finding for Scout, File, View and Target for Lookout. Patina adds Apps…, Theme…, Check for
 Updates (and "Patina x.y.z is available…" when it is) to its own menu, and Go, with the sections and
 modules.
 
@@ -321,10 +322,10 @@ catalog.json            the modules Patina knows, fetched from this repository
 src/settings.rs         what Patina remembers between runs
 src/theme.rs            themes: the file format, the colors they set, the Theme window
 themes/                 the system themes that ship with Patina
-scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare, Relay and Scout into apps/, at the pins
+scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout and Lookout into apps/, at the pins
 scripts/apps.lock       the commit of each app Patina is built and tested against
 scripts/update-apps.sh  moves the pins to the apps' newest commits
-apps/                   the six apps, each a library with `App::embedded`; not in this repository
+apps/                   the apps, each a library with `App::embedded`; not in this repository
 assets/                 icons
 packaging/              macOS .app script
 site/                   the website at 7ucardie.github.io/Patina, published with the icons in assets/ by .github/workflows/pages.yml

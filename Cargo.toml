@@ -26,6 +26,7 @@ hangar = { path = "apps/hangar" }
 ignition = { path = "apps/ignition" }
 relay = { path = "apps/relay" }
 scout = { path = "apps/scout" }
+lookout = { path = "apps/lookout" }
 spare = { path = "apps/spare" }
 redline = { path = "apps/redline" }
 rustdu = { path = "apps/rustdu" }

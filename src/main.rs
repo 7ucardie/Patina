@@ -36,10 +36,11 @@ enum Section {
     Spare,
     Relay,
     Scout,
+    Lookout,
 }
 
 impl Section {
-    const ALL: [Section; 7] = [
+    const ALL: [Section; 8] = [
         Section::Redline,
         Section::RustDu,
         Section::Hangar,
@@ -47,6 +48,7 @@ impl Section {
         Section::Spare,
         Section::Relay,
         Section::Scout,
+        Section::Lookout,
     ];
 
     fn name(self) -> &'static str {
@@ -58,6 +60,7 @@ impl Section {
             Section::Spare => "Spare",
             Section::Relay => "Relay",
             Section::Scout => "Scout",
+            Section::Lookout => "Lookout",
         }
     }
 
@@ -70,6 +73,7 @@ impl Section {
             Section::Spare => "Backups: what would be lost if this disk died",
             Section::Relay => "Network: every connection and listening port, by process",
             Section::Scout => "Findings: what stands out across the apps, and Follow",
+            Section::Lookout => "Remote: your other computers and clusters, many at once",
         }
     }
 
@@ -133,7 +137,7 @@ impl Jump {
             Section::RustDu => Jump::Disk(folder),
             Section::Hangar => Jump::Project(folder),
             Section::Spare => Jump::Backup(folder),
-            Section::Ignition | Section::Relay | Section::Scout => {
+            Section::Ignition | Section::Relay | Section::Scout | Section::Lookout => {
                 Jump::Search(section, folder.to_string_lossy().into_owned())
             }
         }
@@ -417,6 +421,7 @@ impl Suite {
                 icon("spare", include_bytes!("../assets/spare.png")),
                 icon("relay", include_bytes!("../assets/relay.png")),
                 icon("scout", include_bytes!("../assets/scout.png")),
+                icon("lookout", include_bytes!("../assets/lookout.png")),
             ],
             themes: theme::Themes::load(settings.get("theme")),
             theme_open: false,
@@ -1865,6 +1870,10 @@ mod tests {
                 Section::Relay,
             ),
             (Jump::with_folder(Section::Scout, folder()), Section::Scout),
+            (
+                Jump::with_folder(Section::Lookout, folder()),
+                Section::Lookout,
+            ),
         ];
         for (jump, section) in cases {
             assert_eq!(jump.section(), section, "{jump:?}");
@@ -1879,7 +1888,7 @@ mod tests {
     fn the_rail_is_saved_and_read_back() {
         let rail = parse_rail(
             Some("hangar, github:7ucardie/RustDU, redline, hangar, nonsense, github:bad"),
-            Some("rustdu, ignition, spare, relay, scout"),
+            Some("rustdu, ignition, spare, relay, scout, lookout"),
         );
         assert_eq!(
             rail,
@@ -1895,7 +1904,7 @@ mod tests {
         );
         assert_eq!(
             format_hidden(&rail),
-            "rustdu, ignition, spare, relay, scout"
+            "rustdu, ignition, spare, relay, scout, lookout"
         );
         assert_eq!(
             parse_rail(Some(&format_rail(&rail)), Some(&format_hidden(&rail))),
@@ -1905,7 +1914,7 @@ mod tests {
         // Modules keep their place by key, local ones included.
         let rail = parse_rail(
             Some("module:o/tool, redline, module:local:/x/Tool.app, module:"),
-            Some("rustdu, hangar, ignition, spare, relay, scout"),
+            Some("rustdu, hangar, ignition, spare, relay, scout, lookout"),
         );
         assert_eq!(
             rail,
@@ -1928,7 +1937,7 @@ mod tests {
         assert_eq!(
             parse_rail(
                 Some("github:a/b"),
-                Some("redline, rustdu, hangar, ignition, spare, relay, scout")
+                Some("redline, rustdu, hangar, ignition, spare, relay, scout, lookout")
             )
             .len(),
             Section::ALL.len() + 1
