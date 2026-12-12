@@ -1,0 +1,13 @@
+# The commit of each app Patina is built and tested against: scripts/fetch-apps.sh checks these out,
+# so a change in an app's repository cannot turn Patina red by itself. scripts/update-apps.sh moves
+# them to the branches' newest commits; then fetch again and run `cargo update -w`, and commit both.
+# A pin may name a commit on any branch of the app, such as an app PR's branch, while the two are
+# worked on together.
+#
+# name     repository                                  branch        commit
+redline    https://github.com/7ucardie/Redline.git     main          45b3f846e803992bc0f7a983a3f803ed8ebb8c916b3a0fdf47b447a47c32c8b6
+rustdu     https://github.com/7ucardie/RustDU.git      patina-embed  e3b24e345e02450ff4bf18bd45f4029173b6a0e3
+hangar     https://github.com/7ucardie/hangar.git      patina-embed  14f56b263f55dc723fd4746b070f0a1aa7983ea8
+ignition   https://github.com/7ucardie/Ignition.git    main          a27f11ac622a1402058453f28847f29a5d8c26035399ce3edce4d759dee186e7
+spare      https://github.com/7ucardie/Spare.git       main          f9af2299a1398724ea57b7079a45a1b0dcaaa8f4826c964bf7832e61c26fd5a1
+relay      https://github.com/7ucardie/Relay.git       main          251ea4a5d2ab7ca0b2b85e76153b204e47c5a818cafc447618b6df53ffba3d2c

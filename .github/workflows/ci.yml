@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: "17 5 * * *" # once a day: whether the apps' newest commits still build with Patina
+  workflow_dispatch:
   workflow_call: # the Release workflow checks the tag first
 
 permissions:
@@ -27,7 +30,7 @@ jobs:
           toolchain: stable
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - name: Fetch Redline, RustDU and Hangar
+      - name: Fetch the apps at their pinned commits (scripts/apps.lock)
         run: sh scripts/fetch-apps.sh
       - run: cargo fmt --check
       - run: cargo clippy --all-targets --locked -- -D warnings
@@ -44,6 +47,28 @@ jobs:
           name: patina-macos-arm64
           path: target/patina-macos.tar.gz
           if-no-files-found: error
+
+  # The apps at their branches' newest commits, as the next scripts/update-apps.sh would pin them.
+  # It never turns a PR red: it says early that updating the pins needs work.
+  tips:
+    name: apps at their tips (advisory)
+    if: github.workflow == 'CI'
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+          components: clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Fetch the apps at their branches' newest commits
+        run: PATINA_APPS=tips sh scripts/fetch-apps.sh
+      - run: cargo update -w
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
 
   # Pin scanner images by digest so their tags cannot change what CI runs.
   security:
