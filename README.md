@@ -215,6 +215,13 @@ sh packaging/macos-app.sh target/release/patina 0.1.0 out
 SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" sh packaging/macos-app.sh target/release/patina 0.1.0 out
 ```
 
+## Support
+
+Patina and its apps are free and MIT-licensed. If they save you time, you can
+[sponsor the work on GitHub](https://github.com/sponsors/evandervecht?metadata_project=patina): the same
+profile as [Hangar](https://github.com/evandervecht/hangar). The command lines of RustDU and Redline are
+coming to [crates.io](https://crates.io).
+
 ## Layout
 
 ```
