@@ -186,6 +186,10 @@ table.t { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .promise h3::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--green2); flex: none; }
 .promise p { margin: 0; color: var(--mute); font-size: 15.5px; }
 
+.nots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 8px; }
+.not { border-top: 3px solid var(--copper); padding-top: 14px; }
+.not h3 { font-size: 18px; margin-bottom: 6px; }
+.not p { margin: 0; color: var(--mute); font-size: 15.5px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
 ol.steps { padding-left: 22px; margin: 0; color: var(--mute); }
 ol.steps li { margin-bottom: 10px; } ol.steps strong { color: var(--ink); }
@@ -202,7 +206,7 @@ footer a { color: var(--mute); }
 @media (max-width: 900px) {
   .hero, .two, .flowgrid, .support { grid-template-columns: 1fr; gap: 36px; }
   .apps, .cards3 { grid-template-columns: 1fr 1fr; }
-  .promises { grid-template-columns: 1fr; }
+  .promises, .nots { grid-template-columns: 1fr; }
   nav .links a:not(:last-child) { display: none; }
   .cmp thead { display: none; }
   .cmp, .cmp tbody, .cmp tr, .cmp th, .cmp td { display: block; }
@@ -544,7 +548,20 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section class="alt" id="install">
+<section class="alt" id="not-now">
+  <div class="wrap">
+    <div class="eyebrow">Not now, on purpose</div>
+    <h2>No central server, no daemon</h2>
+    <p class="lead">People ask whether Patina could watch many Macs, Linux and Windows machines from one place. Not now, and here is why.</p>
+    <div class="nots">
+      <div class="not"><h3>No central management node</h3><p>Collecting from many machines needs agents that always run, logins, encryption and one database full of sensitive data from all of them: a big target, and the opposite of "nothing leaves your Mac". Fleet tools like osquery and your MDM already do that, and Patina's <code>--json</code> output works with them.</p></div>
+      <div class="not"><h3>No background daemon</h3><p>Patina installs no service that runs all the time. The apps start when you open them, and the command lines answer and exit. A daemon would need extra rights and updates of its own, and Ignition would list it as one more thing starting by itself.</p></div>
+      <div class="not"><h3>Remote, on demand</h3><p>To look at a server, run the command lines over SSH when you want to know, with nothing left behind: <code>ssh server rustdu-cli --json</code>. A remote view in the window, asked the same way, is planned.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install">
   <div class="wrap two">
     <div>
       <div class="eyebrow">Install</div>
