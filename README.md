@@ -187,15 +187,19 @@ day) or choose Install, Update or Check for Updates.
 **off by default** and serves nothing until you turn it on, and then only the kinds of data you allow. Every
 tool only reads.
 
+**Turning it on**: Patina › AI Mode…, or **AI** at the bottom of the rail. Turn On… opens a sheet with one
+switch per kind of data, all off until you tick them, and "Start with AI mode on next time"; without that,
+every start of Patina begins with AI mode off. The same window changes the choices later, shows the command
+to connect Claude Code (with a Copy button) and turns AI mode off. The rail shows **AI •** while it is on.
+
 | Setting | Values | Default |
 | --- | --- | --- |
 | `ai` | `on` or `off`: whether `patina mcp` serves anything | `off` |
 | `ai.share` | Any of `processes`, `disk`, `projects`, `startup`, `backups`, `network`, `network.addresses` | nothing |
+| `ai.start_on` | `true`: keep AI mode on when Patina starts; otherwise each start sets `ai = off` | `false` |
 
 `patina mcp` reads the settings again for every message, so turning AI mode or a kind of data off takes
-effect at once, and the AI tool is told its tool list changed. For now these are lines in
-`~/Library/Application Support/Patina/settings`; Settings › AI in the window comes next
-([#4](https://github.com/7ucardie/Patina/issues/4)).
+effect at once, and the AI tool is told its tool list changed.
 
 | Tool | Kind | From |
 | --- | --- | --- |
@@ -288,4 +292,5 @@ assets/                 icons
 packaging/              macOS .app script
 site/                   the website at 7ucardie.github.io/Patina, published with the icons in assets/ by .github/workflows/pages.yml
 src/mcp.rs              `patina mcp`: the apps' command-line answers for an AI tool, gated by AI mode
+src/ai.rs               AI mode: the sheet that asks what to share, the window, and the start rule
 ```
