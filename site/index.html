@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Patina: seven Mac tools in one window</title>
-<meta name="description" content="Patina puts seven tools for your Mac side by side: processes, disk usage, AI coding projects, startup items, backups, network connections and what stands out among them. Optional AI mode for the AI tool you already use. Free and open source, written in Rust.">
-<meta property="og:title" content="Patina: seven Mac tools in one window">
+<title>Patina: eight Mac tools in one window</title>
+<meta name="description" content="Patina puts eight tools for your Mac side by side: processes, disk usage, AI coding projects, startup items, backups, network connections, what stands out among them, and your other computers and clusters. Optional AI mode for the AI tool you already use. Free and open source, written in Rust.">
+<meta property="og:title" content="Patina: eight Mac tools in one window">
 <meta property="og:description" content="What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, and who it talks to.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://7ucardie.github.io/Patina/">
@@ -254,7 +254,7 @@ footer a { color: var(--mute); }
 
   <div class="hero">
     <div>
-      <h1>Seven Mac tools.<br><span>One window.</span></h1>
+      <h1>Eight Mac tools.<br><span>One window.</span></h1>
       <p>What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, who it talks to, and what stands out among it all. Side by side, one click from each other.</p>
       <div class="buttons">
         <a class="btn primary" href="https://github.com/7ucardie/Patina/releases/latest">Download for macOS</a>
@@ -446,6 +446,11 @@ footer a { color: var(--mute); }
         <p>Links what the other apps know: an unsigned agent, the process it runs, the hosts it talks to. Says why each finding stands out, and follows a process you do not trust. A tool to look with, not an antivirus.</p>
         <div class="meta"><span>macOS · Linux CLI</span><a href="https://github.com/7ucardie/Scout">GitHub</a></div>
       </article>
+      <article class="app">
+        <header><img src="assets/lookout.png" alt=""><div><h3>Lookout</h3><div class="q">And my other machines?</div></div></header>
+        <p>Your servers over your own ssh, Kubernetes over kubectl (EKS, AKS, GKE), ECS, Container Apps, Cloud Run and STACKIT, many at once. Pods up close, alerts, when a disk fills. When a cloud says 403, it says which layer refused: your role, an SCP or Azure Policy, or the cluster's RBAC.</p>
+        <div class="meta"><span>macOS · Linux CLI</span><a href="https://github.com/7ucardie/Lookout">GitHub</a></div>
+      </article>
     </div>
   </div>
 </section>
@@ -608,7 +613,8 @@ footer a { color: var(--mute); }
     <div class="nots">
       <div class="not"><h3>No central management node</h3><p>Collecting from many machines needs agents that always run, logins, encryption and one database full of sensitive data from all of them: a big target, and the opposite of "nothing leaves your Mac". Fleet tools like osquery and your MDM already do that, and Patina's <code>--json</code> output works with them.</p></div>
       <div class="not"><h3>No background daemon</h3><p>Patina installs no service that runs all the time. The apps start when you open them, and the command lines answer and exit. A daemon would need extra rights and updates of its own, and Ignition would list it as one more thing starting by itself.</p></div>
-      <div class="not"><h3>Remote, on demand</h3><p>To look at a server, run the command lines over SSH when you want to know, with nothing left behind: <code>ssh server rustdu-cli --json</code>. A remote view in the window, asked the same way, is planned.</p></div>
+      <div class="not"><h3>Remote, on demand</h3><p>Lookout asks your servers and clusters when you look, through your own ssh, kubectl and cloud CLIs, with nothing left behind on them: no agent, no port, no central database.</p></div>
+      <div class="not"><h3>Acting stays apart</h3><p>Every app only reads. Contain, a separate and optional app, is where you pause, end or quarantine what you do not trust, or block an address: each behind a dialog, in a journal with Undo, never started by AI.</p></div>
     </div>
   </div>
 </section>
