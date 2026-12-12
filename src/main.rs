@@ -1927,7 +1927,7 @@ mod tests {
         assert_eq!(
             parse_rail(
                 Some("github:a/b"),
-                Some("redline, rustdu, hangar, ignition, spare, relay")
+                Some("redline, rustdu, hangar, ignition, spare, relay, scout")
             )
             .len(),
             Section::ALL.len() + 1
