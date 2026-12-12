@@ -806,7 +806,7 @@ nothex  other.tar.gz
             .filter(|k| k.module)
             .map(|k| k.name.as_str())
             .collect();
-        assert_eq!(modules, ["Spare"]);
+        assert_eq!(modules, ["Redline", "Ignition", "Spare", "Relay"]);
         for k in &known {
             if k.name == "Hangar" {
                 assert_eq!(k.repo, "evandervecht/hangar");

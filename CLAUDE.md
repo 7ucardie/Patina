@@ -2,7 +2,7 @@
 
 Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout and Lookout in one window: Rust (edition 2024), egui/eframe. macOS only, because
 Redline is. Patina is a shell: the apps are compiled-in sections today, and become modules (processes
-of their own that draw in the window) one by one; Spare is the first.
+of their own that draw in the window) one by one: Redline, Spare, Ignition and Relay are.
 
 ## Checks
 
@@ -25,10 +25,15 @@ cargo test --locked
   impl of `Part`, a line in `parts::start`, an icon in assets/ and a line in scripts/apps.lock.
 - A module is an app run as a process of its own (`<app> --patina-module`) that draws inside the
   window: src/module.rs is the protocol and is copied verbatim into every module, so change it in all of
-  them at once and bump `PROTOCOL` when a message changes (keep `Hello` variant 0 with `protocol`
-  first). src/host.rs runs one behind `Part`: all pipe I/O on its own threads, the window shows the last
-  frame and never waits; a module that exits, crashes or stops answering for 5 s shows its reason and
-  Restart, and never takes Patina down. A module named like a section stands in for it.
+  them at once (keep `Hello` variant 0 with `protocol` first). A change an older side could not read
+  bumps `PROTOCOL`; a message appended at the end of `ToModule` or `FromModule` bumps `REVISION`
+  instead and is only sent to a side that named that revision after its hello (`encode_hello`,
+  `hello_revision`), so Patina 0.2.0 and the modules of protocol 1 keep working both ways. Postcard
+  names a variant by its index: never insert or reorder one. src/host.rs runs one behind `Part`: all
+  pipe I/O on its own threads, the window shows the last frame and never waits, except for a file
+  panel a module asked for (`FromModule::Dialog`), shown as a sheet on the window from `Suite::logic`
+  while the module is on screen, as a compiled-in app's is; a module that exits, crashes or stops
+  answering for 5 s shows its reason and Restart, and never takes Patina down. A module named like a section stands in for it.
 - Modules live in `~/Library/Application Support/Patina/modules/<owner>__<name>/` (the `.app` and an
   `info` file); `module = /path/App.app` in the settings runs a local build as one. src/modules.rs
   installs, finds and removes them, parses catalog.json, compares versions and swaps Patina's bundle;

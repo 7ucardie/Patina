@@ -1694,7 +1694,7 @@ impl Added {
 }
 
 impl eframe::App for Suite {
-    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn logic(&mut self, ctx: &egui::Context, frame: &mut eframe::Frame) {
         self.themes.apply(ctx);
         self.housekeeping(ctx);
         for id in self.bar.clicked() {
@@ -1738,6 +1738,15 @@ impl eframe::App for Suite {
         }
         for jump in jumps {
             self.go(ctx, jump);
+        }
+        // A module has no window to hang a file panel on: it is shown on this one, as a
+        // compiled-in app's is, while the module is on screen.
+        if let Shown::Module(i) = shown
+            && let Some(host) = &mut self.modules[i].host
+            && let Some(dialog) = host.take_dialog()
+        {
+            let path = module::show(&dialog, rfd::FileDialog::new().set_parent(&*frame));
+            host.answer_dialog(dialog.id, path);
         }
 
         let menus = self.menus();
