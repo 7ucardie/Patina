@@ -4,6 +4,7 @@
 #[cfg(not(target_os = "macos"))]
 compile_error!("Patina includes Redline, which reads macOS process APIs: it only builds on macOS.");
 
+mod ai;
 mod external;
 mod host;
 mod mcp;
@@ -333,6 +334,7 @@ struct Suite {
     icons: Vec<egui::TextureHandle>,
     themes: theme::Themes,
     theme_open: bool,
+    ai: ai::Ai,
     settings: settings::Settings,
     rail: Vec<Entry>,
     added: Vec<Added>,
@@ -375,7 +377,8 @@ impl Suite {
             );
             ctx.load_texture(name, image, egui::TextureOptions::LINEAR)
         };
-        let settings = settings::Settings::load();
+        let mut settings = settings::Settings::load();
+        let ai = ai::Ai::new(&mut settings);
         let dir = settings::dir();
         // A module named in the settings comes first: it is the one being worked on.
         let mut found: Vec<modules::Installed> = modules::local(settings.get("module"));
@@ -410,6 +413,7 @@ impl Suite {
             ],
             themes: theme::Themes::load(settings.get("theme")),
             theme_open: false,
+            ai,
             rail: Vec::new(),
             added: Vec::new(),
             apps_open: false,
@@ -781,6 +785,22 @@ impl Suite {
                 ui.with_layout(egui::Layout::bottom_up(egui::Align::Center), |ui| {
                     ui.add_space(8.0);
                     ui.style_mut().wrap_mode = Some(egui::TextWrapMode::Extend);
+                    let ai = if ai::Ai::on(&self.settings) {
+                        egui::RichText::new("AI •")
+                            .size(11.0)
+                            .color(ui.visuals().hyperlink_color)
+                    } else {
+                        egui::RichText::new("AI").size(11.0)
+                    };
+                    if ui
+                        .selectable_label(self.ai.open, ai)
+                        .on_hover_text(
+                            "AI mode: let an AI tool you use ask the apps, off by default",
+                        )
+                        .clicked()
+                    {
+                        self.ai.open = !self.ai.open;
+                    }
                     if ui
                         .selectable_label(self.theme_open, egui::RichText::new("Theme").size(11.0))
                         .on_hover_text("Light, dark, or colors of your own")
@@ -1401,6 +1421,7 @@ impl Suite {
         let mut patina = vec![
             MenuItem::action("patina.apps", "Apps…"),
             MenuItem::action("patina.theme", "Theme…"),
+            MenuItem::action("patina.ai", "AI Mode…").checked(ai::Ai::on(&self.settings)),
             redline::MenuItem::Separator,
             MenuItem::action("patina.check_updates", "Check for Updates").enabled(!self.checking),
         ];
@@ -1464,6 +1485,7 @@ impl Suite {
         match id.strip_prefix("patina.") {
             Some("apps") | Some("update") => self.apps_open = true,
             Some("theme") => self.theme_open = true,
+            Some("ai") => self.ai.open = true,
             Some("check_updates") => {
                 self.apps_open = true;
                 self.check_updates(ctx);
@@ -1723,6 +1745,7 @@ impl eframe::App for Suite {
         if self.theme_open {
             self.themes.window(&ctx, &mut self.theme_open);
         }
+        self.ai.window(&ctx, &mut self.settings);
         if self.apps_open {
             self.apps_window(&ctx, &mut edits);
         }

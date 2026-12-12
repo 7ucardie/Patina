@@ -57,6 +57,9 @@ cargo test --locked
   is an app's own command-line output (`<app>::cli::output`) or a read of its data, never an action; it
   never passes `--args`. A new tool is a line in `tools()` with its `Kind`, and `cli_args` has a test.
   `handle` and `cli_args` are plain functions with tests.
+- AI mode is turned on only in src/ai.rs: a sheet with every kind off until ticked, then `ai = on`. Every
+  start sets `ai = off` unless `ai.start_on = true` (`off_at_start`). `share_text` writes what
+  `Share::from_settings` reads, and both have tests.
 - apps/ is not part of this repository. Never commit it.
 - Comment only the why. Update README.md when a section, link, script, module, catalog entry or
   network use changes. A module's whole pipeline (hello, a first frame, Quit) is tested in that app's
