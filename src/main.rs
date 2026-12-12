@@ -6,6 +6,7 @@ compile_error!("Patina includes Redline, which reads macOS process APIs: it only
 
 mod external;
 mod host;
+mod mcp;
 // The protocol file is the same in every module; Patina is the host and does not serve.
 #[allow(dead_code)]
 mod module;
@@ -1753,6 +1754,10 @@ impl eframe::App for Suite {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    // An AI tool starts `patina mcp` itself and talks to it on stdin and stdout: no window.
+    if args.first().map(String::as_str) == Some("mcp") {
+        return Ok(mcp::serve()?);
+    }
     let (section, folder) = parse_args(&args);
     let opts = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()

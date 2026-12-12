@@ -180,6 +180,43 @@ day) or choose Install, Update or Check for Updates.
 
 **Flows:** [docs/FLOWS.md](docs/FLOWS.md) walks through the common questions step by step, alone and together with the other apps in Patina.
 
+## AI mode (MCP)
+
+`patina mcp` answers an AI tool you already use (Claude Code, Claude Desktop, opencode, …) over the
+[Model Context Protocol](https://modelcontextprotocol.io), on stdin and stdout: no port, no network. It is
+**off by default** and serves nothing until you turn it on, and then only the kinds of data you allow. Every
+tool only reads.
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| `ai` | `on` or `off`: whether `patina mcp` serves anything | `off` |
+| `ai.share` | Any of `processes`, `disk`, `projects`, `startup`, `backups`, `network`, `network.addresses` | nothing |
+
+`patina mcp` reads the settings again for every message, so turning AI mode or a kind of data off takes
+effect at once, and the AI tool is told its tool list changed. For now these are lines in
+`~/Library/Application Support/Patina/settings`; Settings › AI in the window comes next
+([#4](https://github.com/7ucardie/Patina/issues/4)).
+
+| Tool | Kind | From |
+| --- | --- | --- |
+| `processes`, `process`, `processes_using_folder` | `processes` | Redline: names, paths, rates, open files, sockets, threads; never command lines or environments |
+| `disk_usage`, `largest_files`, `git_repositories`, `volumes` | `disk` | RustDU: sizes, items, git state; remotes without user names or passwords |
+| `ai_projects` | `projects` | Hangar's list as its last scan left it |
+| `startup_items` | `startup` | Ignition: what starts by itself, its state and signer; never program arguments or environment variables |
+| `backups` | `backups` | Spare: Time Machine, and per folder whether the work exists anywhere else |
+| `network_connections` | `network` | Relay: connections and ports per process with their traffic; addresses and host names only with `network.addresses` too, and host names (reverse DNS) only when asked |
+
+What a tool returns goes to the AI tool, which often sends it to a cloud model.
+
+To connect Claude Code:
+
+```sh
+claude mcp add patina -- /Applications/Patina.app/Contents/MacOS/patina mcp
+```
+
+Other tools take the same command, `/Applications/Patina.app/Contents/MacOS/patina mcp`, in their MCP
+settings.
+
 ## Build and run
 
 The six apps are fetched next to this crate, then it builds like any other:
@@ -250,4 +287,5 @@ apps/                   the six apps, each a library with `App::embedded`; not i
 assets/                 icons
 packaging/              macOS .app script
 site/                   the website at 7ucardie.github.io/Patina, published with the icons in assets/ by .github/workflows/pages.yml
+src/mcp.rs              `patina mcp`: the apps' command-line answers for an AI tool, gated by AI mode
 ```

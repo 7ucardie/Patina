@@ -52,6 +52,11 @@ cargo test --locked
   added from GitHub before modules (`github:` in the rail) stays marked.
 - Patina replaces its own bundle only when it runs from one: unpacked next to it, swapped by rename,
   the old one kept until the new one has started, and put back if it does not.
+- `patina mcp` (src/mcp.rs) serves the apps to an AI tool over stdio, never a port. It serves nothing
+  unless the setting `ai` is `on`, and only the kinds in `ai.share`, read again for every message. A tool
+  is an app's own command-line output (`<app>::cli::output`) or a read of its data, never an action; it
+  never passes `--args`. A new tool is a line in `tools()` with its `Kind`, and `cli_args` has a test.
+  `handle` and `cli_args` are plain functions with tests.
 - apps/ is not part of this repository. Never commit it.
 - Comment only the why. Update README.md when a section, link, script, module, catalog entry or
   network use changes. A module's whole pipeline (hello, a first frame, Quit) is tested in that app's

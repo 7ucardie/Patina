@@ -22,15 +22,22 @@ pub fn parse(text: &str) -> BTreeMap<String, String> {
         .collect()
 }
 
+/// The settings as the file holds them now, for a process that only reads them: `patina mcp`
+/// checks AI mode again for every message, so a change in the window counts at once.
+pub fn read() -> BTreeMap<String, String> {
+    dir()
+        .and_then(|dir| std::fs::read_to_string(dir.join("settings")).ok())
+        .map(|text| parse(&text))
+        .unwrap_or_default()
+}
+
 impl Settings {
     pub fn load() -> Settings {
         let file = dir().map(|dir| dir.join("settings"));
-        let values = file
-            .as_ref()
-            .and_then(|file| std::fs::read_to_string(file).ok())
-            .map(|text| parse(&text))
-            .unwrap_or_default();
-        Settings { file, values }
+        Settings {
+            file,
+            values: read(),
+        }
     }
 
     pub fn get(&self, key: &str) -> Option<&str> {
