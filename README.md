@@ -235,6 +235,10 @@ A tool with its own `mcp add` is always asked through it, since each keeps its o
 looked for on the PATH and in the usual install folders (Homebrew, `~/.local/bin`, `~/.bun/bin`, …). Patina
 never removes a server; if a tool already has one named `patina`, remove it there to connect again.
 
+**Fully local**: when [Ollama](https://ollama.com) is installed, the AI Mode window lists its models
+(`ollama list`, which only asks the local Ollama). Connect opencode and choose one of them in it, and
+both the AI tool and the model run on this Mac: nothing you share leaves it.
+
 By hand, for Claude Code:
 
 ```sh

@@ -82,11 +82,19 @@ pub struct Ai {
     connect: Connect,
 }
 
+/// What `ollama list` said, or why it could not be asked.
+type LocalModels = Result<Vec<String>, String>;
+
+/// One look: the AI tools found, and Ollama's models when it is there.
+type Looked = (Vec<(Tool, Found)>, Option<LocalModels>);
+
 /// The Connect part of the window: looking for the tools, asking, and connecting run on threads.
 #[derive(Default)]
 struct Connect {
-    looking: Option<Receiver<Vec<(Tool, Found)>>>,
+    looking: Option<Receiver<Looked>>,
     found: Option<Vec<(Tool, Found)>>,
+    /// Ollama's models; None when it is not installed.
+    models: Option<LocalModels>,
     /// The tool, where it was found and what will happen, while the dialog asks.
     asking: Option<(Tool, PathBuf, String)>,
     running: Option<(Tool, Receiver<Result<String, String>>)>,
@@ -251,8 +259,9 @@ impl Connect {
     fn poll(&mut self) {
         if let Some(rx) = &self.looking {
             match rx.try_recv() {
-                Ok(found) => {
+                Ok((found, models)) => {
                     self.found = Some(found);
+                    self.models = models;
                     self.looking = None;
                 }
                 Err(TryRecvError::Disconnected) => self.looking = None,
@@ -279,7 +288,9 @@ impl Connect {
         let ctx = ctx.clone();
         std::thread::spawn(move || {
             let path = std::env::var("PATH").ok();
-            let _ = tx.send(connect::look(&home(), path.as_deref()));
+            let found = connect::look(&home(), path.as_deref());
+            let models = connect::local_models(&home(), path.as_deref());
+            let _ = tx.send((found, models));
             ctx.request_repaint();
         });
         self.looking = Some(rx);
@@ -353,7 +364,28 @@ impl Connect {
         }
         if ui.small_button("Look Again").clicked() {
             self.found = None;
+            self.models = None;
             self.said.clear();
+        }
+        ui.add_space(6.0);
+        ui.strong("Fully local");
+        match &self.models {
+            None => {
+                ui.weak("With a local model nothing you share leaves this Mac. Ollama (ollama.com) runs models here; opencode can use them.");
+            }
+            Some(Ok(models)) if models.is_empty() => {
+                ui.weak("Ollama is installed but has no model yet: ollama pull qwen3 (or another that supports tools).");
+            }
+            Some(Ok(models)) => {
+                ui.label(format!("Ollama has: {}", models.join(", ")));
+                ui.weak("Connect opencode above and choose one of these models in it: then the AI tool and the model both run on this Mac, and nothing you share leaves it.");
+            }
+            Some(Err(e)) => {
+                ui.weak(format!(
+                    "Ollama is installed, but did not answer ({}). Start the Ollama app.",
+                    e.lines().next().unwrap_or("")
+                ));
+            }
         }
     }
 
