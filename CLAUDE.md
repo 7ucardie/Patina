@@ -1,6 +1,6 @@
 # Patina
 
-Redline, RustDU, Hangar, Ignition, Spare and Relay in one window: Rust (edition 2024), egui/eframe. macOS only, because
+Redline, RustDU, Hangar, Ignition, Spare, Relay and Scout in one window: Rust (edition 2024), egui/eframe. macOS only, because
 Redline is. Patina is a shell: the apps are compiled-in sections today, and become modules (processes
 of their own that draw in the window) one by one; Spare is the first.
 

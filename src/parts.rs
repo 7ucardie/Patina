@@ -27,6 +27,10 @@ pub fn start(section: Section, ctx: &egui::Context) -> Box<dyn Part> {
         Section::Ignition => Box::new(ignition::App::embedded(ctx)),
         Section::Spare => Box::new(spare::App::embedded(ctx)),
         Section::Relay => Box::new(relay::App::embedded(ctx)),
+        Section::Scout => Box::new(scout::App::embedded(
+            ctx,
+            std::sync::Arc::new(crate::source::Apps),
+        )),
     }
 }
 
@@ -72,6 +76,7 @@ menus_from!(hangar_menus, hangar);
 menus_from!(ignition_menus, ignition);
 menus_from!(spare_menus, spare);
 menus_from!(relay_menus, relay);
+menus_from!(scout_menus, scout);
 
 /// A link a module raised: the protocol names every kind of link in the suite.
 impl From<crate::module::Link> for Jump {
@@ -151,6 +156,16 @@ impl From<relay::Link> for Jump {
     fn from(link: relay::Link) -> Self {
         match link {
             relay::Link::Process(pid) => Jump::Process(pid),
+        }
+    }
+}
+
+impl From<scout::Link> for Jump {
+    fn from(link: scout::Link) -> Self {
+        match link {
+            scout::Link::Process(pid) => Jump::Process(pid),
+            scout::Link::Startup(name) => Jump::Search(Section::Ignition, name),
+            scout::Link::Network(name) => Jump::Search(Section::Relay, name),
         }
     }
 }
@@ -286,6 +301,29 @@ impl Part for relay::App {
     }
     fn menu_action(&mut self, ctx: &egui::Context, id: &str) {
         relay::App::menu_action(self, ctx, id);
+    }
+    fn take_jumps(&mut self) -> Vec<Jump> {
+        self.take_links().into_iter().map(Jump::from).collect()
+    }
+    fn open(&mut self, jump: Jump) {
+        if let Jump::Search(_, text) = jump {
+            self.show_search(&text);
+        }
+    }
+}
+
+impl Part for scout::App {
+    fn logic(&mut self, ctx: &egui::Context, active: bool) {
+        scout::App::logic(self, ctx, active);
+    }
+    fn ui(&mut self, ui: &mut egui::Ui) {
+        scout::App::ui(self, ui);
+    }
+    fn menus(&self) -> Vec<redline::Menu> {
+        scout_menus(scout::App::menus(self))
+    }
+    fn menu_action(&mut self, ctx: &egui::Context, id: &str) {
+        scout::App::menu_action(self, ctx, id);
     }
     fn take_jumps(&mut self) -> Vec<Jump> {
         self.take_links().into_iter().map(Jump::from).collect()

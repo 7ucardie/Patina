@@ -48,13 +48,14 @@ release: the Release workflow builds both archives and publishes them.
 | Ignition (⌘4) | [Ignition](https://github.com/7ucardie/Ignition) | Everything that starts by itself: launch agents and daemons, login items, cron jobs and extensions, with their state, what starts them and who signed them |
 | Spare (⌘5) | [Spare](https://github.com/7ucardie/Spare) | Whether Time Machine is set up and recent, and for each folder and git repository whether the work in it exists anywhere else: a backup, a cloud-synced folder, a git remote |
 | Relay (⌘6) | [Relay](https://github.com/7ucardie/Relay) | Every network connection and listening port, per process, with the remote host's name from reverse DNS and the traffic on each |
+| Scout (⌘7) | [Scout](https://github.com/7ucardie/Scout) | What stands out across the other apps (unsigned startup items, programs running from temporary or hidden places, listeners on every interface), each with why, and Follow for a process you do not trust. It asks the apps Patina links, and only reads |
 
 The rail on the left switches between them. An app starts the first time you open its section, and
 keeps working while you look at another: a scan started in RustDU finishes while you are in Redline.
 Redline stops sampling while it is off screen.
 
 **The menu bar** at the top of the screen shows the menus of the section on screen: View and Process
-for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition, File, View, Backup and Folder for Spare, View and Connection for Relay. Patina adds Apps…, Theme…, Check for
+for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition, File, View, Backup and Folder for Spare, View and Connection for Relay, File, View and Finding for Scout. Patina adds Apps…, Theme…, Check for
 Updates (and "Patina x.y.z is available…" when it is) to its own menu, and Go, with the sections and
 modules.
 
@@ -74,6 +75,9 @@ looking at in another section of the same window.
 | Spare | a folder | Inspect in RustDU | RustDU, scanning that folder |
 | Spare | a git repository | Inspect in Hangar | Hangar, on that project |
 | Relay | a connection or port | Inspect in Redline | Redline, on the process that owns it |
+| Scout | a finding with a process | Inspect in Redline | Redline, on that process |
+| Scout | a startup item | Show in Ignition | Ignition, searching for it |
+| Scout | a finding with a process | Show in Relay | Relay, searching for its connections |
 
 In Redline the folder shows as a chip next to the search field; click it to list everything again.
 When Hangar does not know a project for a folder, it searches for the folder's name instead.
@@ -195,7 +199,7 @@ to connect Claude Code (with a Copy button) and turns AI mode off. The rail show
 | Setting | Values | Default |
 | --- | --- | --- |
 | `ai` | `on` or `off`: whether `patina mcp` serves anything | `off` |
-| `ai.share` | Any of `processes`, `disk`, `projects`, `startup`, `backups`, `network`, `network.addresses` | nothing |
+| `ai.share` | Any of `processes`, `disk`, `projects`, `startup`, `backups`, `network`, `network.addresses`, `findings` | nothing |
 | `ai.start_on` | `true`: keep AI mode on when Patina starts; otherwise each start sets `ai = off` | `false` |
 
 `patina mcp` reads the settings again for every message, so turning AI mode or a kind of data off takes
@@ -209,6 +213,7 @@ effect at once, and the AI tool is told its tool list changed.
 | `startup_items` | `startup` | Ignition: what starts by itself, its state and signer; never program arguments or environment variables |
 | `backups` | `backups` | Spare: Time Machine, and per folder whether the work exists anywhere else |
 | `network_connections` | `network` | Relay: connections and ports per process with their traffic; addresses and host names only with `network.addresses` too, and host names (reverse DNS) only when asked |
+| `findings` | `findings` | Scout: what stands out, with the names and paths involved |
 
 What a tool returns goes to the AI tool, which often sends it to a cloud model.
 
@@ -300,7 +305,7 @@ catalog.json            the modules Patina knows, fetched from this repository
 src/settings.rs         what Patina remembers between runs
 src/theme.rs            themes: the file format, the colors they set, the Theme window
 themes/                 the system themes that ship with Patina
-scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare and Relay into apps/, at the pins
+scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare, Relay and Scout into apps/, at the pins
 scripts/apps.lock       the commit of each app Patina is built and tested against
 scripts/update-apps.sh  moves the pins to the apps' newest commits
 apps/                   the six apps, each a library with `App::embedded`; not in this repository
@@ -309,4 +314,5 @@ packaging/              macOS .app script
 site/                   the website at 7ucardie.github.io/Patina, published with the icons in assets/ by .github/workflows/pages.yml
 src/mcp.rs              `patina mcp`: the apps' command-line answers for an AI tool, gated by AI mode
 src/ai.rs               AI mode: the sheet that asks what to share, the window, and the start rule
+src/source.rs           what Scout asks, answered by the apps Patina links
 ```
