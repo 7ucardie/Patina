@@ -31,6 +31,7 @@ pub fn start(section: Section, ctx: &egui::Context) -> Box<dyn Part> {
             ctx,
             std::sync::Arc::new(crate::source::Apps),
         )),
+        Section::Lookout => Box::new(lookout::App::embedded(ctx)),
     }
 }
 
@@ -77,6 +78,7 @@ menus_from!(ignition_menus, ignition);
 menus_from!(spare_menus, spare);
 menus_from!(relay_menus, relay);
 menus_from!(scout_menus, scout);
+menus_from!(lookout_menus, lookout);
 
 /// A link a module raised: the protocol names every kind of link in the suite.
 impl From<crate::module::Link> for Jump {
@@ -157,6 +159,13 @@ impl From<relay::Link> for Jump {
         match link {
             relay::Link::Process(pid) => Jump::Process(pid),
         }
+    }
+}
+
+/// Lookout raises no links: what it shows lives on another machine, where the Mac's apps cannot follow.
+impl From<lookout::Link> for Jump {
+    fn from(link: lookout::Link) -> Self {
+        match link {}
     }
 }
 
@@ -324,6 +333,29 @@ impl Part for scout::App {
     }
     fn menu_action(&mut self, ctx: &egui::Context, id: &str) {
         scout::App::menu_action(self, ctx, id);
+    }
+    fn take_jumps(&mut self) -> Vec<Jump> {
+        self.take_links().into_iter().map(Jump::from).collect()
+    }
+    fn open(&mut self, jump: Jump) {
+        if let Jump::Search(_, text) = jump {
+            self.show_search(&text);
+        }
+    }
+}
+
+impl Part for lookout::App {
+    fn logic(&mut self, ctx: &egui::Context, active: bool) {
+        lookout::App::logic(self, ctx, active);
+    }
+    fn ui(&mut self, ui: &mut egui::Ui) {
+        lookout::App::ui(self, ui);
+    }
+    fn menus(&self) -> Vec<redline::Menu> {
+        lookout_menus(lookout::App::menus(self))
+    }
+    fn menu_action(&mut self, ctx: &egui::Context, id: &str) {
+        lookout::App::menu_action(self, ctx, id);
     }
     fn take_jumps(&mut self) -> Vec<Jump> {
         self.take_links().into_iter().map(Jump::from).collect()
