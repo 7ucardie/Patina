@@ -162,6 +162,28 @@ pub fn look(home: &Path, path: Option<&str>) -> Vec<(Tool, Found)> {
         .collect()
 }
 
+/// The models of `ollama list`: the first column, without the header.
+pub fn parse_ollama_list(text: &str) -> Vec<String> {
+    text.lines()
+        .skip_while(|l| !l.trim_start().starts_with("NAME"))
+        .skip(1)
+        .filter_map(|l| l.split_whitespace().next().map(String::from))
+        .collect()
+}
+
+/// The models a local Ollama has, or None when Ollama is not installed. Run on a thread: it runs
+/// `ollama list`, which only asks the local Ollama server and lists what is downloaded.
+pub fn local_models(home: &Path, path: Option<&str>) -> Option<Result<Vec<String>, String>> {
+    let dirs = search_dirs(home, path);
+    let ollama = find("ollama", &dirs, Path::is_file).or_else(|| {
+        Some(PathBuf::from(
+            "/Applications/Ollama.app/Contents/Resources/ollama",
+        ))
+        .filter(|p| p.is_file())
+    })?;
+    Some(run(&ollama, &["list".to_string()], &dirs).map(|t| parse_ollama_list(&t)))
+}
+
 /// What connecting will do, in words for the dialog.
 pub fn plan(tool: Tool, found: &Path, exe: &Path, home: &Path) -> String {
     match add_args(tool, exe) {
@@ -316,6 +338,14 @@ mod tests {
         for t in Tool::ALL {
             assert_eq!(t.program().is_none(), add_args(t, exe).is_none(), "{t:?}");
         }
+    }
+
+    #[test]
+    fn ollama_models_are_read() {
+        let text = "NAME                ID              SIZE      MODIFIED\nqwen3:8b            500a1f067a9f    5.2 GB    2 weeks ago\nllama3.2:latest     a80c4f17acd5    2.0 GB    3 days ago\n";
+        assert_eq!(parse_ollama_list(text), vec!["qwen3:8b", "llama3.2:latest"]);
+        assert!(parse_ollama_list("NAME ID SIZE MODIFIED\n").is_empty());
+        assert!(parse_ollama_list("could not connect to ollama app, is it running?").is_empty());
     }
 
     #[test]
