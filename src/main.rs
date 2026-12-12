@@ -1904,7 +1904,7 @@ mod tests {
         // Modules keep their place by key, local ones included.
         let rail = parse_rail(
             Some("module:o/tool, redline, module:local:/x/Tool.app, module:"),
-            Some("rustdu, hangar, ignition, spare, relay"),
+            Some("rustdu, hangar, ignition, spare, relay, scout"),
         );
         assert_eq!(
             rail,
