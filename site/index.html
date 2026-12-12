@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Patina: six Mac tools in one window</title>
-<meta name="description" content="Patina puts six tools for your Mac side by side: processes, disk usage, AI coding projects, startup items, backups and network connections. Free and open source, written in Rust.">
-<meta property="og:title" content="Patina: six Mac tools in one window">
+<title>Patina: seven Mac tools in one window</title>
+<meta name="description" content="Patina puts seven tools for your Mac side by side: processes, disk usage, AI coding projects, startup items, backups, network connections and what stands out among them. Optional AI mode for the AI tool you already use. Free and open source, written in Rust.">
+<meta property="og:title" content="Patina: seven Mac tools in one window">
 <meta property="og:description" content="What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, and who it talks to.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://7ucardie.github.io/Patina/">
@@ -147,6 +147,9 @@ table.t { width: 100%; border-collapse: collapse; table-layout: fixed; }
 @media (prefers-color-scheme: dark) { .menu .hl { color: #0c1211; } }
 .cursor { position: absolute; z-index: 4; width: 14px; height: 20px; left: 0; top: 0; transition: transform .7s cubic-bezier(.5,.1,.3,1); pointer-events: none; }
 .demo { height: 330px; }
+.fstrip { margin-top: auto; border-top: 1px solid var(--line); padding-top: 8px; display: flex; flex-direction: column; gap: 3px; }
+.fstrip .ev { font-variant-numeric: tabular-nums; }
+@container (max-width: 430px) { .scout-t .lw { display: none; } .scout-t th:first-child { width: 9% !important; font-size: 0; } }
 
 /* apps */
 .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
@@ -240,6 +243,7 @@ footer a { color: var(--mute); }
     <a class="brand" href="./"><img src="assets/patina.png" alt="">Patina</a>
     <div class="links">
       <a href="#apps">Apps</a>
+      <a href="#ai">AI mode</a>
       <a href="#compare">Compare</a>
       <a href="#privacy">Privacy</a>
       <a href="#install">Install</a>
@@ -250,8 +254,8 @@ footer a { color: var(--mute); }
 
   <div class="hero">
     <div>
-      <h1>Six Mac tools.<br><span>One window.</span></h1>
-      <p>What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, and who it talks to. Side by side, one click from each other.</p>
+      <h1>Seven Mac tools.<br><span>One window.</span></h1>
+      <p>What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, who it talks to, and what stands out among it all. Side by side, one click from each other.</p>
       <div class="buttons">
         <a class="btn primary" href="https://github.com/7ucardie/Patina/releases/latest">Download for macOS</a>
         <a class="btn" href="https://github.com/7ucardie/Patina">View the source</a>
@@ -270,6 +274,7 @@ footer a { color: var(--mute); }
           <button role="tab" aria-selected="false" data-view="ignition" title="Ignition"><img src="assets/ignition.png" alt="Ignition"></button>
           <button role="tab" aria-selected="false" data-view="spare" title="Spare"><img src="assets/spare.png" alt="Spare"></button>
           <button role="tab" aria-selected="false" data-view="relay" title="Relay"><img src="assets/relay.png" alt="Relay"></button>
+          <button role="tab" aria-selected="false" data-view="scout" title="Scout"><img src="assets/scout.png" alt="Scout"></button>
         </div>
         <div class="views">
 
@@ -375,6 +380,25 @@ footer a { color: var(--mute); }
             </table>
           </div>
 
+          <div class="view" data-name="scout" role="tabpanel">
+            <div class="tool"><div class="field">Search findings</div><span class="stat">4 findings · <span class="bad">1 stands out</span></span></div>
+            <table class="t scout-t">
+              <thead><tr><th style="width:24%">Level</th><th style="width:27%">What</th><th>Why</th><th class="wide" style="width:13%">See in</th></tr></thead>
+              <tbody>
+                <tr class="in sel" style="--i:0"><td><span class="dot bg-bad pulse" style="--d:1.2s"></span><span class="bad lw">stands out</span></td><td>com.update.agent</td><td class="muted">unsigned, starts every hour, running, talks to 1 internet host</td><td class="wide">Ignition</td></tr>
+                <tr class="in" style="--i:1"><td><span class="dot bg-warn"></span><span class="warn lw">unusual</span></td><td>installer</td><td class="muted">runs from the Downloads folder</td><td class="wide">Redline</td></tr>
+                <tr class="in" style="--i:2"><td><span class="dot" style="background:var(--mute)"></span><span class="lw">worth a look</span></td><td>devserver</td><td class="muted">listens on port 3000 on every interface</td><td class="wide">Relay</td></tr>
+                <tr class="in" style="--i:3"><td><span class="dot" style="background:var(--mute)"></span><span class="lw">worth a look</span></td><td>com.brew.thing</td><td class="muted">signed ad hoc, as Homebrew builds it</td><td class="wide">Ignition</td></tr>
+              </tbody>
+            </table>
+            <div class="fstrip late" style="--d:2.2s">
+              <div><b>Following com.update.agent</b> <span class="muted">pid 512 · Stop</span></div>
+              <div class="ev late" style="--d:3.0s"><span class="muted">14:03:22</span> new connection TCP → 203.0.113.9:443</div>
+              <div class="ev late" style="--d:3.8s"><span class="muted">14:03:24</span> started curl (pid 734)</div>
+              <div class="ev late" style="--d:4.6s"><span class="muted">14:03:26</span> opened ~/.ssh/known_hosts</div>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -416,6 +440,11 @@ footer a { color: var(--mute); }
         <header><img src="assets/relay.png" alt=""><div><h3>Relay</h3><div class="q">Who does it talk to?</div></div></header>
         <p>Every network connection and listening port, per process, with the remote host's name and the traffic on each. Who owns an address, only when you ask.</p>
         <div class="meta"><span>macOS</span><a href="https://github.com/7ucardie/Relay">GitHub</a></div>
+      </article>
+      <article class="app">
+        <header><img src="assets/scout.png" alt=""><div><h3>Scout</h3><div class="q">What stands out?</div></div></header>
+        <p>Links what the other apps know: an unsigned agent, the process it runs, the hosts it talks to. Says why each finding stands out, and follows a process you do not trust. A tool to look with, not an antivirus.</p>
+        <div class="meta"><span>macOS · Linux CLI</span><a href="https://github.com/7ucardie/Scout">GitHub</a></div>
       </article>
     </div>
   </div>
@@ -499,6 +528,7 @@ footer a { color: var(--mute); }
           <li>Everything that starts by itself, and who signed it.</li>
           <li>Every connection, per process, with host names.</li>
           <li>Read-only and open source: you can read every line before you trust it.</li>
+          <li>Scout: what stands out across all of it, and Follow for a process you do not trust.</li>
           <li>No agent, no kernel extension, no server.</li>
         </ul>
         <p class="share">Already using it? Send the link to your team.</p>
@@ -527,28 +557,50 @@ footer a { color: var(--mute); }
         <tr><th>Activity Monitor<small>Built into macOS</small></th><td data-h="What it does well">On every Mac: CPU, memory, energy, disk and network per process.</td><td data-h="Where Patina differs">Redline adds what a process holds open, who started it, the processes using a folder, and recordings you can play back.</td></tr>
         <tr><th>DaisyDisk<small>Paid</small></th><td data-h="What it does well">A beautiful visual map of what fills a disk.</td><td data-h="Where Patina differs">RustDU is a sortable tree instead of a map, shows the git state of every repository, and also runs on Windows and Linux.</td></tr>
         <tr><th>Little Snitch, LuLu<small>Paid; free and open source</small></th><td data-h="What it does well">Firewalls: they ask before a connection is made and can block it.</td><td data-h="Where Patina differs">Relay only shows connections; it cannot block one. To block, use one of these next to it.</td></tr>
-        <tr><th>KnockKnock, TaskExplorer<small>Free and open source</small></th><td data-h="What it does well">Security tools from Objective-See: what is persistently installed, and what runs.</td><td data-h="Where Patina differs">Ignition and Redline cover similar ground, in one window with the other apps and links between them.</td></tr>
+        <tr><th>KnockKnock, TaskExplorer<small>Free and open source</small></th><td data-h="What it does well">Security tools from Objective-See: what is persistently installed, and what runs.</td><td data-h="Where Patina differs">Ignition and Redline cover similar ground, in one window with the other apps; Scout links their answers (an unsigned agent, the process it runs, the hosts it talks to) and follows what you do not trust.</td></tr>
         <tr><th>Terminal commands<small>Built in</small></th><td data-h="What it does well"><code>tmutil</code>, <code>git status</code>, <code>launchctl</code>, <code>lsof</code>: everything, if you know where to look.</td><td data-h="Where Patina differs">Spare and Hangar ask those questions for every folder and project at once, and show the answer in words.</td></tr>
       </tbody>
     </table>
   </div>
 </section>
 
-<section id="privacy">
+<section id="ai">
+  <div class="wrap two">
+    <div>
+      <div class="eyebrow">AI mode</div>
+      <h2>Ask your AI tool about your Mac</h2>
+      <p class="lead" style="margin-bottom:20px">Off by default. Turn it on and the AI tool you already use, such as Claude Code, Claude Desktop or opencode, can ask the apps: why is my Mac slow, what fills the disk, which projects have work that is not pushed.</p>
+      <div class="promises" style="grid-template-columns:1fr">
+        <div class="promise"><h3>You choose what it sees</h3><p>One switch per kind of data (processes, disk, projects, startup items, backups, network, addresses, findings), all off until you tick them. A change counts at once.</p></div>
+        <div class="promise"><h3>It only reads</h3><p>No tool changes anything, and none returns command lines, environments or passwords. Every start of Patina begins with AI mode off, unless you choose otherwise.</p></div>
+        <div class="promise"><h3>Your tool, your model</h3><p>Patina speaks the Model Context Protocol on the AI tool's own connection, without a port. What you share goes to that tool, which often sends it to a cloud model.</p></div>
+      </div>
+    </div>
+    <div>
+      <div class="eyebrow">Connect</div>
+      <h2>One line for Claude Code</h2>
+      <p class="lead" style="margin-bottom:20px">Patina › AI Mode… shows it with a Copy button; other tools take the same command in their MCP settings.</p>
+<pre><code>claude mcp add patina -- \
+  /Applications/Patina.app/Contents/MacOS/patina mcp</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="privacy">
   <div class="wrap">
     <div class="eyebrow">Privacy</div>
     <h2>It looks, it does not touch</h2>
     <p class="lead">These apps see a lot of your Mac. So the rules are strict, and they are written down in each repository.</p>
     <div class="promises">
       <div class="promise"><h3>Read-only by default</h3><p>The apps read. The few actions that change something, like quitting a process, disabling a launch agent or moving a folder to the Trash, are separate and ask first.</p></div>
-      <div class="promise"><h3>Nothing leaves your Mac</h3><p>Patina only talks to GitHub: to check for updates, which a setting turns off, and to fetch an app you install. Relay looks up host names only while you have that on, and who owns an address only when you ask.</p></div>
+      <div class="promise"><h3>Nothing leaves your Mac</h3><p>Patina only talks to GitHub: to check for updates, which a setting turns off, and to fetch an app you install. Relay looks up host names only while you have that on, and who owns an address only when you ask. AI mode shares only what you tick, with the AI tool you connect.</p></div>
       <div class="promise"><h3>No secrets read</h3><p>Environment variables, which often hold tokens, are never read or shown. Command lines stay out of the command-line tools unless you ask, and Spare and Hangar strip passwords from git remote addresses.</p></div>
       <div class="promise"><h3>Checked installs</h3><p>Every download is checked against the release's checksums before Patina installs it, and macOS is asked whether to trust it.</p></div>
     </div>
   </div>
 </section>
 
-<section class="alt" id="not-now">
+<section id="not-now">
   <div class="wrap">
     <div class="eyebrow">Not now, on purpose</div>
     <h2>No central server, no daemon</h2>
@@ -561,7 +613,7 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section id="install">
+<section class="alt" id="install">
   <div class="wrap two">
     <div>
       <div class="eyebrow">Install</div>
