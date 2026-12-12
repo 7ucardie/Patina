@@ -193,8 +193,8 @@ tool only reads.
 
 **Turning it on**: Patina › AI Mode…, or **AI** at the bottom of the rail. Turn On… opens a sheet with one
 switch per kind of data, all off until you tick them, and "Start with AI mode on next time"; without that,
-every start of Patina begins with AI mode off. The same window changes the choices later, shows the command
-to connect Claude Code (with a Copy button) and turns AI mode off. The rail shows **AI •** while it is on.
+every start of Patina begins with AI mode off. The same window changes the choices later, connects an AI
+tool (below) and turns AI mode off. The rail shows **AI •** while it is on.
 
 | Setting | Values | Default |
 | --- | --- | --- |
@@ -217,10 +217,26 @@ effect at once, and the AI tool is told its tool list changed.
 
 What a tool returns goes to the AI tool, which often sends it to a cloud model.
 
-To connect Claude Code:
+**Connecting an AI tool**: the AI Mode window lists the tools it finds, each with Connect…. A dialog shows
+exactly what will happen, and only after Connect does Patina add itself as a server named `patina`, for
+every project:
+
+| Tool | How Patina adds itself |
+| --- | --- |
+| Claude Code | runs `claude mcp add --scope user patina -- <patina> mcp` |
+| Codex | runs `codex mcp add patina -- <patina> mcp` |
+| Gemini CLI | runs `gemini mcp add --scope user patina <patina> mcp` |
+| opencode | runs `opencode mcp add patina --global -- <patina> mcp` |
+| Claude Desktop | adds `patina` under `mcpServers` in `~/Library/Application Support/Claude/claude_desktop_config.json`, keeping every other key and the file as it was before as `claude_desktop_config.json.patina-backup` |
+
+A tool with its own `mcp add` is always asked through it, since each keeps its own format. Programs are
+looked for on the PATH and in the usual install folders (Homebrew, `~/.local/bin`, `~/.bun/bin`, …). Patina
+never removes a server; if a tool already has one named `patina`, remove it there to connect again.
+
+By hand, for Claude Code:
 
 ```sh
-claude mcp add patina -- /Applications/Patina.app/Contents/MacOS/patina mcp
+claude mcp add --scope user patina -- /Applications/Patina.app/Contents/MacOS/patina mcp
 ```
 
 Other tools take the same command, `/Applications/Patina.app/Contents/MacOS/patina mcp`, in their MCP
@@ -314,5 +330,6 @@ packaging/              macOS .app script
 site/                   the website at 7ucardie.github.io/Patina, published with the icons in assets/ by .github/workflows/pages.yml
 src/mcp.rs              `patina mcp`: the apps' command-line answers for an AI tool, gated by AI mode
 src/ai.rs               AI mode: the sheet that asks what to share, the window, and the start rule
+src/connect.rs          Connect: adds `patina mcp` to an AI tool's settings, after the user confirms
 src/source.rs           what Scout asks, answered by the apps Patina links
 ```

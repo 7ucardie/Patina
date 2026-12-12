@@ -5,6 +5,7 @@
 compile_error!("Patina includes Redline, which reads macOS process APIs: it only builds on macOS.");
 
 mod ai;
+mod connect;
 mod external;
 mod host;
 mod mcp;

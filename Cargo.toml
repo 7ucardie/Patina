@@ -19,7 +19,8 @@ serde = { version = "1", features = ["derive"] }
 egui_system_font_provider = { version = "0.38.0", default-features = false }
 postcard = { version = "1.2.0", default-features = false, features = ["use-std"] }
 # Reads GitHub's description of a release when an app is added.
-serde_json = "1"
+# preserve_order: Connect edits Claude Desktop's settings and keeps the user's key order.
+serde_json = { version = "1", features = ["preserve_order"] }
 # The three apps, fetched next to this crate by scripts/fetch-apps.sh.
 hangar = { path = "apps/hangar" }
 ignition = { path = "apps/ignition" }
