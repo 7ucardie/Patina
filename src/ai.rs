@@ -17,6 +17,7 @@ pub fn label(kind: Kind) -> &'static str {
         Kind::Backups => "Backups",
         Kind::Network => "Network",
         Kind::NetworkAddresses => "Addresses and host names",
+        Kind::Findings => "Findings",
     }
 }
 
@@ -36,6 +37,9 @@ pub fn shares(kind: Kind) -> &'static str {
         }
         Kind::NetworkAddresses => {
             "The remote addresses too, and host names when the AI tool asks (your DNS server answers)."
+        }
+        Kind::Findings => {
+            "Scout: what stands out, with the names and paths of the processes and items involved."
         }
     }
 }

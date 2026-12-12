@@ -14,6 +14,7 @@ mod module;
 mod modules;
 mod parts;
 mod settings;
+mod source;
 mod theme;
 
 /// The menus as data under the name the protocol file uses; every app's menu.rs is the same.
@@ -33,16 +34,18 @@ enum Section {
     Ignition,
     Spare,
     Relay,
+    Scout,
 }
 
 impl Section {
-    const ALL: [Section; 6] = [
+    const ALL: [Section; 7] = [
         Section::Redline,
         Section::RustDu,
         Section::Hangar,
         Section::Ignition,
         Section::Spare,
         Section::Relay,
+        Section::Scout,
     ];
 
     fn name(self) -> &'static str {
@@ -53,6 +56,7 @@ impl Section {
             Section::Ignition => "Ignition",
             Section::Spare => "Spare",
             Section::Relay => "Relay",
+            Section::Scout => "Scout",
         }
     }
 
@@ -64,6 +68,7 @@ impl Section {
             Section::Ignition => "Startup: everything that starts by itself",
             Section::Spare => "Backups: what would be lost if this disk died",
             Section::Relay => "Network: every connection and listening port, by process",
+            Section::Scout => "Findings: what stands out across the apps, and Follow",
         }
     }
 
@@ -127,7 +132,7 @@ impl Jump {
             Section::RustDu => Jump::Disk(folder),
             Section::Hangar => Jump::Project(folder),
             Section::Spare => Jump::Backup(folder),
-            Section::Ignition | Section::Relay => {
+            Section::Ignition | Section::Relay | Section::Scout => {
                 Jump::Search(section, folder.to_string_lossy().into_owned())
             }
         }
@@ -410,6 +415,7 @@ impl Suite {
                 icon("ignition", include_bytes!("../assets/ignition.png")),
                 icon("spare", include_bytes!("../assets/spare.png")),
                 icon("relay", include_bytes!("../assets/relay.png")),
+                icon("scout", include_bytes!("../assets/scout.png")),
             ],
             themes: theme::Themes::load(settings.get("theme")),
             theme_open: false,
@@ -1848,6 +1854,16 @@ mod tests {
             (Jump::with_folder(Section::Spare, folder()), Section::Spare),
             (Jump::from(relay::Link::Process(42)), Section::Redline),
             (Jump::with_folder(Section::Relay, folder()), Section::Relay),
+            (Jump::from(scout::Link::Process(42)), Section::Redline),
+            (
+                Jump::from(scout::Link::Startup("com.x".into())),
+                Section::Ignition,
+            ),
+            (
+                Jump::from(scout::Link::Network("agent".into())),
+                Section::Relay,
+            ),
+            (Jump::with_folder(Section::Scout, folder()), Section::Scout),
         ];
         for (jump, section) in cases {
             assert_eq!(jump.section(), section, "{jump:?}");
@@ -1862,7 +1878,7 @@ mod tests {
     fn the_rail_is_saved_and_read_back() {
         let rail = parse_rail(
             Some("hangar, github:7ucardie/RustDU, redline, hangar, nonsense, github:bad"),
-            Some("rustdu, ignition, spare, relay"),
+            Some("rustdu, ignition, spare, relay, scout"),
         );
         assert_eq!(
             rail,
@@ -1876,7 +1892,10 @@ mod tests {
             format_rail(&rail),
             "hangar, github:7ucardie/RustDU, redline"
         );
-        assert_eq!(format_hidden(&rail), "rustdu, ignition, spare, relay");
+        assert_eq!(
+            format_hidden(&rail),
+            "rustdu, ignition, spare, relay, scout"
+        );
         assert_eq!(
             parse_rail(Some(&format_rail(&rail)), Some(&format_hidden(&rail))),
             rail
@@ -1885,7 +1904,7 @@ mod tests {
         // Modules keep their place by key, local ones included.
         let rail = parse_rail(
             Some("module:o/tool, redline, module:local:/x/Tool.app, module:"),
-            Some("rustdu, hangar, ignition, spare, relay"),
+            Some("rustdu, hangar, ignition, spare, relay, scout"),
         );
         assert_eq!(
             rail,
@@ -1908,7 +1927,7 @@ mod tests {
         assert_eq!(
             parse_rail(
                 Some("github:a/b"),
-                Some("redline, rustdu, hangar, ignition, spare, relay")
+                Some("redline, rustdu, hangar, ignition, spare, relay, scout")
             )
             .len(),
             Section::ALL.len() + 1

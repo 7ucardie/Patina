@@ -23,10 +23,12 @@ pub enum Kind {
     Network,
     /// Remote addresses and host names in Network: the most telling, so a switch of their own.
     NetworkAddresses,
+    /// Scout's findings: what stands out, with the names and paths involved.
+    Findings,
 }
 
 impl Kind {
-    pub const ALL: [Kind; 7] = [
+    pub const ALL: [Kind; 8] = [
         Kind::Processes,
         Kind::Disk,
         Kind::Projects,
@@ -34,6 +36,7 @@ impl Kind {
         Kind::Backups,
         Kind::Network,
         Kind::NetworkAddresses,
+        Kind::Findings,
     ];
 
     /// Its name in the `ai.share` setting.
@@ -46,6 +49,7 @@ impl Kind {
             Kind::Backups => "backups",
             Kind::Network => "network",
             Kind::NetworkAddresses => "network.addresses",
+            Kind::Findings => "findings",
         }
     }
 
@@ -201,6 +205,16 @@ pub fn tools() -> Vec<Tool> {
             },
         },
         Tool {
+            name: "findings",
+            kind: Kind::Findings,
+            description: "What stands out on this Mac, from Scout: unsigned startup items, programs running from temporary, downloaded or hidden places, listeners on every interface, each with why and which app shows it. Something to look at, not a verdict.",
+            schema: || {
+                json!({"type": "object", "properties": {
+                    "unusual": {"type": "boolean", "description": "Only what is unusual or stands out."}
+                }})
+            },
+        },
+        Tool {
             name: "ai_projects",
             kind: Kind::Projects,
             description: "The AI coding projects Hangar knows: path, agent, sessions, time spent, git state and work at risk (uncommitted, unpushed, no remote).",
@@ -288,7 +302,7 @@ fn instructions(share: &Share) -> String {
     }
     let kinds: Vec<&str> = share.kinds.iter().map(|k| k.key()).collect();
     format!(
-        "Read-only answers about this Mac from the Patina suite (Redline, RustDU, Hangar, Ignition, Spare, Relay). The user shares: {}. The tools never change anything and never return command lines, program arguments, environments or passwords.",
+        "Read-only answers about this Mac from the Patina suite (Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout). The user shares: {}. The tools never change anything and never return command lines, program arguments, environments or passwords.",
         if kinds.is_empty() {
             "nothing yet".into()
         } else {
@@ -409,6 +423,11 @@ pub fn cli_args(tool: &str, args: &Value, share: &Share) -> Result<Vec<String>, 
                 out.extend(["--".into(), search.into()]);
             }
         }
+        "findings" => {
+            if flag("unusual") {
+                out.push("--unusual".into());
+            }
+        }
         _ => return Err(format!("{tool} is not a command-line tool")),
     }
     Ok(out)
@@ -434,6 +453,7 @@ fn run_tool(tool: &str, args: &Value, share: &Share) -> Result<String, String> {
         "startup_items" => ignition::cli::output(&cli_args(tool, args, share)?),
         "backups" => spare::cli::output(&cli_args(tool, args, share)?),
         "network_connections" => relay::cli::output(&cli_args(tool, args, share)?),
+        "findings" => scout::cli::output(&crate::source::Apps, &cli_args(tool, args, share)?),
         "ai_projects" => ai_projects(),
         _ => Err(format!("no tool called {tool:?}")),
     }
@@ -585,6 +605,7 @@ mod tests {
             names(&share(true, &[Kind::Startup, Kind::Backups, Kind::Network])),
             ["startup_items", "backups", "network_connections"]
         );
+        assert_eq!(names(&share(true, &[Kind::Findings])), ["findings"]);
         // Addresses alone offer nothing: they refine the network tool.
         assert!(names(&share(true, &[Kind::NetworkAddresses])).is_empty());
         let t = &call(
@@ -683,6 +704,10 @@ mod tests {
             ["--json", "--git", "-n", "1", d.as_str()]
         );
         assert_eq!(a("volumes", json!({})).unwrap(), ["--json", "--volumes"]);
+        assert_eq!(
+            a("findings", json!({"unusual": true})).unwrap(),
+            ["--json", "--unusual"]
+        );
         assert!(a("disk_usage", json!({"path": "/no/such/folder"})).is_err());
         assert!(a("largest_files", json!({})).is_err());
         assert!(a("disk_usage", json!({"path": "--logical"})).is_err());
