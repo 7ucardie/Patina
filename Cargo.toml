@@ -23,12 +23,12 @@ postcard = { version = "1.2.0", default-features = false, features = ["use-std"]
 serde_json = { version = "1", features = ["preserve_order"] }
 # The three apps, fetched next to this crate by scripts/fetch-apps.sh.
 hangar = { path = "apps/hangar" }
-ignition = { path = "apps/ignition" }
-relay = { path = "apps/relay" }
-scout = { path = "apps/scout" }
-lookout = { path = "apps/lookout" }
-spare = { path = "apps/spare" }
-redline = { path = "apps/redline" }
+ignition = { package = "patina-ignition", path = "apps/ignition" }
+relay = { package = "patina-relay", path = "apps/relay" }
+scout = { package = "patina-scout", path = "apps/scout" }
+lookout = { package = "patina-lookout", path = "apps/lookout" }
+spare = { package = "patina-spare", path = "apps/spare" }
+redline = { package = "patina-redline", path = "apps/redline" }
 rustdu = { path = "apps/rustdu" }
 
 [profile.release]
