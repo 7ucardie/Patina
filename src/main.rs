@@ -105,6 +105,19 @@ impl Section {
     }
 }
 
+/// Which of the icons Patina carries belongs to an app of this name: a section's, or one of
+/// the apps that come only as a module, whose icons follow the sections'. Any other module shows
+/// its initial.
+fn icon_index(name: &str) -> Option<usize> {
+    const MODULE_ONLY: [&str; 1] = ["Contain"];
+    Section::parse(name).map(Section::index).or_else(|| {
+        MODULE_ONLY
+            .iter()
+            .position(|m| m.eq_ignore_ascii_case(name))
+            .map(|i| Section::ALL.len() + i)
+    })
+}
+
 /// A request to show something in another section, whichever app it came from.
 #[derive(Debug, PartialEq)]
 enum Jump {
@@ -498,6 +511,8 @@ impl Suite {
                 icon("relay", include_bytes!("../assets/relay.png")),
                 icon("scout", include_bytes!("../assets/scout.png")),
                 icon("lookout", include_bytes!("../assets/lookout.png")),
+                // After the sections: apps that come only as a module (`icon_index`).
+                icon("contain", include_bytes!("../assets/contain.png")),
             ],
             themes: theme::Themes::load(settings.get("theme")),
             theme_open: false,
@@ -754,7 +769,7 @@ impl Suite {
                         RailItem {
                             entry: entry.clone(),
                             name: m.name().to_string(),
-                            icon: None,
+                            icon: icon_index(m.name()).and_then(|i| self.icons.get(i).cloned()),
                             selected: shown == Shown::Module(i),
                             dot: self.update_for(key).is_some(),
                             hover: format!(
@@ -1991,6 +2006,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn modules_show_the_icon_patina_has_for_them() {
+        assert_eq!(icon_index("Spare"), Some(Section::Spare.index()));
+        assert_eq!(icon_index("redline"), Some(Section::Redline.index()));
+        assert_eq!(icon_index("Contain"), Some(Section::ALL.len()));
+        assert_eq!(icon_index("Someone Else's App"), None);
+    }
 
     #[test]
     fn every_link_leads_to_the_app_that_answers_it() {
