@@ -215,6 +215,14 @@ sh packaging/macos-app.sh target/release/patina 0.1.0 out
 SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" sh packaging/macos-app.sh target/release/patina 0.1.0 out
 ```
 
+## Not now, on purpose
+
+- **No central management node** that collects from many machines: it would need agents that always run,
+  logins, encryption and one database with sensitive data from all of them, the opposite of "nothing leaves
+  your Mac". Fleet tools (osquery, an MDM) do that, and the apps' `--json` output works with them.
+- **No background daemon.** The apps start when opened; the command lines answer and exit. Remote means
+  running them over SSH on demand (`ssh server rustdu-cli --json`); a remote view in the window is planned.
+
 ## Support
 
 Patina and its apps are free and MIT-licensed. If they save you time, you can
