@@ -178,6 +178,8 @@ the update check), and `https://raw.githubusercontent.com/7ucardie/Patina/main/c
 else. With automatic checks off it only goes online when you open the Apps window (the catalog, once a
 day) or choose Install, Update or Check for Updates.
 
+**Flows:** [docs/FLOWS.md](docs/FLOWS.md) walks through the common questions step by step, alone and together with the other apps in Patina.
+
 ## Build and run
 
 The six apps are fetched next to this crate, then it builds like any other:
