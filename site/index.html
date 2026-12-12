@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patina: six Mac tools in one window</title>
+<meta name="description" content="Patina puts six tools for your Mac side by side: processes, disk usage, AI coding projects, startup items, backups and network connections. Free and open source, written in Rust.">
+<meta property="og:title" content="Patina: six Mac tools in one window">
+<meta property="og:description" content="What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, and who it talks to.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://7ucardie.github.io/Patina/">
+<meta property="og:image" content="https://7ucardie.github.io/Patina/assets/patina.png">
+<link rel="icon" href="assets/patina.png">
+<link rel="canonical" href="https://7ucardie.github.io/Patina/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Patina","operatingSystem":"macOS","applicationCategory":"UtilitiesApplication","offers":{"@type":"Offer","price":"0"},"license":"https://opensource.org/licenses/MIT","url":"https://7ucardie.github.io/Patina/","downloadUrl":"https://github.com/7ucardie/Patina/releases/latest"}
+</script>
+<style>
+:root {
+  --bg: #f6f3ee; --bg2: #ece6dc; --ink: #1d2422; --mute: #5b6663; --line: #d9d1c4;
+  --green: #2c7976; --green2: #4eae9d; --copper: #b06a3b; --card: #fffdf9;
+  --shadow: 0 1px 2px rgb(0 0 0 / .06), 0 8px 24px rgb(40 30 20 / .08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121615; --bg2: #19201e; --ink: #e9eeec; --mute: #9aa6a2; --line: #2a3330;
+    --green: #5cc2ae; --green2: #4eae9d; --copper: #d9925f; --card: #171d1b;
+    --shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+a { color: var(--green); text-underline-offset: 2px; }
+code { font: .88em ui-monospace, "SF Mono", Menlo, Consolas, monospace; background: var(--bg2); padding: .1em .35em; border-radius: 5px; }
+pre { margin: 0; overflow-x: auto; }
+pre code { display: block; padding: 18px 20px; border-radius: 12px; background: #0f1413; color: #d6e4e0; line-height: 1.7; font-size: 14.5px; }
+pre .c { color: #6f8a83; }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+section { padding: 72px 0; }
+h1, h2, h3 { line-height: 1.15; letter-spacing: -.02em; margin: 0; }
+h2 { font-size: clamp(28px, 4vw, 38px); margin-bottom: 14px; }
+.lead { color: var(--mute); font-size: 19px; max-width: 640px; margin: 0 0 36px; }
+.eyebrow { color: var(--copper); font-weight: 600; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; }
+
+/* header */
+nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); text-decoration: none; font-size: 18px; }
+nav .brand img { width: 30px; height: 30px; }
+nav .links a { color: var(--mute); text-decoration: none; margin-left: 22px; font-size: 15px; }
+nav .links a:hover { color: var(--ink); }
+
+/* hero */
+.hero > *, .two > * { min-width: 0; }
+.hero { padding: 40px 0 80px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 56px; align-items: center; }
+.hero h1 { font-size: clamp(40px, 6vw, 64px); margin-bottom: 20px; }
+.hero h1 span { color: var(--green); }
+.hero p { color: var(--mute); font-size: 20px; margin: 0 0 30px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 22px; border-radius: 11px; font-weight: 600; font-size: 16px; text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--card); }
+.btn.primary { background: var(--green); border-color: var(--green); color: #fff; }
+@media (prefers-color-scheme: dark) { .btn.primary { color: #0c1211; } }
+.btn:hover { filter: brightness(1.06); }
+.hero .fine { color: var(--mute); font-size: 14px; margin: 16px 0 0; }
+
+/* the window drawing: shapes only, no real data */
+.window { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; aspect-ratio: 4 / 3; display: grid; grid-template-rows: 34px 1fr; }
+.titlebar { display: flex; align-items: center; gap: 7px; padding: 0 14px; border-bottom: 1px solid var(--line); background: var(--bg2); }
+.titlebar i { width: 11px; height: 11px; border-radius: 50%; background: #ec6a5e; }
+.titlebar i:nth-child(2) { background: #f4bf4f; } .titlebar i:nth-child(3) { background: #61c554; }
+.body { display: grid; grid-template-columns: 56px 1fr; min-height: 0; }
+.rail { border-right: 1px solid var(--line); padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 9px; background: var(--bg2); }
+.rail img { width: 34px; height: 34px; border-radius: 8px; opacity: .55; }
+.rail img.on { opacity: 1; outline: 2px solid var(--green2); outline-offset: 2px; }
+.pane { padding: 16px 18px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.search { height: 26px; border-radius: 7px; background: var(--bg2); width: 55%; margin-bottom: 6px; }
+.row { display: grid; grid-template-columns: 1fr 52px 64px; gap: 12px; align-items: center; height: 18px; }
+.row b { height: 9px; border-radius: 5px; background: var(--line); }
+.row b:first-child { width: var(--w); }
+.row em { height: 9px; border-radius: 5px; background: color-mix(in srgb, var(--copper) calc(var(--h) * 1%), var(--line)); }
+.row.sel { background: color-mix(in srgb, var(--green2) 18%, transparent); border-radius: 6px; margin: 0 -8px; padding: 0 8px; height: 26px; }
+
+/* apps */
+.apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.app { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; }
+.app header { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.app img { width: 52px; height: 52px; }
+.app h3 { font-size: 21px; }
+.app .q { color: var(--copper); font-size: 14px; font-weight: 600; }
+.app p { margin: 0 0 14px; color: var(--mute); font-size: 15.5px; flex: 1; }
+.app .meta { font-size: 13.5px; color: var(--mute); display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding-top: 12px; }
+
+/* links between apps */
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.step { border-left: 3px solid var(--green2); padding: 4px 0 4px 18px; }
+.step h3 { font-size: 18px; margin-bottom: 6px; }
+.step p { margin: 0; color: var(--mute); font-size: 15.5px; }
+.chips { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+.chips img { width: 26px; height: 26px; }
+.chips span { color: var(--mute); }
+
+/* promises */
+.alt { background: var(--bg2); }
+.promises { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 40px; }
+.promise h3 { font-size: 18px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
+.promise h3::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--green2); flex: none; }
+.promise p { margin: 0; color: var(--mute); font-size: 15.5px; }
+
+/* cli + install */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+ol.steps { padding-left: 22px; margin: 0; color: var(--mute); }
+ol.steps li { margin-bottom: 10px; } ol.steps strong { color: var(--ink); }
+
+footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--mute); font-size: 14.5px; }
+footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+footer a { color: var(--mute); }
+
+@media (max-width: 880px) {
+  .hero, .two { grid-template-columns: 1fr; gap: 40px; }
+  .apps, .flow { grid-template-columns: 1fr 1fr; }
+  .promises { grid-template-columns: 1fr; }
+  nav .links a:not(:last-child) { display: none; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .rail { gap: 6px; padding: 8px 0; } .rail img { width: 26px; height: 26px; border-radius: 6px; }
+  .body { grid-template-columns: 44px 1fr; }
+  section { padding: 52px 0; }
+  .apps, .flow { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="assets/patina.png" alt="">Patina</a>
+    <div class="links">
+      <a href="#apps">Apps</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/7ucardie/Patina">GitHub</a>
+    </div>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <h1>Six Mac tools.<br><span>One window.</span></h1>
+      <p>What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, and who it talks to. Side by side, one click from each other.</p>
+      <div class="buttons">
+        <a class="btn primary" href="https://github.com/7ucardie/Patina/releases/latest">Download for macOS</a>
+        <a class="btn" href="https://github.com/7ucardie/Patina">View the source</a>
+      </div>
+      <p class="fine">Free and open source (MIT). Apple silicon and Intel. Written in Rust.</p>
+    </div>
+    <div class="window" role="img" aria-label="A drawing of the Patina window: a rail of six app icons on the left, a table on the right">
+      <div class="titlebar"><i></i><i></i><i></i></div>
+      <div class="body">
+        <div class="rail">
+          <img class="on" src="assets/redline.png" alt="">
+          <img src="assets/rustdu.png" alt="">
+          <img src="assets/hangar.png" alt="">
+          <img src="assets/ignition.png" alt="">
+          <img src="assets/spare.png" alt="">
+          <img src="assets/relay.png" alt="">
+        </div>
+        <div class="pane">
+          <div class="search"></div>
+          <div class="row" style="--w:70%;--h:90"><b></b><em></em><b></b></div>
+          <div class="row sel" style="--w:52%;--h:70"><b></b><em></em><b></b></div>
+          <div class="row" style="--w:80%;--h:45"><b></b><em></em><b></b></div>
+          <div class="row" style="--w:44%;--h:30"><b></b><em></em><b></b></div>
+          <div class="row" style="--w:62%;--h:20"><b></b><em></em><b></b></div>
+          <div class="row" style="--w:36%;--h:12"><b></b><em></em><b></b></div>
+          <div class="row" style="--w:58%;--h:8"><b></b><em></em><b></b></div>
+          <div class="row" style="--w:48%;--h:4"><b></b><em></em><b></b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="apps">
+  <div class="wrap">
+    <div class="eyebrow">The apps</div>
+    <h2>Each answers one question</h2>
+    <p class="lead">Every app is a program of its own, with its own repository and releases. Patina runs them in one window and starts each the first time you open it.</p>
+    <div class="apps">
+      <article class="app">
+        <header><img src="assets/redline.png" alt=""><div><h3>Redline</h3><div class="q">What is running?</div></div></header>
+        <p>Every process with its CPU, memory, disk and network, and for the one you pick: what it is, who started and signed it, its open files, sockets and threads, and a stack sample. Record a session and play it back.</p>
+        <div class="meta"><span>macOS · Linux CLI</span><a href="https://github.com/7ucardie/Redline">GitHub</a></div>
+      </article>
+      <article class="app">
+        <header><img src="assets/rustdu.png" alt=""><div><h3>RustDU</h3><div class="q">Where did the space go?</div></div></header>
+        <p>Disk usage of any folder as a sortable tree, the biggest files, the git repositories in it and the volumes. Move to Trash or elsewhere, always behind a dialog.</p>
+        <div class="meta"><span>macOS · Windows · Linux</span><a href="https://github.com/7ucardie/RustDU">GitHub</a></div>
+      </article>
+      <article class="app">
+        <header><img src="assets/hangar.png" alt=""><div><h3>Hangar</h3><div class="q">Which projects live here?</div></div></header>
+        <p>Every AI coding project on the machine, from Claude Code, Codex and others: its agent, sessions, git state, work at risk and plugins.</p>
+        <div class="meta"><span>macOS · Windows</span><a href="https://github.com/evandervecht/hangar">GitHub</a></div>
+      </article>
+      <article class="app">
+        <header><img src="assets/ignition.png" alt=""><div><h3>Ignition</h3><div class="q">What starts by itself?</div></div></header>
+        <p>Launch agents and daemons, login items, cron jobs and extensions, with their state, what starts them and who signed them. Turn off your own launch agents, behind a dialog.</p>
+        <div class="meta"><span>macOS</span><a href="https://github.com/7ucardie/Ignition">GitHub</a></div>
+      </article>
+      <article class="app">
+        <header><img src="assets/spare.png" alt=""><div><h3>Spare</h3><div class="q">What would be lost?</div></div></header>
+        <p>Whether Time Machine is set up and recent, and for each folder and git repository whether the work in it exists anywhere else: a backup, a synced cloud folder, a git remote.</p>
+        <div class="meta"><span>macOS</span><a href="https://github.com/7ucardie/Spare">GitHub</a></div>
+      </article>
+      <article class="app">
+        <header><img src="assets/relay.png" alt=""><div><h3>Relay</h3><div class="q">Who does it talk to?</div></div></header>
+        <p>Every network connection and listening port, per process, with the remote host's name and the traffic on each. Who owns an address, only when you ask.</p>
+        <div class="meta"><span>macOS</span><a href="https://github.com/7ucardie/Relay">GitHub</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="eyebrow">One window</div>
+    <h2>Follow a question from app to app</h2>
+    <p class="lead">Right-click a row and choose Inspect in…: the other app opens on what you were looking at, in the same window.</p>
+    <div class="flow">
+      <div class="step">
+        <div class="chips"><img src="assets/rustdu.png" alt="RustDU"><span>→</span><img src="assets/redline.png" alt="Redline"></div>
+        <h3>A folder keeps growing</h3>
+        <p>From the folder in RustDU, Redline lists only the processes that run from it, work in it or hold a file open there, each with the reason.</p>
+      </div>
+      <div class="step">
+        <div class="chips"><img src="assets/relay.png" alt="Relay"><span>→</span><img src="assets/redline.png" alt="Redline"></div>
+        <h3>An unknown connection</h3>
+        <p>From the connection in Relay, Redline shows the process that owns it: its path, its signature, who started it.</p>
+      </div>
+      <div class="step">
+        <div class="chips"><img src="assets/spare.png" alt="Spare"><span>→</span><img src="assets/hangar.png" alt="Hangar"></div>
+        <h3>Work that exists only here</h3>
+        <p>From a repository Spare flags as unsafe, Hangar opens the project: its branch, its changes, the agent that worked on it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="eyebrow">Privacy</div>
+    <h2>It looks, it does not touch</h2>
+    <p class="lead">These apps see a lot of your Mac. So the rules are strict, and they are written down in each repository.</p>
+    <div class="promises">
+      <div class="promise"><h3>Read-only by default</h3><p>The apps read. The few actions that change something, like quitting a process, disabling a launch agent or moving a folder to the Trash, are separate and ask first.</p></div>
+      <div class="promise"><h3>Nothing leaves your Mac</h3><p>Patina only talks to GitHub: to check for updates, which a setting turns off, and to fetch an app you install. Relay looks up host names only while you have that on, and who owns an address only when you ask.</p></div>
+      <div class="promise"><h3>No secrets read</h3><p>Environment variables, which often hold tokens, are never read or shown. Command lines stay out of the command-line tools unless you ask, and Spare and Hangar strip passwords from git remote addresses.</p></div>
+      <div class="promise"><h3>Checked installs</h3><p>Every download is checked against the release's checksums before Patina installs it, and macOS is asked whether to trust it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt" id="install">
+  <div class="wrap two">
+    <div>
+      <div class="eyebrow">Install</div>
+      <h2>Up and running in a minute</h2>
+      <ol class="steps">
+        <li>Download <strong>patina-…-darwin-arm64.tar.gz</strong> (Apple silicon) or <strong>-darwin-amd64.tar.gz</strong> (Intel) from the <a href="https://github.com/7ucardie/Patina/releases/latest">latest release</a>.</li>
+        <li>Unpack it and move <strong>Patina.app</strong> to Applications.</li>
+        <li>The app is not yet signed with a Developer ID, so macOS refuses it the first time: allow it under <strong>System Settings › Privacy &amp; Security › Open Anyway</strong>.</li>
+        <li>Patina tells you when an update is out, and updates itself and its apps from GitHub when you choose to.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="eyebrow">Command line</div>
+      <h2>Also in your terminal</h2>
+      <p class="lead" style="margin-bottom:20px">RustDU and Redline have a command line too, for a server, an SSH session or a script, with <code>--json</code> for anything that reads it.</p>
+<pre><code><span class="c"># where the space went, on Windows, macOS and Linux</span>
+rustdu-cli ~/code
+rustdu-cli --files -n 10 ~
+
+<span class="c"># what is running, on macOS and Linux</span>
+redline-cli --sort memory
+redline-cli ~/code       <span class="c"># who uses this folder</span></code></pre>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>Patina is free and open source under the MIT license.</span>
+    <span><a href="https://github.com/7ucardie/Patina">Source</a> · <a href="https://github.com/7ucardie/Patina/releases">Releases</a> · <a href="https://github.com/7ucardie/Patina/issues">Issues</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

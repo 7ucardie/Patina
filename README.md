@@ -232,4 +232,5 @@ scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare and Rela
 apps/                   the six apps, each a library with `App::embedded`; not in this repository
 assets/                 icons
 packaging/              macOS .app script
+site/                   the website at 7ucardie.github.io/Patina, published with the icons in assets/ by .github/workflows/pages.yml
 ```
