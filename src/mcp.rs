@@ -163,6 +163,44 @@ pub fn tools() -> Vec<Tool> {
             schema: || json!({"type": "object", "properties": {}}),
         },
         Tool {
+            name: "startup_items",
+            kind: Kind::Startup,
+            description: "Everything that starts by itself: launch agents and daemons, login items, cron jobs, login hooks and extensions, with state, trigger and who signed them. Apple's own are left out unless all is true. Never program arguments or environment variables.",
+            schema: || {
+                json!({"type": "object", "properties": {
+                    "all": {"type": "boolean", "description": "Include Apple's own items."},
+                    "kind": {"type": "string", "enum": ["agent", "daemon", "login", "cron", "hook", "sysext", "kext"]},
+                    "unsigned": {"type": "boolean", "description": "Only items not signed by Apple, the App Store or an identified developer."},
+                    "search": {"type": "string", "description": "Only items whose name, label, program or app contains this."}
+                }})
+            },
+        },
+        Tool {
+            name: "backups",
+            kind: Kind::Backups,
+            description: "The state of Time Machine, and per work folder and git repository whether the work exists anywhere else (a backup, a synced cloud folder, a git remote): Safe, Partly or At risk, with the reason.",
+            schema: || {
+                json!({"type": "object", "properties": {
+                    "at_risk": {"type": "boolean", "description": "Only folders that are not safe."},
+                    "search": {"type": "string", "description": "Only folders whose path contains this."}
+                }})
+            },
+        },
+        Tool {
+            name: "network_connections",
+            kind: Kind::Network,
+            description: "Every network connection and listening port per process, measured over one second: protocol, ports, state, traffic per second. Remote addresses and host names only if the user shares network addresses too.",
+            schema: || {
+                json!({"type": "object", "properties": {
+                    "listening": {"type": "boolean", "description": "Only listening ports."},
+                    "sort": {"type": "string", "enum": ["total", "in", "out", "process", "pid", "remote"]},
+                    "top": {"type": "integer", "minimum": 1, "maximum": 200, "description": "How many rows; 20 by default."},
+                    "search": {"type": "string", "description": "Only rows whose process or path (or, when shared, address or host name) contains this."},
+                    "names": {"type": "boolean", "description": "Look up host names with reverse DNS; asks the configured DNS server. Only when network addresses are shared."}
+                }})
+            },
+        },
+        Tool {
             name: "ai_projects",
             kind: Kind::Projects,
             description: "The AI coding projects Hangar knows: path, agent, sessions, time spent, git state and work at risk (uncommitted, unpushed, no remote).",
@@ -172,7 +210,7 @@ pub fn tools() -> Vec<Tool> {
 }
 
 /// Runs a tool by name with its arguments: the real apps in Patina, a stand-in in tests.
-pub type Runner<'a> = &'a dyn Fn(&str, &Value) -> Result<String, String>;
+pub type Runner<'a> = &'a dyn Fn(&str, &Value, &Share) -> Result<String, String>;
 
 /// The answer to one message, or None for a notification. Pure, so that the protocol is tested
 /// without the apps.
@@ -234,7 +272,7 @@ pub fn handle(msg: &Value, share: &Share, run: Runner) -> Option<Value> {
                         true,
                     ),
                 ),
-                Some(t) => match run(t.name, &args) {
+                Some(t) => match run(t.name, &args, share) {
                     Ok(text) => result(id, tool_text(&text, false)),
                     Err(e) => result(id, tool_text(&e, true)),
                 },
@@ -250,7 +288,7 @@ fn instructions(share: &Share) -> String {
     }
     let kinds: Vec<&str> = share.kinds.iter().map(|k| k.key()).collect();
     format!(
-        "Read-only answers about this Mac from the Patina suite (Redline, RustDU, Hangar). The user shares: {}. The tools never change anything and never return command lines, environments or passwords.",
+        "Read-only answers about this Mac from the Patina suite (Redline, RustDU, Hangar, Ignition, Spare, Relay). The user shares: {}. The tools never change anything and never return command lines, program arguments, environments or passwords.",
         if kinds.is_empty() {
             "nothing yet".into()
         } else {
@@ -272,7 +310,7 @@ fn tool_text(text: &str, is_error: bool) -> Value {
 }
 
 /// The command-line arguments a tool call becomes. Plain, so it is tested: no `--args`, ever.
-pub fn cli_args(tool: &str, args: &Value) -> Result<Vec<String>, String> {
+pub fn cli_args(tool: &str, args: &Value, share: &Share) -> Result<Vec<String>, String> {
     let top = || {
         args.get("top")
             .and_then(Value::as_u64)
@@ -295,6 +333,12 @@ pub fn cli_args(tool: &str, args: &Value) -> Result<Vec<String>, String> {
             return Err(format!("{} is not a folder", p.display()));
         }
         Ok(p.to_string_lossy().into_owned())
+    };
+    let flag = |key: &str| args.get(key).and_then(Value::as_bool) == Some(true);
+    let text = |key: &str| {
+        args.get(key)
+            .and_then(Value::as_str)
+            .filter(|v| !v.is_empty())
     };
     let mut out = vec!["--json".to_string()];
     match tool {
@@ -326,6 +370,45 @@ pub fn cli_args(tool: &str, args: &Value) -> Result<Vec<String>, String> {
         "largest_files" => out.extend(["--files".into(), "-n".into(), top(), path("path")?]),
         "git_repositories" => out.extend(["--git".into(), "-n".into(), top(), path("path")?]),
         "volumes" => out.push("--volumes".into()),
+        "startup_items" => {
+            if flag("all") {
+                out.push("--all".into());
+            }
+            if flag("unsigned") {
+                out.push("--unsigned".into());
+            }
+            if let Some(kind) = text("kind") {
+                out.extend(["--kind".into(), kind.into()]);
+            }
+            if let Some(search) = text("search") {
+                out.extend(["--".into(), search.into()]);
+            }
+        }
+        "backups" => {
+            if flag("at_risk") {
+                out.push("--at-risk".into());
+            }
+            if let Some(search) = text("search") {
+                out.extend(["--".into(), search.into()]);
+            }
+        }
+        "network_connections" => {
+            if !share.allows(Kind::NetworkAddresses) {
+                out.push("--no-addresses".into());
+            } else if flag("names") {
+                out.push("--names".into());
+            }
+            if flag("listening") {
+                out.push("--listening".into());
+            }
+            if let Some(sort) = text("sort") {
+                out.extend(["--sort".into(), sort.into()]);
+            }
+            out.extend(["-n".into(), top()]);
+            if let Some(search) = text("search") {
+                out.extend(["--".into(), search.into()]);
+            }
+        }
         _ => return Err(format!("{tool} is not a command-line tool")),
     }
     Ok(out)
@@ -340,14 +423,17 @@ fn expand_home(p: &str) -> PathBuf {
 }
 
 /// The real tools: the apps' own command lines, run in this process.
-fn run_tool(tool: &str, args: &Value) -> Result<String, String> {
+fn run_tool(tool: &str, args: &Value, share: &Share) -> Result<String, String> {
     match tool {
         "processes" | "process" | "processes_using_folder" => {
-            redline::cli::output(&cli_args(tool, args)?)
+            redline::cli::output(&cli_args(tool, args, share)?)
         }
         "disk_usage" | "largest_files" | "git_repositories" | "volumes" => {
-            rustdu::cli::output(&cli_args(tool, args)?)
+            rustdu::cli::output(&cli_args(tool, args, share)?)
         }
+        "startup_items" => ignition::cli::output(&cli_args(tool, args, share)?),
+        "backups" => spare::cli::output(&cli_args(tool, args, share)?),
+        "network_connections" => relay::cli::output(&cli_args(tool, args, share)?),
         "ai_projects" => ai_projects(),
         _ => Err(format!("no tool called {tool:?}")),
     }
@@ -408,7 +494,7 @@ mod tests {
     }
 
     fn call(msg: Value, share: &Share) -> Value {
-        let run = |tool: &str, args: &Value| -> Result<String, String> {
+        let run = |tool: &str, args: &Value, _: &Share| -> Result<String, String> {
             if tool == "volumes" {
                 Err("nothing mounted".into())
             } else {
@@ -495,6 +581,12 @@ mod tests {
                 "ai_projects"
             ]
         );
+        assert_eq!(
+            names(&share(true, &[Kind::Startup, Kind::Backups, Kind::Network])),
+            ["startup_items", "backups", "network_connections"]
+        );
+        // Addresses alone offer nothing: they refine the network tool.
+        assert!(names(&share(true, &[Kind::NetworkAddresses])).is_empty());
         let t = &call(
             json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}),
             &share(true, &[Kind::Disk]),
@@ -543,7 +635,7 @@ mod tests {
     #[test]
     fn protocol_edges() {
         let s = share(true, &Kind::ALL);
-        let run = |_: &str, _: &Value| -> Result<String, String> { Ok(String::new()) };
+        let run = |_: &str, _: &Value, _: &Share| -> Result<String, String> { Ok(String::new()) };
         assert_eq!(
             handle(
                 &json!({"jsonrpc":"2.0","method":"notifications/initialized"}),
@@ -570,7 +662,8 @@ mod tests {
     fn tool_calls_become_command_lines_without_args() {
         let dir = std::env::temp_dir();
         let d = dir.to_string_lossy().into_owned();
-        let a = |tool: &str, args: Value| cli_args(tool, &args);
+        let all = share(true, &Kind::ALL);
+        let a = |tool: &str, args: Value| cli_args(tool, &args, &all);
         assert_eq!(
             a(
                 "processes",
@@ -594,8 +687,34 @@ mod tests {
         assert!(a("largest_files", json!({})).is_err());
         assert!(a("disk_usage", json!({"path": "--logical"})).is_err());
         assert!(a("processes_using_folder", json!({"folder": ""})).is_err());
+        assert_eq!(
+            a(
+                "startup_items",
+                json!({"unsigned": true, "kind": "agent", "search": "-x"})
+            )
+            .unwrap(),
+            ["--json", "--unsigned", "--kind", "agent", "--", "-x"]
+        );
+        assert_eq!(
+            a("backups", json!({"at_risk": true})).unwrap(),
+            ["--json", "--at-risk"]
+        );
+        assert_eq!(
+            a(
+                "network_connections",
+                json!({"names": true, "listening": true})
+            )
+            .unwrap(),
+            ["--json", "--names", "--listening", "-n", "20"]
+        );
+        // Without network addresses shared, none goes out and nothing is looked up.
+        let no_addr = share(true, &[Kind::Network]);
+        assert_eq!(
+            cli_args("network_connections", &json!({"names": true}), &no_addr).unwrap(),
+            ["--json", "--no-addresses", "-n", "20"]
+        );
         for t in tools() {
-            if let Ok(v) = cli_args(t.name, &json!({"path": d, "folder": d, "pid": 1})) {
+            if let Ok(v) = cli_args(t.name, &json!({"path": d, "folder": d, "pid": 1}), &all) {
                 assert!(!v.iter().any(|x| x == "--args"), "{}", t.name);
             }
         }

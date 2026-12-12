@@ -202,8 +202,10 @@ effect at once, and the AI tool is told its tool list changed. For now these are
 | `processes`, `process`, `processes_using_folder` | `processes` | Redline: names, paths, rates, open files, sockets, threads; never command lines or environments |
 | `disk_usage`, `largest_files`, `git_repositories`, `volumes` | `disk` | RustDU: sizes, items, git state; remotes without user names or passwords |
 | `ai_projects` | `projects` | Hangar's list as its last scan left it |
+| `startup_items` | `startup` | Ignition: what starts by itself, its state and signer; never program arguments or environment variables |
+| `backups` | `backups` | Spare: Time Machine, and per folder whether the work exists anywhere else |
+| `network_connections` | `network` | Relay: connections and ports per process with their traffic; addresses and host names only with `network.addresses` too, and host names (reverse DNS) only when asked |
 
-Startup items, backups and network follow when Ignition, Spare and Relay have a command line of their own.
 What a tool returns goes to the AI tool, which often sends it to a cloud model.
 
 To connect Claude Code:
