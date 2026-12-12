@@ -60,6 +60,11 @@ cargo test --locked
 - AI mode is turned on only in src/ai.rs: a sheet with every kind off until ticked, then `ai = on`. Every
   start sets `ai = off` unless `ai.start_on = true` (`off_at_start`). `share_text` writes what
   `Share::from_settings` reads, and both have tests.
+- Connect (src/connect.rs) writes outside Patina only after the user confirms its dialog, which shows the
+  exact command or file. A tool with its own `mcp add` is asked through it (`add_args`); only Claude
+  Desktop's file is edited, keeping every other key, with a backup made first and a rename to swap it in.
+  It never removes a server. It runs on a thread, and tests use fake tools and temp files, never a real
+  tool's settings. `add_args`, `search_dirs`, `find`, `desktop_config` and `plan` have tests.
 - apps/ is not part of this repository. Never commit it.
 - Patina builds against the commits in scripts/apps.lock, never an app's moving branch: moving a pin is a
   change of its own (scripts/update-apps.sh, a fresh fetch, `cargo update -w`), committed with Cargo.lock.

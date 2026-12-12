@@ -2,10 +2,12 @@
 //! changes it later. The choices are lines in the settings file (`ai`, `ai.share`, `ai.start_on`),
 //! which `patina mcp` reads again for every message.
 
+use crate::connect::{self, Found, Tool};
 use crate::mcp::Kind;
 use crate::settings::Settings;
 use eframe::egui;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::mpsc::{self, Receiver, TryRecvError};
 
 /// What each kind of data is called in the window, and what it shares.
 pub fn label(kind: Kind) -> &'static str {
@@ -61,15 +63,30 @@ pub fn off_at_start(ai: Option<&str>, start_on: Option<&str>) -> bool {
     ai == Some("on") && start_on != Some("true")
 }
 
-/// How Claude Code adds Patina, with this copy of Patina's own path.
+/// How Claude Code adds Patina for every project, with this copy of Patina's own path.
 pub fn connect_command(exe: &Path) -> String {
-    format!("claude mcp add patina -- \"{}\" mcp", exe.display())
+    format!(
+        "claude mcp add --scope user patina -- \"{}\" mcp",
+        exe.display()
+    )
 }
 
 pub struct Ai {
     pub open: bool,
     /// The sheet that asks what to share before AI mode goes on.
     sheet: Option<Sheet>,
+    connect: Connect,
+}
+
+/// The Connect part of the window: looking for the tools, asking, and connecting run on threads.
+#[derive(Default)]
+struct Connect {
+    looking: Option<Receiver<Vec<(Tool, Found)>>>,
+    found: Option<Vec<(Tool, Found)>>,
+    /// The tool, where it was found and what will happen, while the dialog asks.
+    asking: Option<(Tool, PathBuf, String)>,
+    running: Option<(Tool, Receiver<Result<String, String>>)>,
+    said: Vec<(Tool, Result<String, String>)>,
 }
 
 struct Sheet {
@@ -86,6 +103,7 @@ impl Ai {
         Ai {
             open: false,
             sheet: None,
+            connect: Connect::default(),
         }
     }
 
@@ -97,6 +115,8 @@ impl Ai {
         if self.sheet.is_some() {
             self.sheet(ctx, settings);
         }
+        self.connect.poll();
+        self.connect.dialog(ctx);
         if !self.open {
             return;
         }
@@ -153,8 +173,10 @@ impl Ai {
         ui.separator();
         ui.strong("Connect an AI tool");
         let exe = std::env::current_exe().unwrap_or_default();
+        self.connect.list(ui, &exe);
+        ui.add_space(4.0);
         let command = connect_command(&exe);
-        ui.label("For Claude Code, in a terminal:");
+        ui.label("Or, for Claude Code, in a terminal:");
         ui.horizontal(|ui| {
             ui.add(egui::Label::new(egui::RichText::new(&command).monospace()).wrap());
             if ui.small_button("Copy").clicked() {
@@ -211,6 +233,165 @@ impl Ai {
         }
         if decided.is_some() {
             self.sheet = None;
+        }
+    }
+}
+
+fn home() -> PathBuf {
+    std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_default()
+}
+
+impl Connect {
+    fn poll(&mut self) {
+        if let Some(rx) = &self.looking {
+            match rx.try_recv() {
+                Ok(found) => {
+                    self.found = Some(found);
+                    self.looking = None;
+                }
+                Err(TryRecvError::Disconnected) => self.looking = None,
+                Err(TryRecvError::Empty) => {}
+            }
+        }
+        if let Some((tool, rx)) = &self.running {
+            let tool = *tool;
+            let said = match rx.try_recv() {
+                Ok(r) => Some(r),
+                Err(TryRecvError::Disconnected) => Some(Err("it stopped without an answer".into())),
+                Err(TryRecvError::Empty) => None,
+            };
+            if let Some(r) = said {
+                self.said.retain(|(t, _)| *t != tool);
+                self.said.push((tool, r));
+                self.running = None;
+            }
+        }
+    }
+
+    fn look(&mut self, ctx: &egui::Context) {
+        let (tx, rx) = mpsc::channel();
+        let ctx = ctx.clone();
+        std::thread::spawn(move || {
+            let path = std::env::var("PATH").ok();
+            let _ = tx.send(connect::look(&home(), path.as_deref()));
+            ctx.request_repaint();
+        });
+        self.looking = Some(rx);
+    }
+
+    fn list(&mut self, ui: &mut egui::Ui, exe: &Path) {
+        if self.found.is_none() && self.looking.is_none() {
+            self.look(ui.ctx());
+        }
+        let Some(found) = self.found.clone() else {
+            ui.horizontal(|ui| {
+                ui.spinner();
+                ui.weak("Looking for AI tools…");
+            });
+            return;
+        };
+        ui.weak("Patina adds itself as a server named \"patina\", after you confirm.");
+        egui::Grid::new("patina-ai-tools")
+            .num_columns(3)
+            .spacing([12.0, 4.0])
+            .show(ui, |ui| {
+                for (tool, at) in &found {
+                    ui.label(tool.name());
+                    match at {
+                        Found::Missing => {
+                            ui.weak("not found");
+                            ui.label("");
+                        }
+                        Found::At(path) => {
+                            let busy = self.running.as_ref().map(|(t, _)| *t) == Some(*tool);
+                            match self.said.iter().find(|(t, _)| t == tool) {
+                                _ if busy => {
+                                    ui.spinner();
+                                }
+                                Some((_, Ok(_))) => {
+                                    ui.label("connected");
+                                }
+                                Some((_, Err(_))) => {
+                                    ui.colored_label(ui.visuals().warn_fg_color, "failed");
+                                }
+                                None => {
+                                    ui.weak("found");
+                                }
+                            }
+                            let free = self.running.is_none() && self.asking.is_none();
+                            if ui
+                                .add_enabled(free, egui::Button::new("Connect…"))
+                                .clicked()
+                            {
+                                let plan = connect::plan(*tool, path, exe, &home());
+                                self.asking = Some((*tool, path.clone(), plan));
+                            }
+                        }
+                    }
+                    ui.end_row();
+                }
+            });
+        for (tool, said) in &self.said {
+            let (text, color) = match said {
+                Ok(t) => (t, ui.visuals().weak_text_color()),
+                Err(t) => (t, ui.visuals().warn_fg_color),
+            };
+            ui.add(
+                egui::Label::new(
+                    egui::RichText::new(format!("{}: {text}", tool.name()))
+                        .small()
+                        .color(color),
+                )
+                .wrap(),
+            );
+        }
+        if ui.small_button("Look Again").clicked() {
+            self.found = None;
+            self.said.clear();
+        }
+    }
+
+    fn dialog(&mut self, ctx: &egui::Context) {
+        let Some((tool, at, plan)) = &self.asking else {
+            return;
+        };
+        let mut decided: Option<bool> = None;
+        egui::Modal::new(egui::Id::unique("patina-ai-connect")).show(ctx, |ui| {
+            ui.set_width(460.0);
+            ui.heading(format!("Connect {}?", tool.name()));
+            ui.add_space(4.0);
+            ui.add(egui::Label::new(egui::RichText::new(plan.as_str()).monospace()).wrap());
+            ui.add_space(6.0);
+            ui.label(
+                "The tool can then ask Patina whenever AI mode is on, and gets only what is ticked.",
+            );
+            warning(ui);
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.button("Connect").clicked() {
+                    decided = Some(true);
+                }
+                if ui.button("Cancel").clicked() {
+                    decided = Some(false);
+                }
+            });
+        });
+        if decided == Some(true) {
+            let (tool, at) = (*tool, at.clone());
+            let exe = std::env::current_exe().unwrap_or_default();
+            let (tx, rx) = mpsc::channel();
+            let ctx = ctx.clone();
+            std::thread::spawn(move || {
+                let path = std::env::var("PATH").ok();
+                let _ = tx.send(connect::connect(tool, &at, &exe, &home(), path.as_deref()));
+                ctx.request_repaint();
+            });
+            self.running = Some((tool, rx));
+        }
+        if decided.is_some() {
+            self.asking = None;
         }
     }
 }
@@ -309,7 +490,7 @@ mod tests {
         assert!(shares(Kind::Processes).contains("Never command lines"));
         assert_eq!(
             connect_command(Path::new("/Applications/Patina.app/Contents/MacOS/patina")),
-            "claude mcp add patina -- \"/Applications/Patina.app/Contents/MacOS/patina\" mcp"
+            "claude mcp add --scope user patina -- \"/Applications/Patina.app/Contents/MacOS/patina\" mcp"
         );
     }
 }
