@@ -13,6 +13,9 @@ pub const BUNDLED_CATALOG: &str = include_str!("../catalog.json");
 /// Patina's own repository, for its updates.
 pub const PATINA_REPO: &str = "7ucardie/Patina";
 
+/// Contain's repository: the one app of the suite that acts, installed only from the catalog.
+pub const CONTAIN_REPO: &str = "7ucardie/Contain";
+
 /// A module as it sits on disk, or a local app named in the settings.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Installed {
@@ -206,6 +209,13 @@ pub fn usable(known: &Known, patina: &str, protocol: u32) -> Result<(), String> 
         return Err("needs an update for this Patina".to_string());
     }
     Ok(())
+}
+
+/// Contain's entry, from the catalog or, while the published one predates Contain, from the one
+/// Patina was built with.
+pub fn contain_entry(catalog: &[Known]) -> Option<Known> {
+    let find = |list: &[Known]| list.iter().find(|k| k.repo == CONTAIN_REPO).cloned();
+    find(catalog).or_else(|| find(&parse_catalog(BUNDLED_CATALOG).ok()?))
 }
 
 /// The catalog last fetched, or the one Patina was built with.
@@ -799,14 +809,19 @@ nothex  other.tar.gz
         let names: Vec<&str> = known.iter().map(|k| k.name.as_str()).collect();
         assert_eq!(
             names,
-            ["Redline", "RustDU", "Hangar", "Ignition", "Spare", "Relay"]
+            [
+                "Redline", "RustDU", "Hangar", "Ignition", "Spare", "Relay", "Contain"
+            ]
         );
         let modules: Vec<&str> = known
             .iter()
             .filter(|k| k.module)
             .map(|k| k.name.as_str())
             .collect();
-        assert_eq!(modules, ["Redline", "Ignition", "Spare", "Relay"]);
+        assert_eq!(
+            modules,
+            ["Redline", "Ignition", "Spare", "Relay", "Contain"]
+        );
         for k in &known {
             if k.name == "Hangar" {
                 assert_eq!(k.repo, "evandervecht/hangar");
@@ -814,6 +829,15 @@ nothex  other.tar.gz
                 assert!(k.repo.starts_with("7ucardie/"), "{}", k.repo);
             }
         }
+        // Contain needs the Patina that routes its links.
+        let contain = contain_entry(&known).unwrap();
+        assert_eq!(contain.repo, CONTAIN_REPO);
+        assert_eq!(contain.binary, "contain");
+        assert_eq!(usable(&contain, "0.4.0", 1), Ok(()));
+        assert!(usable(&contain, "0.3.1", 1).is_err());
+        // A published catalog from before Contain still finds it in the built-in one.
+        let older: Vec<Known> = known.into_iter().filter(|k| k.name != "Contain").collect();
+        assert_eq!(contain_entry(&older), Some(contain));
     }
 
     #[test]
