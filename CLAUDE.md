@@ -9,7 +9,7 @@ of their own that draw in the window) one by one; Spare is the first.
 Run all three before saying a change works, and quote their result:
 
 ```sh
-sh scripts/fetch-apps.sh    # once: puts the apps in apps/
+sh scripts/fetch-apps.sh    # once: puts the apps in apps/, at the commits scripts/apps.lock pins
 cargo fmt --check
 cargo clippy --all-targets --locked -- -D warnings
 cargo test --locked
@@ -22,7 +22,7 @@ cargo test --locked
 - The apps do not know each other. Each raises a `Link`; `Jump` in src/main.rs decides which app
   answers it. A new link is a variant there, with a line in the test.
 - Patina reaches an app only through `Part` in src/parts.rs. A new compiled-in app is a `Section`, an
-  impl of `Part`, a line in `parts::start`, an icon in assets/ and a line in scripts/fetch-apps.sh.
+  impl of `Part`, a line in `parts::start`, an icon in assets/ and a line in scripts/apps.lock.
 - A module is an app run as a process of its own (`<app> --patina-module`) that draws inside the
   window: src/module.rs is the protocol and is copied verbatim into every module, so change it in all of
   them at once and bump `PROTOCOL` when a message changes (keep `Hello` variant 0 with `protocol`
@@ -61,6 +61,9 @@ cargo test --locked
   start sets `ai = off` unless `ai.start_on = true` (`off_at_start`). `share_text` writes what
   `Share::from_settings` reads, and both have tests.
 - apps/ is not part of this repository. Never commit it.
+- Patina builds against the commits in scripts/apps.lock, never an app's moving branch: moving a pin is a
+  change of its own (scripts/update-apps.sh, a fresh fetch, `cargo update -w`), committed with Cargo.lock.
+  A change that needs a new app commit pins it, even on that app's PR branch, until the app PR is merged.
 - Comment only the why. Update README.md when a section, link, script, module, catalog entry or
   network use changes. A module's whole pipeline (hello, a first frame, Quit) is tested in that app's
   repository against its own binary.

@@ -233,8 +233,22 @@ cargo run --release -- rustdu ~/code       # a section and the folder to open it
 cargo run --release -- ~/code              # a folder alone: disk usage
 ```
 
-The script leaves a folder that is already in `apps/` alone, so you can put your own checkout or a
+The script checks out each app at the commit `scripts/apps.lock` pins, so a change in an app's repository
+cannot break Patina by itself; `PATINA_APPS=tips sh scripts/fetch-apps.sh` takes the branches' newest
+commits instead. It leaves a folder that is already in `apps/` alone, so you can put your own checkout or a
 symlink there to work on an app and Patina together.
+
+To move the pins to the apps' newest commits:
+
+```sh
+sh scripts/update-apps.sh
+rm -rf apps && sh scripts/fetch-apps.sh && cargo update -w
+```
+
+and commit `scripts/apps.lock` and `Cargo.lock` together. A pin may also name a commit on an app's PR branch
+while the two are worked on together. CI builds the pins; a second job, *apps at their tips (advisory)*, builds
+the newest commits on every PR and once a day, and never turns a PR red: it says early that the next update
+needs work.
 
 Checks, as CI runs them on macOS:
 
@@ -286,7 +300,9 @@ catalog.json            the modules Patina knows, fetched from this repository
 src/settings.rs         what Patina remembers between runs
 src/theme.rs            themes: the file format, the colors they set, the Theme window
 themes/                 the system themes that ship with Patina
-scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare and Relay into apps/
+scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare and Relay into apps/, at the pins
+scripts/apps.lock       the commit of each app Patina is built and tested against
+scripts/update-apps.sh  moves the pins to the apps' newest commits
 apps/                   the six apps, each a library with `App::embedded`; not in this repository
 assets/                 icons
 packaging/              macOS .app script
