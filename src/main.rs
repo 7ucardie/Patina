@@ -103,6 +103,16 @@ impl Section {
             .into_iter()
             .find(|s| s.name().eq_ignore_ascii_case(text))
     }
+
+    /// The version of the app compiled into this Patina.
+    fn version(self) -> Option<&'static str> {
+        static BUILT: std::sync::LazyLock<Vec<(String, String)>> =
+            std::sync::LazyLock::new(|| modules::built_versions(include_str!("../Cargo.lock")));
+        BUILT
+            .iter()
+            .find(|(app, _)| app.eq_ignore_ascii_case(self.name()))
+            .map(|(_, v)| v.as_str())
+    }
 }
 
 /// Which of the icons Patina carries belongs to an app of this name: a section's, or one of
@@ -1000,9 +1010,10 @@ impl Suite {
                 for (i, entry) in self.rail.iter().enumerate() {
                     match entry {
                         Entry::Built(section) => {
-                            let name = match self.stand_in(*section) {
-                                Some(_) => format!("{} · module", section.name()),
-                                None => section.name().to_string(),
+                            let name = match (self.stand_in(*section), section.version()) {
+                                (Some(_), _) => format!("{} · module", section.name()),
+                                (None, Some(v)) => format!("{} {v}", section.name()),
+                                (None, None) => section.name().to_string(),
                             };
                             ui.label(name);
                         }
@@ -1127,9 +1138,11 @@ impl Suite {
                     ui.label(egui::RichText::new(&known.name).strong())
                         .on_hover_text(format!("github.com/{}", known.repo));
                     ui.label(&known.description);
-                    ui.horizontal(|ui| match installed {
-                        Some(m) => self.module_actions(ui, m, busy, edits),
-                        None => Self::install_button(ui, known, busy, edits),
+                    let built = Section::parse(&known.binary).and_then(Section::version);
+                    ui.horizontal(|ui| match (installed, built) {
+                        (Some(m), _) => self.module_actions(ui, m, busy, edits),
+                        (None, Some(version)) => Self::built_in(ui, known, version, busy, edits),
+                        (None, None) => Self::install_button(ui, known, busy, edits),
                     });
                     ui.end_row();
                 }
@@ -1235,6 +1248,29 @@ impl Suite {
             ui.weak(
                 "Apps added from GitHub before modules open in a window of their own. macOS checks them the first time they open, as for any download.",
             );
+        }
+    }
+
+    /// An app compiled into Patina: the version that came with it, and Install as Module where the
+    /// app can run as one, which then stands in for the built-in section.
+    fn built_in(
+        ui: &mut egui::Ui,
+        known: &modules::Known,
+        version: &str,
+        busy: bool,
+        edits: &mut Vec<Edit>,
+    ) {
+        ui.label(format!("Built in {version}"));
+        if modules::usable(known, env!("CARGO_PKG_VERSION"), module::PROTOCOL).is_ok()
+            && ui
+                .add_enabled(!busy, egui::Button::new("Install as Module"))
+                .on_hover_text(format!(
+                    "The latest release from github.com/{}, in a process of its own, in place of the built-in {version}",
+                    known.repo
+                ))
+                .clicked()
+        {
+            edits.push(Edit::Install(known.repo.clone(), known.binary.clone()));
         }
     }
 
