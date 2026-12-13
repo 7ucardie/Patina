@@ -454,7 +454,7 @@ footer a { color: var(--mute); }
       <article class="app">
         <header><img src="assets/contain.png" alt=""><div><h3>Contain</h3><div class="q">What do I do about it?</div></div></header>
         <p>The one app that acts, and only after you say yes: pause or end a process, quarantine a file, block an address in macOS's firewall. Every action in a journal, with Undo where it exists. Choose Contain… on a row in Redline, Relay or Scout; never started by AI.</p>
-        <div class="meta"><span>macOS · optional, installed from Patina</span><a href="https://github.com/7ucardie/Contain">GitHub</a></div>
+        <div class="meta"><span>macOS · optional</span><a href="https://github.com/7ucardie/Contain">GitHub</a></div>
       </article>
     </div>
   </div>
@@ -465,11 +465,14 @@ footer a { color: var(--mute); }
     <div>
       <div class="eyebrow">One window</div>
       <h2>Follow a question from app to app</h2>
-      <p class="lead">Right-click a row and choose Inspect in…: the other app opens on what you were looking at, in the same window.</p>
+      <p class="lead">Right-click a row and choose Inspect in…: the other app opens on what you were looking at, in the same window. Contain… hands it to Contain, which still asks before it acts.</p>
       <div class="steps3">
         <div class="step"><h3><img src="assets/rustdu.png" alt=""> → <img src="assets/redline.png" alt=""> A folder keeps growing</h3><p>Redline lists only the processes that run from it, work in it or hold a file open there, each with the reason.</p></div>
         <div class="step"><h3><img src="assets/relay.png" alt=""> → <img src="assets/redline.png" alt=""> An unknown connection</h3><p>Redline shows the process that owns it: its path, its signature, who started it.</p></div>
         <div class="step"><h3><img src="assets/spare.png" alt=""> → <img src="assets/hangar.png" alt=""> Work that exists only here</h3><p>Hangar opens the project: its branch, its changes, the agent that worked on it.</p></div>
+        <div class="step"><h3><img src="assets/scout.png" alt=""> → <img src="assets/redline.png" alt=""> Hunting: an agent nobody installed</h3><p>Scout links an unsigned launch agent to the process it runs and the hosts it talks to, and says why that stands out. Follow it, or open the process in Redline: its path, its signature, who started it, what it holds open.</p></div>
+        <div class="step"><h3><img src="assets/scout.png" alt=""> → <img src="assets/contain.png" alt=""> Containing what you do not trust</h3><p>Contain… on the finding hands Contain the process, its program and the addresses it talks to. Pause it, quarantine the file, block the hosts: one by one, each after its own dialog, each with Undo in the journal.</p></div>
+        <div class="step"><h3><img src="assets/relay.png" alt=""> → <img src="assets/contain.png" alt=""> An address you want gone</h3><p>Contain blocks it in macOS's own firewall, for every app at once. macOS asks for an administrator's password in its own dialog; Unblock in the journal lets it through again.</p></div>
       </div>
     </div>
 
@@ -520,8 +523,8 @@ footer a { color: var(--mute); }
 <section id="who">
   <div class="wrap">
     <div class="eyebrow">Who it is for</div>
-    <h2>For anyone who wants to know what their Mac is doing</h2>
-    <p class="lead">No account, no subscription, nothing to set up. Open it, and look.</p>
+    <h2>For anyone who wants to know what their Mac is doing, and to act on it if needed</h2>
+    <p class="lead">No account, no subscription, nothing to set up. Open it, and look. When something should stop, Contain does it, after asking.</p>
     <div class="cards3">
       <div class="who">
         <h3>Developers</h3>
@@ -537,8 +540,9 @@ footer a { color: var(--mute); }
         <ul>
           <li>Everything that starts by itself, and who signed it.</li>
           <li>Every connection, per process, with host names.</li>
-          <li>Read-only and open source: you can read every line before you trust it.</li>
+          <li>The apps only read; Contain acts only after you say yes. Open source: you can read every line before you trust it.</li>
           <li>Scout: what stands out across all of it, and Follow for a process you do not trust.</li>
+          <li>Contain: pause the process, quarantine the file, block the address, each with Undo in a journal.</li>
           <li>No agent, no kernel extension, no server.</li>
         </ul>
         <p class="share">Already using it? Send the link to your team.</p>
@@ -550,6 +554,7 @@ footer a { color: var(--mute); }
           <li>Where the disk space went.</li>
           <li>Whether your backup actually works, and what is not in it.</li>
           <li>What an app you deleted left starting by itself.</li>
+          <li>An app that keeps the fan going: pause it until you are ready to deal with it.</li>
         </ul>
       </div>
     </div>
@@ -560,15 +565,31 @@ footer a { color: var(--mute); }
   <div class="wrap">
     <div class="eyebrow">Compared with</div>
     <h2>Good tools exist. Here is how Patina differs.</h2>
-    <p class="lead">Patina does not try to replace them all. It puts the questions side by side, and only looks.</p>
+    <p class="lead">Patina does not try to replace them all. It puts the questions side by side and looks; acting is left to Contain, which asks first.</p>
     <table class="cmp">
       <thead><tr><th>Tool</th><th>What it does well</th><th>Where Patina differs</th></tr></thead>
       <tbody>
         <tr><th>Activity Monitor<small>Built into macOS</small></th><td data-h="What it does well">On every Mac: CPU, memory, energy, disk and network per process.</td><td data-h="Where Patina differs">Redline adds what a process holds open, who started it, the processes using a folder, and recordings you can play back.</td></tr>
         <tr><th>DaisyDisk<small>Paid</small></th><td data-h="What it does well">A beautiful visual map of what fills a disk.</td><td data-h="Where Patina differs">RustDU is a sortable tree instead of a map, shows the git state of every repository, and also runs on Windows and Linux.</td></tr>
-        <tr><th>Little Snitch, LuLu<small>Paid; free and open source</small></th><td data-h="What it does well">Firewalls: they ask before a connection is made and can block it.</td><td data-h="Where Patina differs">Relay only shows connections; it cannot block one. To block, use one of these next to it.</td></tr>
+        <tr><th>Little Snitch, LuLu<small>Paid; free and open source</small></th><td data-h="What it does well">Firewalls: they ask before a connection is made and can block it.</td><td data-h="Where Patina differs">Relay only shows connections. Contain blocks an address you choose, after asking; to be asked about every new connection, use one of these next to it.</td></tr>
+        <tr><th>iStat Menus<small>Paid</small></th><td data-h="What it does well">The whole Mac at a glance in the menu bar: CPU, memory, disks, network, sensors, with history.</td><td data-h="Where Patina differs">Patina has no menu bar meters. Redline goes deep on one process instead: what it holds open, who started and signed it, a stack sample, and recordings to play back.</td></tr>
+        <tr><th>CleanMyMac<small>Subscription</small></th><td data-h="What it does well">Cleans up caches, leftovers and apps, and scans for malware, in one polished app.</td><td data-h="Where Patina differs">Patina deletes nothing by itself and scans for no signatures. RustDU shows where the space went and moves what you choose to the Trash; Scout says why something stands out and leaves the judgement to you. Free and open source.</td></tr>
+        <tr><th>Lingon<small>Paid</small></th><td data-h="What it does well">A friendly editor to create and change launch agents and daemons.</td><td data-h="Where Patina differs">Ignition writes no jobs. It shows everything that starts by itself, login items, cron and extensions included, with who signed it, and turns off your own launch agents behind a dialog.</td></tr>
+        <tr><th>Arq, Backblaze<small>Paid</small></th><td data-h="What it does well">Back up your files to your own storage or to the cloud.</td><td data-h="Where Patina differs">Spare makes no backups. It tells you, per folder and repository, whether the work already exists elsewhere (Time Machine, a synced folder, a git remote), so you see what a backup still misses.</td></tr>
+        <tr><th>Lens<small>Free for personal use; paid for larger companies</small></th><td data-h="What it does well">A full Kubernetes IDE: browse, edit and act on clusters.</td><td data-h="Where Patina differs">Lookout only reads, through your own kubectl, and puts clusters next to your servers over ssh and other cloud runtimes. When a cloud says 403, it says which layer refused.</td></tr>
         <tr><th>KnockKnock, TaskExplorer<small>Free and open source</small></th><td data-h="What it does well">Security tools from Objective-See: what is persistently installed, and what runs.</td><td data-h="Where Patina differs">Ignition and Redline cover similar ground, in one window with the other apps; Scout links their answers (an unsigned agent, the process it runs, the hosts it talks to) and follows what you do not trust.</td></tr>
         <tr><th>Terminal commands<small>Built in</small></th><td data-h="What it does well"><code>tmutil</code>, <code>git status</code>, <code>launchctl</code>, <code>lsof</code>: everything, if you know where to look.</td><td data-h="Where Patina differs">Spare and Hangar ask those questions for every folder and project at once, and show the answer in words.</td></tr>
+      </tbody>
+    </table>
+    <h3 style="margin:40px 0 6px">In the terminal</h3>
+    <p class="lead">Great command lines, many of them Rust crates like Patina's apps: <code>cargo install</code> and go.</p>
+    <table class="cmp">
+      <thead><tr><th>Tool</th><th>What it does well</th><th>Where Patina differs</th></tr></thead>
+      <tbody>
+        <tr><th>dust, dua<small>Free; <code>cargo install du-dust</code>, <code>dua-cli</code></small></th><td data-h="What it does well">Fast disk usage in the terminal; dua also deletes, in steps that guard against mistakes.</td><td data-h="Where Patina differs">RustDU has <code>rustdu-cli</code> for the same job, and a window with the biggest files, the git state of every repository and the volumes.</td></tr>
+        <tr><th>bottom, procs<small>Free; <code>cargo install bottom</code>, <code>procs</code></small></th><td data-h="What it does well">Live process lists and system graphs in the terminal.</td><td data-h="Where Patina differs"><code>redline-cli</code> lists processes too, on macOS and Linux; the window adds open files, sockets, threads, a stack sample and recordings.</td></tr>
+        <tr><th>bandwhich<small>Free; <code>cargo install bandwhich</code></small></th><td data-h="What it does well">Bandwidth per process and connection, live. It captures packets, so it runs with <code>sudo</code>.</td><td data-h="Where Patina differs">Relay shows connections per process with the remote host's name and the traffic on each, and opens any of them in Redline.</td></tr>
+        <tr><th>k9s<small>Free and open source</small></th><td data-h="What it does well">A fast terminal UI for Kubernetes that can also change what it shows: scale, delete, edit.</td><td data-h="Where Patina differs">Lookout never changes a cluster, and shows your servers and other cloud runtimes in the same place.</td></tr>
       </tbody>
     </table>
   </div>
