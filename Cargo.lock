@@ -2637,7 +2637,7 @@ checksum = "73072a9470554c8e794778acece2312661218aaabb635600957d952cf01c716e"
 
 [[package]]
 name = "patina-ignition"
-version = "0.3.0"
+version = "0.4.1"
 dependencies = [
  "eframe",
  "egui",
@@ -2653,7 +2653,7 @@ dependencies = [
 
 [[package]]
 name = "patina-lookout"
-version = "0.1.0"
+version = "0.2.1"
 dependencies = [
  "eframe",
  "egui_extras",
@@ -2662,7 +2662,7 @@ dependencies = [
 
 [[package]]
 name = "patina-redline"
-version = "0.3.0"
+version = "0.4.1"
 dependencies = [
  "eframe",
  "egui",
@@ -2678,7 +2678,7 @@ dependencies = [
 
 [[package]]
 name = "patina-relay"
-version = "0.3.0"
+version = "0.4.1"
 dependencies = [
  "eframe",
  "egui",
@@ -2693,7 +2693,7 @@ dependencies = [
 
 [[package]]
 name = "patina-rustdu"
-version = "0.4.0"
+version = "0.5.1"
 dependencies = [
  "chrono",
  "eframe",
@@ -2716,7 +2716,7 @@ dependencies = [
 
 [[package]]
 name = "patina-scout"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "eframe",
  "egui_extras",
@@ -2725,7 +2725,7 @@ dependencies = [
 
 [[package]]
 name = "patina-spare"
-version = "0.4.0"
+version = "0.5.1"
 dependencies = [
  "eframe",
  "egui",
