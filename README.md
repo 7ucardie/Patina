@@ -390,8 +390,13 @@ listed as unknown, never as fine. Contain is not in Patina's build, so it is not
 
 Patina and its apps are free and MIT-licensed. If they save you time, you can
 [sponsor the work on GitHub](https://github.com/sponsors/evandervecht?metadata_project=patina): the same
-profile as [Hangar](https://github.com/evandervecht/hangar). The command lines of RustDU and Redline are
-coming to [crates.io](https://crates.io).
+profile as [Hangar](https://github.com/evandervecht/hangar).
+
+On [crates.io](https://crates.io) the apps are `patina-redline`, `patina-rustdu`, `patina-ignition`,
+`patina-spare`, `patina-relay`, `patina-scout`, `patina-lookout` and `patina-contain`; each is published by
+hand after its release was tried (Publish › Run workflow in its repository). Patina itself will be
+`patina-suite` (the name `patina` there is another project), once the apps it is built from are all there;
+the program stays `patina`.
 
 ## Layout
 

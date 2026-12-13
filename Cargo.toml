@@ -1,5 +1,5 @@
 [package]
-name = "patina"
+name = "patina-suite"
 version = "0.4.1"
 edition = "2024"
 rust-version = "1.95"
@@ -8,6 +8,12 @@ license = "MIT"
 keywords = ["macos", "system-monitor", "disk-usage", "network-monitor", "egui"]
 categories = ["os::macos-apis", "gui", "development-tools"]
 repository = "https://github.com/7ucardie/Patina"
+
+# The crate is patina-suite (patina on crates.io is another project); the program stays patina. It is not
+# published yet: the apps it is built from have to be on crates.io first, hangar under a name of its own.
+[[bin]]
+name = "patina"
+path = "src/main.rs"
 
 [dependencies]
 eframe = "0.38.0"

@@ -2636,27 +2636,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "73072a9470554c8e794778acece2312661218aaabb635600957d952cf01c716e"
 
 [[package]]
-name = "patina"
-version = "0.4.1"
-dependencies = [
- "eframe",
- "egui",
- "egui_system_font_provider",
- "hangar",
- "patina-ignition",
- "patina-lookout",
- "patina-redline",
- "patina-relay",
- "patina-rustdu",
- "patina-scout",
- "patina-spare",
- "postcard",
- "rfd",
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "patina-ignition"
 version = "0.3.0"
 dependencies = [
@@ -2757,6 +2736,27 @@ dependencies = [
  "postcard",
  "rfd",
  "serde",
+]
+
+[[package]]
+name = "patina-suite"
+version = "0.4.1"
+dependencies = [
+ "eframe",
+ "egui",
+ "egui_system_font_provider",
+ "hangar",
+ "patina-ignition",
+ "patina-lookout",
+ "patina-redline",
+ "patina-relay",
+ "patina-rustdu",
+ "patina-scout",
+ "patina-spare",
+ "postcard",
+ "rfd",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
