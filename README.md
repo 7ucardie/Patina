@@ -362,6 +362,16 @@ The CBOM says what the code can do, not what a run does: a crate that offers SHA
 SHA-1 even when nothing calls it. CycloneDX 2.0, still being written, adds claims that carry their
 own evidence and confidence; when it is out, the evidence above becomes such a claim.
 
+### Liveness
+
+`.github/workflows/liveness.yml` asks [isitdeadyet](https://isitdeadyet.dev) on Monday, Wednesday and
+Friday, and on demand, whether the crates Patina and the apps use directly are still maintained
+(`scripts/iidy.py`, tested by `scripts/test_iidy.py` against a fake). It needs the repository secret
+`IIDY_TOKEN` (a personal token from isitdeadyet, Pro; `IIDY_UPLOAD_TOKEN` is read too) and only sends the
+crate names. The table is in the run's summary and `iidy.json` in its Artifacts. It never fails the
+run: a maintenance verdict is not a vulnerability status, and a crate isitdeadyet has not assessed is
+listed as unknown, never as fine. Contain is not in Patina's build, so it is not asked.
+
 ## Not now, on purpose
 
 - **No central management node** that collects from many machines: it would need agents that always run,
@@ -397,6 +407,7 @@ themes/                 the system themes that ship with Patina
 scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout and Lookout into apps/, at the pins
 scripts/apps.lock       the commit of each app Patina is built and tested against
 scripts/update-apps.sh  moves the pins to the apps' newest commits
+scripts/iidy.py         asks isitdeadyet.dev whether the direct dependencies are maintained
 scripts/bom.py          the SBOM and CBOM of a build, CycloneDX; tested by scripts/test_bom.py
 .github/actions/bom     makes and checks them, for this repository's CI and the apps'
 apps/                   the apps, each a library with `App::embedded`; not in this repository
