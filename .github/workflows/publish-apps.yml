@@ -69,8 +69,13 @@ jobs:
           set -euo pipefail
           name="$(sed -n 's/^name = "\(.*\)"/\1/p' Cargo.toml | head -1)"
           version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
-          [ "$name" = "$CRATE" ] && [ "v$version" = "$TAG" ] || {
-            echo "::error::$TAG holds $name $version, not $CRATE ${TAG#v}: not published."
+          # A release from before the package had this name, such as RustDU's before patina-rustdu.
+          if [ "$name" != "$CRATE" ]; then
+            echo "::notice::$TAG is the package $name, not $CRATE: skipped until a release under that name."
+            exit 0
+          fi
+          [ "v$version" = "$TAG" ] || {
+            echo "::error::$TAG holds version $version: not published."
             exit 1
           }
           if [ "$DRY_RUN" = true ]; then
