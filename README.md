@@ -35,6 +35,8 @@ to Applications. `SHA256SUMS` in the release lists the checksum of each file. Th
 a Developer ID yet: the first time, macOS refuses to open it; allow it under System Settings › Privacy &
 Security › Open Anyway.
 
+**Where a download comes from.** Every file of a release, `SHA256SUMS` included, has a build attestation from GitHub: proof that this repository's Release workflow made it from the tagged commit. Check one with `gh attestation verify <file> -R 7ucardie/Patina`. It does not replace Apple's signature: the app is signed ad hoc, and macOS asks once before it opens.
+
 Or [build it yourself](#build-and-run). A tag `vX.Y.Z` that matches the version in Cargo.toml makes a
 release: the Release workflow builds both archives and publishes them. The same workflow can be started
 from the Actions tab (Release › Run workflow, with the tag), which creates the tag on main when the
