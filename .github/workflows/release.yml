@@ -108,8 +108,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
 
+  bom:
+    needs: create
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the apps
+        run: sh scripts/fetch-apps.sh
+      - uses: ./.github/actions/bom
+      - name: Upload
+        run: |
+          set -euo pipefail
+          [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ] || {
+            echo "::error::Release $TAG is no longer a draft; refusing to change its files."
+            exit 1
+          }
+          for f in sbom cbom sbom-1.6; do cp "bom/$f.cdx.json" "patina-${TAG#v}.$f.cdx.json"; done
+          gh release upload "$TAG" patina-*.cdx.json --repo "$GITHUB_REPOSITORY" --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   publish:
-    needs: build
+    needs: [build, bom]
     runs-on: ubuntu-latest
     permissions:
       contents: write

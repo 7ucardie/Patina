@@ -1,0 +1,60 @@
+name: Patina suite BOM
+description: >
+  An SBOM and a CBOM (CycloneDX 1.7) of the Rust project in the working directory, plus an SBOM in
+  1.6 for tools that read no newer, each checked against CycloneDX's own schema.
+inputs:
+  tools:
+    description: Programs the app runs whose command line is built elsewhere, comma-separated (see TOOLS in bom.py)
+    default: ""
+  out:
+    description: Folder for the files
+    default: bom
+runs:
+  using: composite
+  steps:
+    - name: Make the BOMs
+      shell: bash
+      env:
+        TOOLS: ${{ inputs.tools }}
+        OUT: ${{ inputs.out }}
+        HERE: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$OUT"
+        # The same build gives the same BOM: the time is that of the commit.
+        export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+        cargo metadata --format-version 1 --locked > "$RUNNER_TEMP/metadata.json"
+        python3 "$HERE/../../../scripts/bom.py" --metadata "$RUNNER_TEMP/metadata.json" --lock Cargo.lock \
+          --src . --tools "$TOOLS" --sbom "$OUT/sbom.cdx.json" --cbom "$OUT/cbom.cdx.json"
+        python3 "$HERE/../../../scripts/bom.py" --metadata "$RUNNER_TEMP/metadata.json" --lock Cargo.lock \
+          --spec 1.6 --sbom "$OUT/sbom-1.6.cdx.json"
+    - name: Check them against CycloneDX's schemas
+      shell: bash
+      env:
+        OUT: ${{ inputs.out }}
+        HERE: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        schemas="$RUNNER_TEMP/cdx-schemas"
+        mkdir -p "$schemas"
+        for f in 1.7/schema/bom-1.7.schema.json 1.7/schema/spdx.schema.json 1.7/schema/jsf-0.82.schema.json \
+                 1.7/schema/cryptography-defs.schema.json 1.6/schema/bom-1.6.schema.json; do
+          curl -sSfL "https://raw.githubusercontent.com/CycloneDX/specification/$f" -o "$schemas/$(basename "$f")"
+        done
+        python3 -m venv "$RUNNER_TEMP/bom-venv"
+        "$RUNNER_TEMP/bom-venv/bin/pip" install -q 'jsonschema==4.26.0'
+        BOM_SCHEMAS="$schemas" "$RUNNER_TEMP/bom-venv/bin/python" - "$OUT" "$HERE/../../../scripts" <<'PY'
+        import json, sys
+        from pathlib import Path
+        sys.path.insert(0, sys.argv[2])
+        import test_bom
+        bad = 0
+        for name, spec in [("sbom.cdx.json", "1.7"), ("cbom.cdx.json", "1.7"), ("sbom-1.6.cdx.json", "1.6")]:
+            doc = json.loads((Path(sys.argv[1]) / name).read_text())
+            errors = list(test_bom.validator(spec).iter_errors(doc))
+            print(f"{name}: CycloneDX {spec}, {len(doc['components'])} components, {len(errors)} errors")
+            for e in errors[:10]:
+                print(f"  {list(e.path)}: {e.message[:200]}")
+            bad += len(errors)
+        sys.exit(1 if bad else 0)
+        PY

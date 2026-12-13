@@ -48,6 +48,25 @@ jobs:
           path: target/patina-macos.tar.gz
           if-no-files-found: error
 
+  # What a build is made of and the cryptography it brings, as CycloneDX (scripts/bom.py). The apps'
+  # repositories call the same action from here.
+  bom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the apps at their pinned commits (scripts/apps.lock)
+        run: sh scripts/fetch-apps.sh
+      - name: Test the generator
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - uses: ./.github/actions/bom
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: bom
+          path: bom/
+          if-no-files-found: error
+
   # The apps at their branches' newest commits, as the next scripts/update-apps.sh would pin them.
   # It never turns a PR red: it says early that updating the pins needs work.
   tips:
