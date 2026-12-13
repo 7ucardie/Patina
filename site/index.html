@@ -451,6 +451,11 @@ footer a { color: var(--mute); }
         <p>Your servers over your own ssh, Kubernetes over kubectl (EKS, AKS, GKE), ECS, Container Apps, Cloud Run and STACKIT, many at once. Pods up close, alerts, when a disk fills. When a cloud says 403, it says which layer refused: your role, an SCP or Azure Policy, or the cluster's RBAC.</p>
         <div class="meta"><span>macOS · Linux CLI</span><a href="https://github.com/7ucardie/Lookout">GitHub</a></div>
       </article>
+      <article class="app">
+        <header><img src="assets/contain.png" alt=""><div><h3>Contain</h3><div class="q">What do I do about it?</div></div></header>
+        <p>The one app that acts, and only after you say yes: pause or end a process, quarantine a file, block an address in macOS's firewall. Every action in a journal, with Undo where it exists. Choose Contain… on a row in Redline, Relay or Scout; never started by AI.</p>
+        <div class="meta"><span>macOS · optional, installed from Patina</span><a href="https://github.com/7ucardie/Contain">GitHub</a></div>
+      </article>
     </div>
   </div>
 </section>
@@ -627,7 +632,7 @@ footer a { color: var(--mute); }
       <ol class="steps">
         <li>Download <strong>patina-…-darwin-arm64.tar.gz</strong> (Apple silicon) or <strong>-darwin-amd64.tar.gz</strong> (Intel) from the <a href="https://github.com/7ucardie/Patina/releases/latest">latest release</a>.</li>
         <li>Unpack it and move <strong>Patina.app</strong> to Applications.</li>
-        <li>The app is not yet signed with a Developer ID, so macOS refuses it the first time: allow it under <strong>System Settings › Privacy &amp; Security › Open Anyway</strong>.</li>
+        <li>Open it. Patina and its apps are signed with a Developer ID and notarized by Apple, so macOS opens them like any other app, without asking you to allow them first.</li>
         <li>Patina tells you when an update is out, and updates itself and its apps from GitHub when you choose to.</li>
       </ol>
     </div>
@@ -642,7 +647,7 @@ rustdu-cli --files -n 10 ~
 <span class="c"># what is running, on macOS and Linux</span>
 redline-cli --sort memory
 redline-cli ~/code       <span class="c"># who uses this folder</span></code></pre>
-      <p class="fine" style="color:var(--mute);font-size:15px;margin:14px 0 0">Coming to <a href="https://crates.io">crates.io</a>, so that <code>cargo install</code> is all it takes. Until then, build them from source; each app's README says how.</p>
+      <p class="fine" style="color:var(--mute);font-size:15px;margin:14px 0 0">Redline is on <a href="https://crates.io/crates/patina-redline">crates.io</a>: <code>cargo install patina-redline</code> gives you <code>redline</code> and <code>redline-cli</code>. RustDU follows as <code>patina-rustdu</code>; until then, build it from source as its README says, or take <code>rustdu-cli</code> from its release.</p>
     </div>
   </div>
 </section>
