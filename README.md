@@ -172,8 +172,10 @@ here" instead.
 **Catalog**: the Apps window lists the modules Patina knows, from `catalog.json` in this repository
 (Patina has a copy built in and fetches the published one at most once a day, when the Apps window
 opens or the update check runs). Each shows its description and Install, or the version installed with
-Update and Remove. Redline, Spare, Ignition, Relay and Contain speak the module protocol; RustDU and Hangar
-say "not available as a module yet" until a release of theirs does. Contain (needs Patina 0.4.0) installs
+Update and Remove. An app compiled into Patina shows the version that came with it ("Built in 0.4.0"; the
+list of apps at the top shows it too), and, where it speaks the module protocol (Redline, Spare, Ignition,
+Relay), Install as Module, which runs the latest release in a process of its own in place of the built-in
+one. RustDU and Hangar are built in only, until a release of theirs speaks the protocol. Contain (needs Patina 0.4.0) installs
 only from the catalog: it is never compiled into Patina, and AI mode never reaches it, since `patina mcp`
 only serves reads. Any `owner/name` or github.com link can be installed by hand below the list.
 

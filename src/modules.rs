@@ -193,6 +193,34 @@ pub fn parse_catalog(json: &str) -> Result<Vec<Known>, String> {
     Ok(known)
 }
 
+/// The apps compiled into this Patina and their versions, from its Cargo.lock: the packages fetched
+/// next to it (no source line), named as in the catalog (`patina-redline` is `redline`).
+pub fn built_versions(lock: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for block in lock.split("[[package]]").skip(1) {
+        let field = |key: &str| {
+            block.lines().find_map(|l| {
+                l.strip_prefix(key)?
+                    .trim_start()
+                    .strip_prefix('=')?
+                    .trim()
+                    .strip_prefix('"')?
+                    .strip_suffix('"')
+                    .map(str::to_string)
+            })
+        };
+        let (Some(name), Some(version)) = (field("name"), field("version")) else {
+            continue;
+        };
+        if field("source").is_some() || name == env!("CARGO_PKG_NAME") {
+            continue;
+        }
+        let key = name.strip_prefix("patina-").unwrap_or(&name).to_string();
+        out.push((key, version));
+    }
+    out
+}
+
 /// Whether this Patina can run a module the catalog lists, and if not, why.
 pub fn usable(known: &Known, patina: &str, protocol: u32) -> Result<(), String> {
     if !known.module {
@@ -722,6 +750,47 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn built_versions_come_from_the_lock_file() {
+        let lock = r#"version = 4
+
+[[package]]
+name = "eframe"
+version = "0.38.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00"
+
+[[package]]
+name = "hangar"
+version = "0.9.1"
+dependencies = [
+ "eframe",
+]
+
+[[package]]
+name = "patina-redline"
+version = "0.4.0"
+
+[[package]]
+name = "patina-suite"
+version = "0.4.1"
+"#;
+        assert_eq!(
+            built_versions(lock),
+            [
+                ("hangar".to_string(), "0.9.1".to_string()),
+                ("redline".to_string(), "0.4.0".to_string())
+            ]
+        );
+        // This Patina's own lock file names every compiled-in app.
+        let own = built_versions(include_str!("../Cargo.lock"));
+        for app in [
+            "redline", "rustdu", "hangar", "ignition", "spare", "relay", "scout", "lookout",
+        ] {
+            assert!(own.iter().any(|(k, _)| k == app), "{app}");
+        }
     }
 
     #[test]
