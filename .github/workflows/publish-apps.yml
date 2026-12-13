@@ -1,0 +1,88 @@
+name: Publish apps
+
+# One tap for crates.io: every app whose latest release is not on crates.io yet is published, from that
+# release's tag. Run it after trying the releases. An app whose newest release is already there is
+# skipped, so running it twice publishes nothing twice. Needs the secret CARGO_REGISTRY_TOKEN in this
+# repository. Dry run checks every package without uploading.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only check, upload nothing"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: ${{ matrix.repo }}
+    # macOS: some of the apps only build there, and cargo publish builds what it uploads.
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { repo: Redline, crate: patina-redline }
+          - { repo: RustDU, crate: patina-rustdu }
+          - { repo: Ignition, crate: patina-ignition }
+          - { repo: Spare, crate: patina-spare }
+          - { repo: Relay, crate: patina-relay }
+          - { repo: Scout, crate: patina-scout }
+          - { repo: Lookout, crate: patina-lookout }
+          - { repo: Contain, crate: patina-contain }
+    steps:
+      - name: Its latest release, and whether crates.io has it
+        id: want
+        run: |
+          set -euo pipefail
+          tag="$(gh api "repos/7ucardie/$REPO/releases/latest" --jq .tag_name)"
+          version="${tag#v}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' -A 'patina-publish-apps (github.com/7ucardie/Patina)' \
+            "https://crates.io/api/v1/crates/$CRATE/$version")"
+          if [ "$code" = 200 ]; then
+            echo "::notice::$CRATE $version is already on crates.io."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "$CRATE $version: to publish, from $tag"
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ matrix.repo }}
+          CRATE: ${{ matrix.crate }}
+      - if: steps.want.outputs.go == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: 7ucardie/${{ matrix.repo }}
+          ref: ${{ steps.want.outputs.tag }}
+          persist-credentials: false
+      - if: steps.want.outputs.go == 'true'
+        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+      - if: steps.want.outputs.go == 'true'
+        name: cargo publish
+        run: |
+          set -euo pipefail
+          name="$(sed -n 's/^name = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          [ "$name" = "$CRATE" ] && [ "v$version" = "$TAG" ] || {
+            echo "::error::$TAG holds $name $version, not $CRATE ${TAG#v}: not published."
+            exit 1
+          }
+          if [ "$DRY_RUN" = true ]; then
+            cargo publish --locked --dry-run
+          elif [ -z "${CARGO_REGISTRY_TOKEN:-}" ]; then
+            echo "::error::No CARGO_REGISTRY_TOKEN secret in this repository: nothing was published."
+            exit 1
+          else
+            cargo publish --locked
+          fi
+        env:
+          CRATE: ${{ matrix.crate }}
+          TAG: ${{ steps.want.outputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

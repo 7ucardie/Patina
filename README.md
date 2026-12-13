@@ -393,8 +393,10 @@ Patina and its apps are free and MIT-licensed. If they save you time, you can
 profile as [Hangar](https://github.com/evandervecht/hangar).
 
 On [crates.io](https://crates.io) the apps are `patina-redline`, `patina-rustdu`, `patina-ignition`,
-`patina-spare`, `patina-relay`, `patina-scout`, `patina-lookout` and `patina-contain`; each is published by
-hand after its release was tried (Publish › Run workflow in its repository). Patina itself will be
+`patina-spare`, `patina-relay`, `patina-scout`, `patina-lookout` and `patina-contain`; after trying their
+releases, one tap publishes them all: Patina's Actions › Publish apps › Run workflow publishes every app whose
+latest release is not on crates.io yet, from that release's tag (Dry run checks without uploading). It
+needs the `CARGO_REGISTRY_TOKEN` secret in Patina; each app's own Publish workflow still works for one app. Patina itself will be
 `patina-suite` (the name `patina` there is another project), once the apps it is built from are all there;
 the program stays `patina`.
 
