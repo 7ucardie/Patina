@@ -1,6 +1,6 @@
 [package]
 name = "patina-suite"
-version = "0.4.1"
+version = "0.4.2"
 edition = "2024"
 rust-version = "1.95"
 description = "Eight Mac tools in one window: processes, disk usage, AI coding projects, startup items, backups, network connections, threat hunting and your other computers"
