@@ -332,6 +332,36 @@ sh packaging/macos-app.sh target/release/patina 0.1.0 out
 SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" sh packaging/macos-app.sh target/release/patina 0.1.0 out
 ```
 
+## Bills of materials
+
+Every CI run and every release carries what the build is made of, as [CycloneDX](https://cyclonedx.org):
+
+- `sbom.cdx.json`: every crate a build can use (normal, build and dev dependencies, every platform),
+  with its purl, license, the checksum from `Cargo.lock` and what depends on what. CycloneDX 1.7.
+- `cbom.cdx.json`: the cryptography that comes with it, also 1.7. Each crypto crate (sha2, ring,
+  aws-lc-rs, rustls, getrandom, …) with the algorithms it provides (family, curve, primitive,
+  functions, classical and post-quantum security level, OID), TLS 1.3 with its cipher suites when
+  rustls is there (and ML-KEM-768 for the hybrid key exchange when aws-lc-rs backs it), and the
+  system's programs an app runs for its cryptography (curl, shasum, codesign, spctl, ssh, kubectl).
+  Where the app's own sources use one, the file and line are the evidence.
+- `sbom-1.6.cdx.json`: the SBOM again in 1.6, for tools that read no newer, such as
+  [isitdeadyet](https://isitdeadyet.dev)'s upload.
+
+`scripts/bom.py` makes them from `cargo metadata` and `Cargo.lock`, with Python's standard library
+only; `.github/actions/bom` runs it and checks each file against CycloneDX's own schema, and the apps'
+repositories call that action pinned to a commit of this repository. Releases attach them as
+`<app>-<version>.sbom.cdx.json` and so on, listed in `SHA256SUMS`.
+
+```sh
+cargo metadata --format-version 1 --locked > /tmp/metadata.json
+python3 scripts/bom.py --metadata /tmp/metadata.json --lock Cargo.lock --src . --sbom sbom.json --cbom cbom.json
+python3 -m unittest discover -s scripts -p 'test_*.py'
+```
+
+The CBOM says what the code can do, not what a run does: a crate that offers SHA-1 is listed with
+SHA-1 even when nothing calls it. CycloneDX 2.0, still being written, adds claims that carry their
+own evidence and confidence; when it is out, the evidence above becomes such a claim.
+
 ## Not now, on purpose
 
 - **No central management node** that collects from many machines: it would need agents that always run,
@@ -367,6 +397,8 @@ themes/                 the system themes that ship with Patina
 scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout and Lookout into apps/, at the pins
 scripts/apps.lock       the commit of each app Patina is built and tested against
 scripts/update-apps.sh  moves the pins to the apps' newest commits
+scripts/bom.py          the SBOM and CBOM of a build, CycloneDX; tested by scripts/test_bom.py
+.github/actions/bom     makes and checks them, for this repository's CI and the apps'
 apps/                   the apps, each a library with `App::embedded`; not in this repository
 assets/                 icons
 packaging/              macOS .app script
