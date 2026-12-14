@@ -32,6 +32,7 @@ jobs:
           - { repo: Scout, crate: patina-scout }
           - { repo: Lookout, crate: patina-lookout }
           - { repo: Contain, crate: patina-contain }
+          - { repo: Hangar, crate: patina-hangar }
     steps:
       - name: Its latest release, and whether crates.io has it
         id: want
