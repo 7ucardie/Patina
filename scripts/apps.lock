@@ -5,11 +5,11 @@
 # worked on together.
 #
 # name     repository                                  branch        commit
-redline    https://github.com/7ucardie/Redline.git     main          a48d3ddb43e78cfe9506137f0cb96f7f478e81688ae8264f6710ea7c02f214bf
-rustdu     https://github.com/7ucardie/RustDU.git      main          045b889b3285ca85f1d3c6226c8f4e5033d4f655
+redline    https://github.com/7ucardie/Redline.git     main          5398a1ca68f5208fdff4ea7272f59d5014328a99320c1df9cea87a487dafbe23
+rustdu     https://github.com/7ucardie/RustDU.git      main          1f6352fdb3fcff0d1c74773c9944c4c88de35bd8
 hangar     https://github.com/7ucardie/hangar.git      patina-embed  14f56b263f55dc723fd4746b070f0a1aa7983ea8
-ignition   https://github.com/7ucardie/Ignition.git    main          dd0651be4b5607f7487036e05c0950e833a75ba6e7b11d537c995d703361bb19
-spare      https://github.com/7ucardie/Spare.git       main          57e7bbcf4dda20f8aea599e74aa19f29cc228841db87c01c25bfa05b9a67b66b
-relay      https://github.com/7ucardie/Relay.git       main          b53a22624144cda53045958864b08a6266eb666fd10a7a50f0ee3377177c4fc7
-scout      https://github.com/7ucardie/Scout.git       main          5f8e7a0283d3c4ad9c72799cbe5e8e3f0fb78fb578d8ecfea1705c75034aede8
-lookout    https://github.com/7ucardie/Lookout.git     main          f3594b0fe37b10321c59c556e2da20337a361abffc9acc1961b75b3c3c1a486d
+ignition   https://github.com/7ucardie/Ignition.git    main          dabe588dd5fc8782a3658d78fe38b7afb27623085cbbbe303515596bf829f7f9
+spare      https://github.com/7ucardie/Spare.git       main          713f505a92415f5b51360621f1948dd8fa1b82d0cdebd7f6e83b4117583d01d5
+relay      https://github.com/7ucardie/Relay.git       main          4c78243b609c175a630da8877788ba3259ae7e11c0f4414ba71d8f35e39f76ea
+scout      https://github.com/7ucardie/Scout.git       main          8d6ea798144b98d4d981c8c81b2017171273811ec9b4184f7e24acbee4e366af
+lookout    https://github.com/7ucardie/Lookout.git     main          a8e0137424fd51473763e71eff95ffc033ca5e3d6ac67f735a0cf3a6fb524b40
