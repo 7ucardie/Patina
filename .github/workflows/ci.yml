@@ -58,8 +58,10 @@ jobs:
           persist-credentials: false
       - name: Fetch the apps at their pinned commits (scripts/apps.lock)
         run: sh scripts/fetch-apps.sh
-      - name: Test the generator
+      - name: Test the scripts
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Cargo.toml asks for exactly the apps' fetched versions
+        run: python3 scripts/app_versions.py --check
       - uses: ./.github/actions/bom
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -85,6 +87,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Fetch the apps at their branches' newest commits
         run: PATINA_APPS=tips sh scripts/fetch-apps.sh
+      - run: python3 scripts/app_versions.py
       - run: cargo update -w
       - run: cargo clippy --all-targets -- -D warnings
       - run: cargo test

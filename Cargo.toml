@@ -8,9 +8,10 @@ license = "MIT"
 keywords = ["macos", "system-monitor", "disk-usage", "network-monitor", "egui"]
 categories = ["os::macos-apis", "gui", "development-tools"]
 repository = "https://github.com/7ucardie/Patina"
+# The apps are fetched into apps/ to build here; from crates.io they come as their own crates.
+exclude = ["/apps", "/site"]
 
-# The crate is patina-suite (patina on crates.io is another project); the program stays patina. It is not
-# published yet: the apps it is built from have to be on crates.io first, patina-hangar among them.
+# The crate is patina-suite (patina on crates.io is another project); the program stays patina.
 [[bin]]
 name = "patina"
 path = "src/main.rs"
@@ -29,15 +30,16 @@ rfd = "0.18.0"
 # Reads GitHub's description of a release when an app is added.
 # preserve_order: Connect edits Claude Desktop's settings and keeps the user's key order.
 serde_json = { version = "1", features = ["preserve_order"] }
-# The three apps, fetched next to this crate by scripts/fetch-apps.sh.
-hangar = { package = "patina-hangar", path = "apps/hangar" }
-ignition = { package = "patina-ignition", path = "apps/ignition" }
-relay = { package = "patina-relay", path = "apps/relay" }
-scout = { package = "patina-scout", path = "apps/scout" }
-lookout = { package = "patina-lookout", path = "apps/lookout" }
-spare = { package = "patina-spare", path = "apps/spare" }
-redline = { package = "patina-redline", path = "apps/redline" }
-rustdu = { package = "patina-rustdu", path = "apps/rustdu" }
+# The apps, fetched next to this crate by scripts/fetch-apps.sh. The version is the one fetched, exactly
+# (scripts/app_versions.py): what crates.io builds Patina with is what was tested here.
+hangar = { package = "patina-hangar", path = "apps/hangar", version = "=0.8.5" }
+ignition = { package = "patina-ignition", path = "apps/ignition", version = "=0.4.2" }
+relay = { package = "patina-relay", path = "apps/relay", version = "=0.4.3" }
+scout = { package = "patina-scout", path = "apps/scout", version = "=0.2.0" }
+lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.1" }
+spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.1" }
+redline = { package = "patina-redline", path = "apps/redline", version = "=0.4.2" }
+rustdu = { package = "patina-rustdu", path = "apps/rustdu", version = "=0.5.1" }
 
 [profile.release]
 opt-level = 3

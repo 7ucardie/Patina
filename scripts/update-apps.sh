@@ -1,7 +1,7 @@
 #!/bin/sh
 # Pin every app in scripts/apps.lock to its branch's newest commit. Then:
-#   rm -rf apps && sh scripts/fetch-apps.sh && cargo update -w
-# and commit scripts/apps.lock and Cargo.lock together, so CI tests what is pinned.
+#   rm -rf apps && sh scripts/fetch-apps.sh && python3 scripts/app_versions.py && cargo update -w
+# and commit scripts/apps.lock, Cargo.toml and Cargo.lock together, so CI tests what is pinned.
 set -e
 root="$(cd "$(dirname "$0")/.." && pwd)"
 lock="$root/scripts/apps.lock"

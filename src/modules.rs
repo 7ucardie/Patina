@@ -193,8 +193,9 @@ pub fn parse_catalog(json: &str) -> Result<Vec<Known>, String> {
     Ok(known)
 }
 
-/// The apps compiled into this Patina and their versions, from its Cargo.lock: the packages fetched
-/// next to it (no source line), named as in the catalog (`patina-redline` is `redline`).
+/// The apps compiled into this Patina and their versions, from its Cargo.lock: the `patina-` packages,
+/// fetched next to it or, built from crates.io, from there; named as in the catalog (`patina-redline`
+/// is `redline`).
 pub fn built_versions(lock: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     for block in lock.split("[[package]]").skip(1) {
@@ -212,11 +213,12 @@ pub fn built_versions(lock: &str) -> Vec<(String, String)> {
         let (Some(name), Some(version)) = (field("name"), field("version")) else {
             continue;
         };
-        if field("source").is_some() || name == env!("CARGO_PKG_NAME") {
+        let Some(key) = name.strip_prefix("patina-") else {
             continue;
+        };
+        if name != env!("CARGO_PKG_NAME") {
+            out.push((key.to_string(), version));
         }
-        let key = name.strip_prefix("patina-").unwrap_or(&name).to_string();
-        out.push((key, version));
     }
     out
 }
@@ -763,7 +765,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00"
 
 [[package]]
-name = "hangar"
+name = "patina-hangar"
 version = "0.9.1"
 dependencies = [
  "eframe",
@@ -772,6 +774,8 @@ dependencies = [
 [[package]]
 name = "patina-redline"
 version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "00"
 
 [[package]]
 name = "patina-suite"
