@@ -48,7 +48,7 @@ release is published.
 | --- | --- | --- |
 | Redline (⌘1) | [Redline](https://github.com/7ucardie/Redline) | Every process with CPU, memory, disk and network, and for the selected one what it is, who started and signed it, its open files, sockets, threads and a stack sample |
 | RustDU (⌘2) | [RustDU](https://github.com/7ucardie/RustDU) | Disk usage of a folder as a sortable tree, the git repositories in it, and the volumes |
-| Hangar (⌘3) | [Hangar](https://github.com/evandervecht/hangar) | Every AI coding project on the machine: its agent, sessions, git state and plugins |
+| Hangar (⌘3) | [Hangar](https://github.com/7ucardie/hangar) | Every AI coding project on the machine: its agent, sessions, git state and plugins |
 | Ignition (⌘4) | [Ignition](https://github.com/7ucardie/Ignition) | Everything that starts by itself: launch agents and daemons, login items, cron jobs and extensions, with their state, what starts them and who signed them |
 | Spare (⌘5) | [Spare](https://github.com/7ucardie/Spare) | Whether Time Machine is set up and recent, and for each folder and git repository whether the work in it exists anywhere else: a backup, a cloud-synced folder, a git remote |
 | Relay (⌘6) | [Relay](https://github.com/7ucardie/Relay) | Every network connection and listening port, per process, with the remote host's name from reverse DNS and the traffic on each |
@@ -392,7 +392,7 @@ listed as unknown, never as fine. Contain is not in Patina's build, so it is not
 
 Patina and its apps are free and MIT-licensed. If they save you time, you can
 [sponsor the work on GitHub](https://github.com/sponsors/evandervecht?metadata_project=patina): the same
-profile as [Hangar](https://github.com/evandervecht/hangar).
+profile as [Hangar](https://github.com/7ucardie/hangar).
 
 On [crates.io](https://crates.io) the apps are `patina-redline`, `patina-rustdu`, `patina-ignition`,
 `patina-spare`, `patina-relay`, `patina-scout`, `patina-lookout` and `patina-contain`; after trying their

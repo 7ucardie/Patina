@@ -21,7 +21,7 @@
     },
     {
       "name": "Hangar",
-      "repo": "evandervecht/hangar",
+      "repo": "7ucardie/hangar",
       "binary": "hangar",
       "description": "Projects: every AI coding project on this machine",
       "min_patina": "0.2.0",
