@@ -31,11 +31,10 @@ you are looking at from one to the next. Rust and egui, for macOS.
 
 Download `patina-<version>-darwin-arm64.tar.gz` (Apple silicon) or `-darwin-amd64.tar.gz` (Intel) from
 the [latest release](https://github.com/7ucardie/Patina/releases/latest), unpack it and move `Patina.app`
-to Applications. `SHA256SUMS` in the release lists the checksum of each file. The app is not signed with
-a Developer ID yet: the first time, macOS refuses to open it; allow it under System Settings › Privacy &
-Security › Open Anyway.
+to Applications. `SHA256SUMS` in the release lists the checksum of each file. The app is signed with a Developer ID and notarized by Apple, so macOS opens it
+without asking.
 
-**Where a download comes from.** Every file of a release, `SHA256SUMS` included, has a build attestation from GitHub: proof that this repository's Release workflow made it from the tagged commit. Check one with `gh attestation verify <file> -R 7ucardie/Patina`. It does not replace Apple's signature: the release signs the app with a Developer ID and has Apple notarize it once the repository has the six signing secrets named at the top of .github/workflows/release.yml; until then the app is signed ad hoc, and macOS asks once before it opens.
+**Where a download comes from.** Every file of a release, `SHA256SUMS` included, has a build attestation from GitHub: proof that this repository's Release workflow made it from the tagged commit. Check one with `gh attestation verify <file> -R 7ucardie/Patina`. It does not replace Apple's signature: the release signs the app with a Developer ID and has Apple notarize it, with the six signing secrets named at the top of .github/workflows/release.yml; a release made without them would be signed ad hoc, and macOS would ask once before opening it.
 
 Or [build it yourself](#build-and-run). A tag `vX.Y.Z` that matches the version in Cargo.toml makes a
 release: the Release workflow builds both archives and publishes them. The same workflow can be started
