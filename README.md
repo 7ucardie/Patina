@@ -308,7 +308,7 @@ To move the pins to the apps' newest commits:
 
 ```sh
 sh scripts/update-apps.sh
-rm -rf apps && sh scripts/fetch-apps.sh && cargo update -w
+rm -rf apps && sh scripts/fetch-apps.sh && python3 scripts/app_versions.py && cargo update -w
 ```
 
 and commit `scripts/apps.lock` and `Cargo.lock` together. A pin may also name a commit on an app's PR branch
@@ -401,9 +401,10 @@ On [crates.io](https://crates.io) the apps are `patina-redline`, `patina-rustdu`
 [7ucardie/Hangar](https://github.com/7ucardie/Hangar)); after trying their
 releases, one tap publishes them all: Patina's Actions › Publish apps › Run workflow publishes every app whose
 latest release is not on crates.io yet, from that release's tag (Dry run checks without uploading). It
-needs the `CARGO_REGISTRY_TOKEN` secret in Patina; each app's own Publish workflow still works for one app. Patina itself will be
-`patina-suite` (the name `patina` there is another project), once the apps it is built from are all there;
-the program stays `patina`.
+needs the `CARGO_REGISTRY_TOKEN` secret in Patina; each app's own Publish workflow still works for one app. The same run
+then publishes Patina itself as `patina-suite` (the name `patina` there is another project; the program
+stays `patina`), once every app at the version its latest release asks for is there: `cargo install
+patina-suite` on a Mac.
 
 ## Layout
 
@@ -421,6 +422,7 @@ themes/                 the system themes that ship with Patina, and the example
 scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout and Lookout into apps/, at the pins
 scripts/apps.lock       the commit of each app Patina is built and tested against
 scripts/update-apps.sh  moves the pins to the apps' newest commits
+scripts/app_versions.py sets each app's version in Cargo.toml to the one fetched (--check in CI)
 scripts/iidy.py         asks isitdeadyet.dev whether the direct dependencies are maintained
 scripts/bom.py          the SBOM and CBOM of a build, CycloneDX; tested by scripts/test_bom.py
 .github/actions/bom     makes and checks them, for this repository's CI and the apps'

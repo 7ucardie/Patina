@@ -1,8 +1,8 @@
 name: Publish apps
 
 # One tap for crates.io: every app whose latest release is not on crates.io yet is published, from that
-# release's tag. Run it after trying the releases. An app whose newest release is already there is
-# skipped, so running it twice publishes nothing twice. Needs the secret CARGO_REGISTRY_TOKEN in this
+# release's tag, and then Patina itself as patina-suite. Run it after trying the releases. An app whose
+# newest release is already there is skipped, so running it twice publishes nothing twice. Needs the secret CARGO_REGISTRY_TOKEN in this
 # repository. Dry run checks every package without uploading.
 on:
   workflow_dispatch:
@@ -90,5 +90,79 @@ jobs:
         env:
           CRATE: ${{ matrix.crate }}
           TAG: ${{ steps.want.outputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+  # Patina last: crates.io builds it from the apps' crates, so every app at the version Patina's latest
+  # release asks for has to be there first. If one is missing, it says which and publishes nothing.
+  patina:
+    needs: publish
+    if: always()
+    runs-on: macos-latest
+    steps:
+      - name: Patina's latest release, and whether crates.io has it
+        id: want
+        run: |
+          set -euo pipefail
+          tag="$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)"
+          code="$(curl -s -o /dev/null -w '%{http_code}' -A 'patina-publish-apps (github.com/7ucardie/Patina)' \
+            "https://crates.io/api/v1/crates/patina-suite/${tag#v}")"
+          if [ "$code" = 200 ]; then
+            echo "::notice::patina-suite ${tag#v} is already on crates.io."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - if: steps.want.outputs.go == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.want.outputs.tag }}
+          persist-credentials: false
+      - if: steps.want.outputs.go == 'true'
+        name: The release can go to crates.io
+        id: ready
+        run: |
+          set -euo pipefail
+          # A release from before Patina asked for exact app versions cannot be published.
+          if ! grep -q 'path = "apps/redline", version = "=' Cargo.toml; then
+            echo "::notice::$TAG predates publishing Patina: skipped until the next release."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          missing=""
+          for dep in $(sed -n 's/.*package = "\(patina-[a-z]*\)", path = "apps\/[a-z]*", version = "=\([^"]*\)".*/\1@\2/p' Cargo.toml); do
+            code="$(curl -s -o /dev/null -w '%{http_code}' -A 'patina-publish-apps (github.com/7ucardie/Patina)' \
+              "https://crates.io/api/v1/crates/${dep%@*}/${dep#*@}")"
+            [ "$code" = 200 ] || missing="$missing $dep"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Not on crates.io yet:$missing. Release and publish those first, then run this again."
+            exit 1
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+        env:
+          TAG: ${{ steps.want.outputs.tag }}
+      - if: steps.ready.outputs.ok == 'true'
+        uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: stable
+      - if: steps.ready.outputs.ok == 'true'
+        name: Fetch the apps at the release's pins
+        run: sh scripts/fetch-apps.sh
+      - if: steps.ready.outputs.ok == 'true'
+        name: cargo publish
+        run: |
+          set -euo pipefail
+          if [ "$DRY_RUN" = true ]; then
+            cargo publish --locked --dry-run
+          elif [ -z "${CARGO_REGISTRY_TOKEN:-}" ]; then
+            echo "::error::No CARGO_REGISTRY_TOKEN secret in this repository: nothing was published."
+            exit 1
+          else
+            cargo publish --locked
+          fi
+        env:
           DRY_RUN: ${{ inputs.dry_run }}
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

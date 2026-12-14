@@ -76,7 +76,9 @@ cargo test --locked
   tool's settings. `add_args`, `search_dirs`, `find`, `desktop_config` and `plan` have tests.
 - apps/ is not part of this repository. Never commit it.
 - Patina builds against the commits in scripts/apps.lock, never an app's moving branch: moving a pin is a
-  change of its own (scripts/update-apps.sh, a fresh fetch, `cargo update -w`), committed with Cargo.lock.
+  change of its own (scripts/update-apps.sh, a fresh fetch, `python3 scripts/app_versions.py`, `cargo update -w`),
+  committed with Cargo.toml and Cargo.lock. Cargo.toml asks for each app's fetched version exactly, as
+  crates.io needs a version next to a path; CI checks they match.
   A change that needs a new app commit pins it, even on that app's PR branch, until the app PR is merged.
 - Comment only the why. Update README.md when a section, link, script, module, catalog entry or
   network use changes. A module's whole pipeline (hello, a first frame, Quit) is tested in that app's
