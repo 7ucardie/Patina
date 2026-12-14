@@ -5,7 +5,7 @@
 # worked on together.
 #
 # name     repository                                  branch        commit
-redline    https://github.com/7ucardie/Redline.git     main          43cbcdb47411b6330206b173416b60ed81bd72e926056364ed4de466ad9d72fd
+redline    https://github.com/7ucardie/Redline.git     main          9f01dd90aecfdb23825ba554571ff46f7ed448eb4edd7a91e9811de23b519dce
 rustdu     https://github.com/7ucardie/RustDU.git      main          658f01be4bd054e45fede6f83b1e5f67b57ba646
 hangar     https://github.com/7ucardie/hangar.git      main          14d699c871023e655ce7296746b0bbe2a935eff18da113691f15c3dd99abd1bf
 ignition   https://github.com/7ucardie/Ignition.git    main          82ba02d4696fae1e9c2f92801e7cd4061ba9ca5b89a0b2379b6a982d1fae06c1
