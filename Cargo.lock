@@ -1531,20 +1531,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hangar"
-version = "0.8.4"
-dependencies = [
- "eframe",
- "rusqlite",
- "serde",
- "serde_json",
- "toml",
- "trash",
- "tray-icon",
- "winresource",
-]
-
-[[package]]
 name = "harfrust"
 version = "0.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2636,6 +2622,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "73072a9470554c8e794778acece2312661218aaabb635600957d952cf01c716e"
 
 [[package]]
+name = "patina-hangar"
+version = "0.8.5"
+dependencies = [
+ "eframe",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "toml",
+ "trash",
+ "tray-icon",
+ "winresource",
+]
+
+[[package]]
 name = "patina-ignition"
 version = "0.4.2"
 dependencies = [
@@ -2662,7 +2662,7 @@ dependencies = [
 
 [[package]]
 name = "patina-redline"
-version = "0.4.1"
+version = "0.4.2"
 dependencies = [
  "eframe",
  "egui",
@@ -2678,7 +2678,7 @@ dependencies = [
 
 [[package]]
 name = "patina-relay"
-version = "0.4.2"
+version = "0.4.3"
 dependencies = [
  "eframe",
  "egui",
@@ -2740,12 +2740,12 @@ dependencies = [
 
 [[package]]
 name = "patina-suite"
-version = "0.5.1"
+version = "0.5.2"
 dependencies = [
  "eframe",
  "egui",
  "egui_system_font_provider",
- "hangar",
+ "patina-hangar",
  "patina-ignition",
  "patina-lookout",
  "patina-redline",

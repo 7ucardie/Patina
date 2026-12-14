@@ -1,6 +1,6 @@
 [package]
 name = "patina-suite"
-version = "0.5.1"
+version = "0.5.2"
 edition = "2024"
 rust-version = "1.95"
 description = "Eight Mac tools in one window: processes, disk usage, AI coding projects, startup items, backups, network connections, threat hunting and your other computers"
@@ -10,7 +10,7 @@ categories = ["os::macos-apis", "gui", "development-tools"]
 repository = "https://github.com/7ucardie/Patina"
 
 # The crate is patina-suite (patina on crates.io is another project); the program stays patina. It is not
-# published yet: the apps it is built from have to be on crates.io first, hangar under a name of its own.
+# published yet: the apps it is built from have to be on crates.io first, patina-hangar among them.
 [[bin]]
 name = "patina"
 path = "src/main.rs"
@@ -30,7 +30,7 @@ rfd = "0.18.0"
 # preserve_order: Connect edits Claude Desktop's settings and keeps the user's key order.
 serde_json = { version = "1", features = ["preserve_order"] }
 # The three apps, fetched next to this crate by scripts/fetch-apps.sh.
-hangar = { path = "apps/hangar" }
+hangar = { package = "patina-hangar", path = "apps/hangar" }
 ignition = { package = "patina-ignition", path = "apps/ignition" }
 relay = { package = "patina-relay", path = "apps/relay" }
 scout = { package = "patina-scout", path = "apps/scout" }
