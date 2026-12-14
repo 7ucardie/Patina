@@ -893,7 +893,7 @@ nothex  other.tar.gz
         );
         for k in &known {
             if k.name == "Hangar" {
-                assert_eq!(k.repo, "evandervecht/hangar");
+                assert_eq!(k.repo, "7ucardie/hangar");
             } else {
                 assert!(k.repo.starts_with("7ucardie/"), "{}", k.repo);
             }
