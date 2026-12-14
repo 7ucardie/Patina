@@ -1,0 +1,7 @@
+# Warm white paper, near-black text, blue links.
+base       = light
+background = #fafaf7
+surface    = #ffffff
+text       = #202124
+accent     = #0b57d0
+border     = #d6d3cc

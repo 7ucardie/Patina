@@ -105,11 +105,14 @@ again (a section that comes with a newer Patina shows up at the end of the rail)
 the order you want. The window also lists the modules, the updates, and Patina's own version.
 
 **Themes** (Theme, at the bottom of the rail), in two groups. **System**: Auto (light or dark as macOS
-is set), Light, Dark and Mint. **User**: your own. Type a name and choose Add from current to start one
+is set), Light, Dark, Mint, Paper (light) and Contrast (black and white, yellow accent). **User**: your own. Type a name and choose Add from current to start one
 from the colors on screen, then change its colors there; every change is saved and shown at once.
 System themes cannot be changed.
 
-A user theme is a text file in `~/Library/Application Support/Patina/themes/`, named `<name>.theme`:
+A user theme is a text file in `~/Library/Application Support/Patina/themes/`, named `<name>.theme`.
+**Show theme files** opens that folder; when it has no theme yet, Patina first puts
+[`Example.theme`](themes/example.theme) in it, which explains every key in comments and shows up as a
+theme of your own: copy it under a new name, or change it. A short one:
 
 ```
 # Near-black blue, light grey text, mint accent.
@@ -414,7 +417,7 @@ src/external.rs         everything that reaches the network, and apps added from
 catalog.json            the modules Patina knows, fetched from this repository
 src/settings.rs         what Patina remembers between runs
 src/theme.rs            themes: the file format, the colors they set, the Theme window
-themes/                 the system themes that ship with Patina
+themes/                 the system themes that ship with Patina, and the example for a folder of your own
 scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout and Lookout into apps/, at the pins
 scripts/apps.lock       the commit of each app Patina is built and tested against
 scripts/update-apps.sh  moves the pins to the apps' newest commits

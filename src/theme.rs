@@ -10,7 +10,15 @@ const LIGHT: &str = "Light";
 const DARK: &str = "Dark";
 
 /// Themes that ship with Patina. They cannot be edited, only copied.
-const BUNDLED: [(&str, &str); 1] = [("Mint", include_str!("../themes/mint.theme"))];
+const BUNDLED: [(&str, &str); 3] = [
+    ("Mint", include_str!("../themes/mint.theme")),
+    ("Paper", include_str!("../themes/paper.theme")),
+    ("Contrast", include_str!("../themes/contrast.theme")),
+];
+
+/// Put in an empty themes folder when it is shown, so there is a file to start from that explains
+/// every key.
+const EXAMPLE: (&str, &str) = ("Example", include_str!("../themes/example.theme"));
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Theme {
@@ -271,6 +279,21 @@ impl Themes {
             .collect()
     }
 
+    /// Writes the example into `folder` when it holds no theme yet; a folder with themes of the
+    /// user's own is left as it is. True when the example was written.
+    fn example_if_empty(folder: &Path) -> Result<bool, String> {
+        std::fs::create_dir_all(folder).map_err(|e| e.to_string())?;
+        let has_theme = std::fs::read_dir(folder)
+            .map_err(|e| e.to_string())?
+            .flatten()
+            .any(|e| e.path().extension().and_then(|x| x.to_str()) == Some("theme"));
+        if has_theme {
+            return Ok(false);
+        }
+        write(&folder.join(format!("{}.theme", EXAMPLE.0)), EXAMPLE.1)?;
+        Ok(true)
+    }
+
     fn save_theme(&self, theme: &Theme) -> Result<(), String> {
         let folder = self.folder().ok_or("there is no home folder")?;
         std::fs::create_dir_all(&folder).map_err(|e| e.to_string())?;
@@ -461,7 +484,11 @@ impl Themes {
                             .on_hover_text(folder.display().to_string())
                             .clicked()
                         {
-                            let _ = std::fs::create_dir_all(&folder);
+                            match Themes::example_if_empty(&folder) {
+                                Ok(true) => self.read_files(),
+                                Ok(false) => {}
+                                Err(why) => self.problems = vec![format!("{}: {why}", EXAMPLE.0)],
+                            }
                             let _ = std::process::Command::new("/usr/bin/open")
                                 .arg(&folder)
                                 .spawn();
@@ -531,6 +558,47 @@ mod tests {
             assert!(valid_name(&theme.name));
             assert_eq!(theme.visuals().panel_fill, theme.background);
         }
+    }
+
+    #[test]
+    fn the_example_explains_every_key_and_is_a_theme_of_its_own() {
+        let theme = Theme::parse(EXAMPLE.0, EXAMPLE.1).unwrap();
+        assert!(valid_name(&theme.name));
+        assert!(theme.border.is_some());
+        for key in ["base", "background", "surface", "text", "accent", "border"] {
+            let line = EXAMPLE
+                .1
+                .lines()
+                .position(|l| l.starts_with(key))
+                .unwrap_or_else(|| panic!("{key} is set"));
+            let above = EXAMPLE.1.lines().nth(line - 1).unwrap_or_default();
+            assert!(above.starts_with('#'), "{key} has a comment above it");
+        }
+        // Not a name a bundled theme has, so it is read as the user's own.
+        assert!(
+            !BUNDLED
+                .iter()
+                .any(|(n, _)| n.eq_ignore_ascii_case(EXAMPLE.0))
+        );
+    }
+
+    #[test]
+    fn the_example_goes_only_into_a_folder_without_themes() {
+        let dir = std::env::temp_dir().join(format!("patina-themes-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(Themes::example_if_empty(&dir), Ok(true));
+        let example = dir.join("Example.theme");
+        assert_eq!(std::fs::read_to_string(&example).unwrap(), EXAMPLE.1);
+        // Changed or not, once there is a theme the folder is left alone.
+        std::fs::write(&example, "base = light\n").unwrap();
+        assert_eq!(Themes::example_if_empty(&dir), Ok(false));
+        assert_eq!(std::fs::read_to_string(&example).unwrap(), "base = light\n");
+        std::fs::remove_file(&example).unwrap();
+        std::fs::write(dir.join("Night.theme"), "base = dark\n").unwrap();
+        std::fs::write(dir.join("notes.txt"), "").unwrap();
+        assert_eq!(Themes::example_if_empty(&dir), Ok(false));
+        assert!(!example.exists());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]

@@ -1,0 +1,7 @@
+# Black and white with a yellow accent, for the most contrast.
+base       = dark
+background = #000000
+surface    = #0d0d0d
+text       = #ffffff
+accent     = #ffd60a
+border     = #8a8a8a
