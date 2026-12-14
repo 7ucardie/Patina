@@ -1,0 +1,25 @@
+# An example theme. Copy this file, give the copy the name your theme should have (Night.theme
+# shows up as Night), change the colors and choose Reload in Patina's Theme window. Or change this
+# one: it is yours. A file with a mistake is listed there with the line it is on.
+#
+# Every line is optional: a color left out keeps the one of the base. Colors are #rrggbb.
+# Lines that start with # are comments.
+
+# dark or light: the look the colors are laid over, which also decides shadows and the shades
+# not named here.
+base       = dark
+
+# Panels and windows.
+background = #1b1f24
+
+# Text fields.
+surface    = #14171b
+
+# Text. Buttons and the stripes of tables are shades between background and text.
+text       = #e6e1d8
+
+# Selection and links.
+accent     = #e0a458
+
+# Lines between panels and around widgets. Leave it out for a shade between background and text.
+border     = #2e343c
