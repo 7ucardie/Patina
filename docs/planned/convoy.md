@@ -19,6 +19,7 @@ rights the user's own `docker ps` has:
 | Published ports | the same listing |
 | Mounts: volumes and folders of the Mac | `docker inspect` |
 | Images and volumes, and their size | `docker system df -v --format json` |
+| Images and volumes nothing uses: no container, no compose file Hangar knows | the listings above, compared |
 
 Docker Desktop, OrbStack, Colima and Podman answer the same commands (Podman through `podman`).
 No tool found: Convoy says so and shows nothing, it never installs one.
