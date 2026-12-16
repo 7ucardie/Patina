@@ -5,11 +5,11 @@
 # worked on together.
 #
 # name     repository                                  branch        commit
-redline    https://github.com/7ucardie/Redline.git     main          43cbcdb47411b6330206b173416b60ed81bd72e926056364ed4de466ad9d72fd
-rustdu     https://github.com/7ucardie/RustDU.git      main          658f01be4bd054e45fede6f83b1e5f67b57ba646
+redline    https://github.com/7ucardie/Redline.git     main          5c6fa64753dc85527a976d50caf2c0a22c9f62f51522b5b81f684ec3cec75520
+rustdu     https://github.com/7ucardie/RustDU.git      main          7e838a6fa2c4d930dccd08577612bc79ddc2d107
 hangar     https://github.com/7ucardie/hangar.git      main          14d699c871023e655ce7296746b0bbe2a935eff18da113691f15c3dd99abd1bf
-ignition   https://github.com/7ucardie/Ignition.git    main          82ba02d4696fae1e9c2f92801e7cd4061ba9ca5b89a0b2379b6a982d1fae06c1
-spare      https://github.com/7ucardie/Spare.git       main          7dadb3c3f9ba64b33e2afd94aefc26d9dbb4b8549b806aa41e8997359c64ae2f
-relay      https://github.com/7ucardie/Relay.git       main          69f4b0dfd255cb7cd0366f0fda58d52ece4a48bc88b47475d647674beb170e06
-scout      https://github.com/7ucardie/Scout.git       main          aefe06a0026986c53f6503cbceeeb49b607a8ee57cc76bd7d583d437beedb8a2
-lookout    https://github.com/7ucardie/Lookout.git     main          86a248c805bec85b265475a9afb734f3e1172809d4cf555aaae9bcb12ea3b7d7
+ignition   https://github.com/7ucardie/Ignition.git    main          1cb02174584f81e91424efc009025864f1b246cd071d2626a7c9d1facb6301c7
+spare      https://github.com/7ucardie/Spare.git       main          79be64c8a49fea504cecffdca0a0b367f880aef307543e35ad9650b28eb1b857
+relay      https://github.com/7ucardie/Relay.git       main          6e90a106b85bbae9554ef47a118a42fe9dc0c8daff1341d9ef266a2c6a717e82
+scout      https://github.com/7ucardie/Scout.git       main          263b039ed53db92c77527264b4299aeaab5a2c5565eb2ac9ed4d55d572e8ebf8
+lookout    https://github.com/7ucardie/Lookout.git     main          68d6c27178ee3273ff34231643ae46cbac41d7d5772937509732a340f42e7acb
