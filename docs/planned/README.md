@@ -8,8 +8,10 @@ file here is deleted.
 |---|---|---|
 | [Pitstop](pitstop.md) | What on this Mac is out of date? | design |
 | [Convoy](convoy.md) | What is running in containers on this Mac? | design |
+| [Seatbelt](seatbelt.md) | Is this Mac's own protection on, and what is open? | sketch |
+| [Gauge](gauge.md) | Is the hardware healthy? | sketch |
 
-The names are working names. Both apps follow the suite's rules: they look and never act, they start
+The names are working names. All of them follow the suite's rules: they look and never act, they start
 when opened and leave no daemon behind, and they come as modules (`<app> --patina-module`) installed
 from the catalog, not as compiled-in sections.
 
