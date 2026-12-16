@@ -35,9 +35,9 @@ serde_json = { version = "1", features = ["preserve_order"] }
 hangar = { package = "patina-hangar", path = "apps/hangar", version = "=0.8.5" }
 ignition = { package = "patina-ignition", path = "apps/ignition", version = "=0.4.2" }
 relay = { package = "patina-relay", path = "apps/relay", version = "=0.4.3" }
-scout = { package = "patina-scout", path = "apps/scout", version = "=0.2.0" }
-lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.1" }
-spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.1" }
+scout = { package = "patina-scout", path = "apps/scout", version = "=0.2.1" }
+lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.2" }
+spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.2" }
 redline = { package = "patina-redline", path = "apps/redline", version = "=0.4.2" }
 rustdu = { package = "patina-rustdu", path = "apps/rustdu", version = "=0.5.1" }
 
