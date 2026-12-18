@@ -39,7 +39,7 @@ scout = { package = "patina-scout", path = "apps/scout", version = "=0.2.1" }
 lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.2" }
 spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.2" }
 redline = { package = "patina-redline", path = "apps/redline", version = "=0.4.2" }
-rustdu = { package = "patina-rustdu", path = "apps/rustdu", version = "=0.5.1" }
+rustdu = { package = "patina-rustdu", path = "apps/rustdu", version = "=0.5.2" }
 
 [profile.release]
 opt-level = 3

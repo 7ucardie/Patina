@@ -6,8 +6,8 @@
 #
 # name     repository                                  branch        commit
 redline    https://github.com/7ucardie/Redline.git     main          0af45dd8dcbe4ff870e2d3784182325e8466d3c4ffab96db88c443886fbab366
-rustdu     https://github.com/7ucardie/RustDU.git      main          a8d004b29f9ceef4b8e2aabe29df1b25f7925ad5
-hangar     https://github.com/7ucardie/hangar.git      main          7488fa9f97d306bdba786d21e6e223fe86e1f2acc864e3e60654ecfb7d2c7a90
+rustdu     https://github.com/7ucardie/RustDU.git      main          93ae63db43e057221fc096bb1f02c5615c67d75c
+hangar     https://github.com/7ucardie/hangar.git      main          ca598dc82af6fb12191176576d6d8647a48808698d6c382dfd55d447c65d93e8
 ignition   https://github.com/7ucardie/Ignition.git    main          fb3541e6fe222250a8f4ea70dad69fdc2085a87706f640be5ab334a22602046a
 spare      https://github.com/7ucardie/Spare.git       main          04316a43b40b5167dd49b1c3ff5c63dace58158bd702decd3ad8e965b704137d
 relay      https://github.com/7ucardie/Relay.git       main          13f276c068cbac95c752833901d52210ab6ec207c064b75f16715aceb5094a5c
