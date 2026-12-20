@@ -172,12 +172,14 @@ the agent said and which commands it ran, from its transcripts. Where AgentsView
 
 | In | On | Offers |
 | --- | --- | --- |
-| Hangar | a project | **Open in AgentsView**, and **Copy ID** on each of its sessions (⌘G in AgentsView, then paste) |
+| Hangar | a project | **Open in AgentsView** |
+| Hangar | one of its Claude Code or Codex sessions | **In AgentsView**: that session there |
 | Redline | a process that is an AI coding agent | **Open in AgentsView** |
 
-Both open AgentsView's page at its default address, `http://127.0.0.1:8080`, so AgentsView has to be
-running. Patina reads nothing from AgentsView and sends it nothing; without it, nothing changes. In
-Hangar and Redline after 0.8.5 and 0.4.2.
+AgentsView has to be running. Its page is opened at the address AgentsView itself names in
+`~/.agentsview/daemon.*.json`, else at its default, `http://127.0.0.1:8080`. That address is all Patina
+reads from AgentsView, and it sends it nothing; without AgentsView, nothing changes. In Hangar and
+Redline after 0.8.5 and 0.4.2.
 
 ## Modules
 
