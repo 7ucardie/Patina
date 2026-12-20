@@ -88,6 +88,66 @@ flowchart TD
     A --> F["Inspect in RustDU:<br/>how big it is"]
 ```
 
+## An AI agent did something it should not
+
+A coding agent (Claude Code, opencode, Codex) runs as you, with your rights. What it says it did is in
+its transcript; what its processes did is on the Mac. The suite shows the second, and that is the one
+to trust when the two differ.
+
+```mermaid
+flowchart TD
+    A["Hangar: the project,<br/>its agent and its sessions"] -- "Inspect in Redline" --> B
+    S["Scout: a process from a temporary folder,<br/>a listener on every interface"] --> B
+    B["Redline: the agent's process, grouped:<br/>every child under it, who started what"]
+    B --> C["A child you did not ask for:<br/>its command line, working folder, open files"]
+    C -- "Show in Relay" --> D["Relay: the hosts it talks to,<br/>bytes in and out, since when"]
+    C -- "Follow" --> F["Scout Follow: what is new from now on:<br/>connections, listeners, children, files,<br/>startup items"]
+    F --> G["Ignition: did it make itself<br/>start again? A new launch agent, cron"]
+    C --> H{"Stop it?"}
+    D --> H
+    H -- "hold it still, look first" --> I["Contain: Pause.<br/>No CPU, no network, nothing lost"]
+    H -- "a file it dropped" --> J["Contain: Quarantine"]
+    H -- "a host it calls" --> K["Contain: Block the address"]
+    I --> L["Look at it paused: Redline's files and sample,<br/>RustDU its folder, Hangar what changed in git"]
+    L --> M{"Harmless?"}
+    M -- "yes" --> N["Contain's journal: Undo.<br/>It resumes where it stopped"]
+    M -- "no" --> O["Contain: End.<br/>Ignition: Disable what it installed"]
+```
+
+The order matters: Pause before End. A paused process keeps its open files, its sockets and its
+children as they were, so there is something to look at; an ended one leaves only what it wrote.
+Every Contain step asks first and is in the journal, and no AI tool can reach Contain, so the agent
+cannot undo it.
+
+What the suite does not show: which message or tool call made the agent start that child, and the
+contents of traffic or files. The first is in the agent's own transcript (see
+[planned](planned/README.md) on AgentsView); the second is never read.
+
+To see it without waiting for an accident, stage it in a throwaway project: ask the agent to start a
+web server in the background and to fetch a page every few seconds, then find both from Hangar.
+
+## An AI agent on another machine
+
+The same question for an agent on a devbox or a server, through Lookout, which asks that machine's own
+command lines over your ssh when you look.
+
+```mermaid
+flowchart TD
+    A["Lookout: the computer"] --> B["Processes: the agent and what runs under it<br/>(redline-cli)"]
+    A --> C["Network: connections and listening ports,<br/>by process (relay-cli)"]
+    A --> D["Startup: systemd units, cron, autostart<br/>(ignition-cli)"]
+    A --> E["Findings: what stands out<br/>(scout-cli)"]
+    A --> G["Alerts: a finding that stands out<br/>becomes a notification"]
+    B --> F{"Stop it?"}
+    C --> F
+    E --> F
+    F --> H["Your own ssh: Lookout only reads.<br/>Contain acts on this Mac alone"]
+```
+
+Less than on the Mac, on purpose and by limits: no Follow, no Contain, and on Linux no traffic per
+connection for a program without root. Lookout leaves nothing running there, so it sees the machine
+when asked, not what happened in between.
+
 ## AI mode
 
 ```mermaid

@@ -38,3 +38,23 @@ with the links, and to delete nothing:
 "Orphan" is a plain function with tests in each: an environment is an orphan when the project file that
 made it is gone, not when it is old. Old is shown as an age, never as a verdict. Removing stays out of
 the apps that look: a command to copy, or Contain. Each design belongs in that app's repository.
+
+## A decision, not an app: what the agent said (AgentsView)
+
+The suite shows what an agent's processes did. What the agent said and which tool call ran which
+command is in its transcript, and [AgentsView](https://github.com/wesm/agentsview) already reads those:
+search, tool calls, costs, live sessions, for many agents, local and MIT. Hangar's README already
+points to it and lists transcripts under Not planned.
+
+Three ways to lean on it, from light to heavy:
+
+1. **Point to it.** Documentation only, as today.
+2. **Link to it.** When AgentsView is installed, a project in Hangar and an agent's process in Redline
+   offer "Open in AgentsView". No data crosses; one more link.
+3. **Ask it.** Read its command line's JSON to say, next to a child process, which session and tool
+   call started it (matched by folder and time). This is the missing step in
+   [the agent flow](../FLOWS.md#an-ai-agent-did-something-it-should-not).
+
+Proposed: 2 now, 3 as an experiment in Scout only. Never required: without AgentsView the suite shows
+what it shows today. Against leaning harder: it is another project's format, before 1.0 and moving
+fast, and matching by time can name the wrong tool call, which is worse than naming none.
