@@ -19,4 +19,13 @@ for ago in 720 600 420 240 60; do
   t="$(date -u -r $((now - ago)) +%Y-%m-%dT%H:%M:%S.000Z)"
   printf '{"type":"user","cwd":"%s","sessionId":"%s","timestamp":"%s","message":{"role":"user","content":"add a health check"}}\n' "$proj" "$id" "$t" >> "$log/$id.jsonl"
 done
+# And a Codex session in the same project.
+cid="0199a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b"
+cdir="$HOME/.codex/sessions/$(date -u +%Y/%m/%d)"
+mkdir -p "$cdir"
+t="$(date -u -r $((now - 300)) +%Y-%m-%dT%H:%M:%S.000Z)"
+{
+  printf '{"timestamp":"%s","type":"session_meta","payload":{"id":"%s","timestamp":"%s","cwd":"%s","originator":"codex_cli_rs","cli_version":"0.179.0"}}\n' "$t" "$cid" "$t" "$proj"
+  printf '{"timestamp":"%s","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"add a health check"}]}}\n' "$t"
+} > "$cdir/rollout-$(date -u -r $((now - 300)) +%Y-%m-%dT%H-%M-%S)-$cid.jsonl"
 echo "$proj"

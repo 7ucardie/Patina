@@ -46,6 +46,24 @@ proj="$(sh "$here/seed.sh")"
 } > "$out/agents-running.txt" 2>&1
 
 {
+  say "redline-cli on a running agent"
+  cargo install --quiet --git https://github.com/7ucardie/Redline --bin redline-cli 2>&1 | tail -3
+  for bin in claude opencode; do
+    p="$(which "$bin")"
+    ( cd "$proj" && script -q /dev/null "$p" >/dev/null 2>&1 & )
+  done
+  sleep 12
+  redline-cli --help 2>&1 | head -30
+  redline-cli --json --args -n 400 2>/dev/null | python3 -c 'import sys,json
+d=json.load(sys.stdin)
+rows=d if isinstance(d,list) else d.get("processes",d.get("procs",[]))
+for r in rows:
+    t=json.dumps(r)
+    if any(w in t.lower() for w in ("claude","opencode")) and "probe" not in t: print(t[:600])' 2>&1 | head -12
+  pkill -f "script -q /dev/null" 2>/dev/null; pkill -x claude 2>/dev/null; pkill -f opencode 2>/dev/null
+} > "$out/redline-view.txt" 2>&1
+
+{
   say "install AgentsView"
   brew install --cask agentsview 2>&1 | tail -5
   curl -fsSL https://raw.githubusercontent.com/wesm/agentsview/main/install.sh -o /tmp/av-install.sh && bash /tmp/av-install.sh 2>&1 | tail -8
@@ -63,6 +81,18 @@ proj="$(sh "$here/seed.sh")"
   sleep 25
   ls -la "$HOME/.agentsview" 2>/dev/null; cat "$HOME/.agentsview/config.toml" 2>/dev/null | grep -viE 'secret|token|key' | head -40
   lsof -nP -iTCP -sTCP:LISTEN 2>/dev/null | grep -i agents
+  say "where it says it is"
+  for f in "$HOME"/.agentsview/daemon.*.json; do echo "$f"; sed -E 's/("[a-z_]*(token|secret|key)[a-z_]*" *: *")[^"]*/\1…/Ig' "$f"; echo; done
+  "$av" serve status 2>&1 | head -20
+  "$av" serve status --json 2>&1 | head -c 800; echo
+  "$av" daemon status --json 2>&1 | head -c 800; echo
+  say "sessions, with the address of each"
+  sleep 15
+  "$av" session list --json 2>&1 | python3 -c 'import sys,json
+d=json.load(sys.stdin)
+for s in d.get("sessions",[]): print({k:s.get(k) for k in ("id","agent","project","web_url","cwd")})' 2>&1
+  "$av" session list --project billing_api --json 2>&1 | head -c 300; echo
+  grep -oE 'navigateToSession\(e,t,n=\[\]\)\{[^}]{0,300}' /tmp/av.js 2>/dev/null | head -3
   say "its page"
   curl -s -m 10 -o "$out/agentsview-index.html" -w 'GET / -> %{http_code}\n' http://127.0.0.1:8080/
   grep -oE '(src|href)="[^"]+\.(js|css)"' "$out/agentsview-index.html" | head
@@ -86,7 +116,7 @@ proj="$(sh "$here/seed.sh")"
   pkill -f "agentsview serve" 2>/dev/null
 } > "$out/agentsview.txt" 2>&1
 # The log can be read where an artifact cannot be fetched.
-for f in agents-install.txt agents-running.txt agentsview.txt agentsview-serve.log; do
+for f in redline-view.txt agentsview.txt; do
   printf '\n======== %s ========\n' "$f"; cut -c1-400 "$out/$f" 2>/dev/null
 done
 exit 0
