@@ -53,11 +53,34 @@ side that named the protocol revision it arrives with.
 One read-only tool, `pitstop --json`, behind its own kind in `ai.share`, off until ticked. It never
 triggers the Check: an AI tool sees what the last Check found, with its time.
 
+## Where it is now
+
+`incubator/pitstop`: `pitstop-cli`, a table or `--json`. It asks only what the Mac already knows, so it
+reaches no network: Homebrew's index, the updates macOS itself has found
+(`RecommendedUpdates`, which turned out to be on the Mac already), and each app's version with who
+would know its newest one. Not yet: asking the feeds and the App Store (the Check), the links, a window.
+
+## Vulnerabilities: connect, do not build
+
+Pitstop knows what is installed and in which version. Which of those versions has a known
+vulnerability is knowledge others keep and keep fresh: Microsoft Defender Vulnerability Management,
+Dependency-Track, Grype, OSV. Two directions, neither needing a database of Pitstop's own:
+
+- **Out.** `pitstop --cyclonedx`: the inventory as a CycloneDX SBOM, the format the suite's own bills of
+  materials already use and that these tools take in. Whoever runs the vulnerability manager decides
+  where that file goes; Pitstop sends it nowhere.
+- **In.** Read a findings file such a tool exported, and show next to a row that it has findings, how
+  severe, and the link into that tool. From there the suite's own links apply: is it running, what
+  does it talk to, does it start by itself. That last step is what a vulnerability list alone cannot
+  say.
+
+Matching names is the hard part in both directions (a bundle id is not a CPE), and "no findings" must
+read as "none reported by that tool on that date", never as safe.
+
 ## Not planned
 
 - Updating by itself, or in the background.
-- A vulnerability lookup (matching versions to CVEs). Useful, but it is a second product: a database,
-  its freshness, and false alarms.
+- A vulnerability database of its own. See above: hand the inventory to a tool that has one.
 - Windows. Patch tools exist there; the suite is for the Mac.
 
 ## Open questions

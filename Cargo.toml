@@ -9,7 +9,8 @@ keywords = ["macos", "system-monitor", "disk-usage", "network-monitor", "egui"]
 categories = ["os::macos-apis", "gui", "development-tools"]
 repository = "https://github.com/7ucardie/Patina"
 # The apps are fetched into apps/ to build here; from crates.io they come as their own crates.
-exclude = ["/apps", "/site"]
+# incubator/ holds apps without a repository yet: a workspace of its own, no part of this crate.
+exclude = ["/apps", "/site", "/incubator"]
 
 # The crate is patina-suite (patina on crates.io is another project); the program stays patina.
 [[bin]]
