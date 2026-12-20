@@ -47,19 +47,32 @@ proj="$(sh "$here/seed.sh")"
 
 {
   say "redline-cli on a running agent"
-  cargo install --quiet --git https://github.com/7ucardie/Redline --bin redline-cli 2>&1 | tail -3
+  # Cargo cannot clone a SHA-256 repository itself.
+  git clone --quiet --depth 1 https://github.com/7ucardie/Redline /tmp/redline-src && cargo install --quiet --path /tmp/redline-src --bin redline-cli 2>&1 | tail -3
   for bin in claude opencode; do
     p="$(which "$bin")"
     ( cd "$proj" && script -q /dev/null "$p" >/dev/null 2>&1 & )
   done
   sleep 12
   redline-cli --help 2>&1 | head -30
-  redline-cli --json --args -n 400 2>/dev/null | python3 -c 'import sys,json
-d=json.load(sys.stdin)
-rows=d if isinstance(d,list) else d.get("processes",d.get("procs",[]))
-for r in rows:
-    t=json.dumps(r)
-    if any(w in t.lower() for w in ("claude","opencode")) and "probe" not in t: print(t[:600])' 2>&1 | head -12
+  redline-cli --json --args -n 400 > /tmp/redline.json 2>/tmp/redline.err; head -c 300 /tmp/redline.err; head -c 400 /tmp/redline.json; echo
+  python3 - <<'PY'
+import json
+try:
+    d=json.load(open("/tmp/redline.json"))
+except Exception as e:
+    print("not JSON:", e); raise SystemExit
+def walk(x):
+    if isinstance(x,dict):
+        t=json.dumps(x)
+        if "pid" in x and any(w in t.lower() for w in ("claude","opencode")) and "probe" not in t and "script -q" not in t:
+            print(t[:700])
+        else:
+            for v in x.values(): walk(v)
+    elif isinstance(x,list):
+        for v in x: walk(v)
+walk(d)
+PY
   pkill -f "script -q /dev/null" 2>/dev/null; pkill -x claude 2>/dev/null; pkill -f opencode 2>/dev/null
 } > "$out/redline-view.txt" 2>&1
 
@@ -88,7 +101,7 @@ for r in rows:
   "$av" daemon status --json 2>&1 | head -c 800; echo
   say "sessions, with the address of each"
   sleep 15
-  "$av" session list --json 2>&1 | python3 -c 'import sys,json
+  "$av" session list --include-one-shot --include-automated --json 2>/dev/null | python3 -c 'import sys,json
 d=json.load(sys.stdin)
 for s in d.get("sessions",[]): print({k:s.get(k) for k in ("id","agent","project","web_url","cwd")})' 2>&1
   "$av" session list --project billing_api --json 2>&1 | head -c 300; echo
