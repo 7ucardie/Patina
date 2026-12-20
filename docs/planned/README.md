@@ -61,3 +61,14 @@ in `~/.agentsview/daemon.*.json`; both were read off a Mac, not guessed.
 Open: 3, as an experiment in Scout only. Never required: without AgentsView the suite shows
 what it shows today. Against leaning harder: it is another project's format, before 1.0 and moving
 fast, and matching by time can name the wrong tool call, which is worse than naming none.
+
+## Priorities (MoSCoW)
+
+As of 20 December 2026. Privacy weighs in: what shows more about a person waits for a reason.
+
+| | What | Why |
+| --- | --- | --- |
+| **Must** | Publish the released apps to crates.io and release Patina 0.5.4. Find why the nightly maintenance skips Hangar | What is built should be out; maintenance that skips an app is not maintenance |
+| **Should** | [Seatbelt](seatbelt.md) and [Pitstop](pitstop.md). [Privacy and the GDPR](../PRIVACY.md) | They carry the case for a Mac with no security product. The privacy page is what an organisation asks first |
+| **Could** | [Convoy](convoy.md). The hygiene views. DNS in Relay. Real screenshots in the README | Useful, each on its own; none blocks another |
+| **Won't, for now** | [Gauge](gauge.md). A Windows version. Matching versions to CVEs. Reading AgentsView's transcripts | Thin on Apple silicon; Sysinternals is there already; a second product (see Pitstop); the step from what runs to what someone said |
