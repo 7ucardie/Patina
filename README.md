@@ -414,6 +414,11 @@ crate names. The table is in the run's summary and `iidy.json` in its Artifacts.
 run: a maintenance verdict is not a vulnerability status, and a crate isitdeadyet has not assessed is
 listed as unknown, never as fine. Contain is not in Patina's build, so it is not asked.
 
+## Privacy
+
+What the suite reads, what it keeps, what leaves the Mac, and what an organisation that looks at an
+employee's machine has to assess first: [docs/PRIVACY.md](docs/PRIVACY.md).
+
 ## Not now, on purpose
 
 - **No central management node** that collects from many machines: it would need agents that always run,
