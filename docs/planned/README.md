@@ -55,6 +55,7 @@ Three ways to lean on it, from light to heavy:
    call started it (matched by folder and time). This is the missing step in
    [the agent flow](../FLOWS.md#an-ai-agent-did-something-it-should-not).
 
-Proposed: 2 now, 3 as an experiment in Scout only. Never required: without AgentsView the suite shows
+Done: 2, in Hangar (a project, and Copy ID on a session) and in Redline (a process that is an agent).
+Open: 3, as an experiment in Scout only. Never required: without AgentsView the suite shows
 what it shows today. Against leaning harder: it is another project's format, before 1.0 and moving
 fast, and matching by time can name the wrong tool call, which is worse than naming none.

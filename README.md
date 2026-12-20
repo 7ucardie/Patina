@@ -145,6 +145,40 @@ login and theme choices belong to the standalone apps and are left out here.
 **Other users' processes** show CPU and memory only, as in Redline: run `sudo patina` to see their
 files, sockets and threads.
 
+## When an AI agent does something it should not
+
+<p align="center"><img src="assets/agent-flow.svg" width="760" alt="Five steps through Patina: Hangar shows the project and its agent, Redline the child processes the agent started, Relay the host one of them talks to, Scout Follow what happens next, and Contain pauses the process after asking"></p>
+<p align="center"><sub>An illustration with made-up data, not a recording.</sub></p>
+
+A coding agent (Claude Code, opencode, Codex) runs as you, with your rights. What it says it did is in
+its transcript; what its processes did is on the Mac, and Patina shows that:
+
+1. **Hangar**: the project, its agent and its session. Inspect in Redline.
+2. **Redline**: every child under the agent's process, with its command line, working folder, open
+   files and who started it.
+3. **Relay**: the hosts such a child talks to and the ports it opened.
+4. **Scout**: Follow says what it does from now on: connections, children, files, startup items.
+5. **Contain**: Pause holds it still with its files and sockets as they were, so there is something to
+   look at; then Undo resumes it, or End stops it. Every step asks first, and no AI tool reaches Contain.
+
+[docs/FLOWS.md](docs/FLOWS.md#an-ai-agent-did-something-it-should-not) has the whole path, and the same
+for an agent on another machine, through Lookout.
+
+### Works with AgentsView
+
+Patina shows what the agent's processes did. [AgentsView](https://github.com/wesm/agentsview) shows what
+the agent said and which commands it ran, from its transcripts. Where AgentsView has run on this Mac
+(`~/.agentsview` exists), the two meet:
+
+| In | On | Offers |
+| --- | --- | --- |
+| Hangar | a project | **Open in AgentsView**, and **Copy ID** on each of its sessions (⌘G in AgentsView, then paste) |
+| Redline | a process that is an AI coding agent | **Open in AgentsView** |
+
+Both open AgentsView's page at its default address, `http://127.0.0.1:8080`, so AgentsView has to be
+running. Patina reads nothing from AgentsView and sends it nothing; without it, nothing changes. In
+Hangar and Redline after 0.8.5 and 0.4.2.
+
 ## Modules
 
 A module is one of the apps running as a process of its own and drawing inside the Patina window:
