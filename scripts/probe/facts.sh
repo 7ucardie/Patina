@@ -85,5 +85,8 @@ proj="$(sh "$here/seed.sh")"
   done
   pkill -f "agentsview serve" 2>/dev/null
 } > "$out/agentsview.txt" 2>&1
-ls -la "$out"
+# The log can be read where an artifact cannot be fetched.
+for f in agents-install.txt agents-running.txt agentsview.txt agentsview-serve.log; do
+  printf '\n======== %s ========\n' "$f"; cut -c1-400 "$out/$f" 2>/dev/null
+done
 exit 0

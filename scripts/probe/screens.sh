@@ -39,5 +39,6 @@ sleep 3
   done
   pkill -x patina; pkill -f "bin/claude"; pkill -f http.server
 } > "$log" 2>&1
+cat "$log"
 ls -la "$out"
 exit 0
