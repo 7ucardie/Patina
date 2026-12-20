@@ -6,9 +6,9 @@ file here is deleted.
 
 | Working name | Question it answers | State |
 |---|---|---|
-| [Pitstop](pitstop.md) | What on this Mac is out of date? | design |
+| [Pitstop](pitstop.md) | What on this Mac is out of date? | a command line in [incubator/pitstop](../../incubator/pitstop) |
 | [Convoy](convoy.md) | What is running in containers on this Mac? | design |
-| [Seatbelt](seatbelt.md) | Is this Mac's own protection on, and what is open? | sketch |
+| [Seatbelt](seatbelt.md) | Is this Mac's own protection on, and what is open? | a command line in [incubator/seatbelt](../../incubator/seatbelt) |
 | [Gauge](gauge.md) | Is the hardware healthy? | sketch |
 
 The names are working names. All of them follow the suite's rules: they look and never act, they start

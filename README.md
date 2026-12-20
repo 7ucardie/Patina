@@ -463,6 +463,7 @@ scripts/iidy.py         asks isitdeadyet.dev whether the direct dependencies are
 scripts/bom.py          the SBOM and CBOM of a build, CycloneDX; tested by scripts/test_bom.py
 .github/actions/bom     makes and checks them, for this repository's CI and the apps'
 apps/                   the apps, each a library with `App::embedded`; not in this repository
+incubator/              apps without a repository yet, as command lines: Seatbelt and Pitstop; no part of Patina
 assets/                 icons
 packaging/              macOS .app script
 site/                   the website at 7ucardie.github.io/Patina, published with the icons in assets/ by .github/workflows/pages.yml

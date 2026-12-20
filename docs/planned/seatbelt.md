@@ -22,6 +22,16 @@ Repository, when there is one: `7ucardie/Seatbelt`. Crate: `patina-seatbelt`. Pr
 Each row is a fact and a sentence, never a score: "Remote Login is on: anyone who can reach this Mac
 and knows a password can log in."
 
+## Where it is now
+
+`incubator/seatbelt`: `seatbelt-cli`, a table or `--json`, sixteen facts. Each parser is tested on what
+macOS 26.7.3 answered on a Mac. Read as an ordinary user: FileVault, the firewall and its stealth mode,
+Gatekeeper, System Integrity Protection, automatic updates and security responses, Remote Login,
+Screen Sharing, File Sharing and Remote Apple Events (from `launchctl print-disabled system`, which
+needs no administrator where `systemsetup` does), the guest account, automatic login, the
+administrators, and the remote-control apps in Applications. Not yet: Remote Management, AirDrop, the
+links, a window.
+
 ## Rules
 
 - **It looks, it never changes a setting.** A row names the place in System Settings and can open it.

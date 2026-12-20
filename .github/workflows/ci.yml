@@ -69,6 +69,38 @@ jobs:
           path: bom/
           if-no-files-found: error
 
+  # Apps that have no repository yet (incubator/): a workspace of its own, no part of Patina. On a Mac
+  # the command lines also run once, so their parsers meet a real answer on every change.
+  incubator:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: incubator
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: incubator
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+      - name: What they say about this machine
+        run: |
+          cargo run --quiet --locked -p seatbelt
+          cargo run --quiet --locked -p pitstop
+          cargo run --quiet --locked -p seatbelt -- --json | python3 -c 'import sys,json; d=json.load(sys.stdin); print(len(d), "facts")'
+          cargo run --quiet --locked -p pitstop -- --json | python3 -c 'import sys,json; d=json.load(sys.stdin); print(len(d), "rows")'
+
   # The apps at their branches' newest commits, as the next scripts/update-apps.sh would pin them.
   # It never turns a PR red: it says early that updating the pins needs work.
   tips:
