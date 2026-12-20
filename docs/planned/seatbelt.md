@@ -24,7 +24,7 @@ and knows a password can log in."
 
 ## Where it is now
 
-`incubator/seatbelt`: `seatbelt-cli`, a table or `--json`, sixteen facts. Each parser is tested on what
+`incubator/seatbelt`: `seatbelt-cli`, a table or `--json`, fifteen facts. Each parser is tested on what
 macOS 26.7.3 answered on a Mac. Read as an ordinary user: FileVault, the firewall and its stealth mode,
 Gatekeeper, System Integrity Protection, automatic updates and security responses, Remote Login,
 Screen Sharing, File Sharing and Remote Apple Events (from `launchctl print-disabled system`, which
