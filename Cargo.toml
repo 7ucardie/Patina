@@ -33,13 +33,13 @@ rfd = "0.18.0"
 serde_json = { version = "1", features = ["preserve_order"] }
 # The apps, fetched next to this crate by scripts/fetch-apps.sh. The version is the one fetched, exactly
 # (scripts/app_versions.py): what crates.io builds Patina with is what was tested here.
-hangar = { package = "patina-hangar", path = "apps/hangar", version = "=0.8.5" }
-ignition = { package = "patina-ignition", path = "apps/ignition", version = "=0.4.2" }
-relay = { package = "patina-relay", path = "apps/relay", version = "=0.4.3" }
-scout = { package = "patina-scout", path = "apps/scout", version = "=0.2.1" }
-lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.2" }
-spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.2" }
-redline = { package = "patina-redline", path = "apps/redline", version = "=0.4.2" }
+hangar = { package = "patina-hangar", path = "apps/hangar", version = "=0.8.6" }
+ignition = { package = "patina-ignition", path = "apps/ignition", version = "=0.4.3" }
+relay = { package = "patina-relay", path = "apps/relay", version = "=0.4.4" }
+scout = { package = "patina-scout", path = "apps/scout", version = "=0.2.2" }
+lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.3" }
+spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.3" }
+redline = { package = "patina-redline", path = "apps/redline", version = "=0.5.0" }
 rustdu = { package = "patina-rustdu", path = "apps/rustdu", version = "=0.5.2" }
 
 [profile.release]

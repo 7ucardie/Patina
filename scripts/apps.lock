@@ -5,11 +5,11 @@
 # worked on together.
 #
 # name     repository                                  branch        commit
-redline    https://github.com/7ucardie/Redline.git     main          0af45dd8dcbe4ff870e2d3784182325e8466d3c4ffab96db88c443886fbab366
-rustdu     https://github.com/7ucardie/RustDU.git      main          93ae63db43e057221fc096bb1f02c5615c67d75c
-hangar     https://github.com/7ucardie/hangar.git      main          ca598dc82af6fb12191176576d6d8647a48808698d6c382dfd55d447c65d93e8
-ignition   https://github.com/7ucardie/Ignition.git    main          fb3541e6fe222250a8f4ea70dad69fdc2085a87706f640be5ab334a22602046a
-spare      https://github.com/7ucardie/Spare.git       main          04316a43b40b5167dd49b1c3ff5c63dace58158bd702decd3ad8e965b704137d
-relay      https://github.com/7ucardie/Relay.git       main          13f276c068cbac95c752833901d52210ab6ec207c064b75f16715aceb5094a5c
-scout      https://github.com/7ucardie/Scout.git       main          771ac98f1dd3d4375451eb9f5337088259ec3c45d4b1c9ee809349d8087f9cb5
-lookout    https://github.com/7ucardie/Lookout.git     main          2d53d2af2577ad4c038e5336fc54c3a9ac9c33360a94e253665f9b047f2cf479
+redline    https://github.com/7ucardie/Redline.git     main          41a07c0491fbbf1f3b58164c902c572be756e9faeca83cc43b48f2c2a5582a2e
+rustdu     https://github.com/7ucardie/RustDU.git      main          d439d999fcb39e625025e79099aff9d02e791406
+hangar     https://github.com/7ucardie/hangar.git      main          c0937b9d99195a8d2fee53125dedb9c7d6a027f933f25bd287a80ce7d9eaf879
+ignition   https://github.com/7ucardie/Ignition.git    main          d4779f0e4dbfbea1ff3c7d6fad234613e94a266d4b33d10a1610a45f0614a97e
+spare      https://github.com/7ucardie/Spare.git       main          2bf91e0a2d6748cf7f3544ff340549fc186866e3866508e01a57a9e5164b9904
+relay      https://github.com/7ucardie/Relay.git       main          d3d5e10cbc269884497d00ab6dc612977d40f2215f75d29c5b79041a1a911053
+scout      https://github.com/7ucardie/Scout.git       main          b1df824ea715a85d39d2028f97ff9d0a77aef9f4f716e445bc45d33cd1ead0b8
+lookout    https://github.com/7ucardie/Lookout.git     main          a1f4b4926491d2ff7fbc6061c3a551397ac823bb56d8d22c27354eaa4734d033
