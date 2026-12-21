@@ -75,13 +75,6 @@ cargo test --locked
   It never removes a server. It runs on a thread, and tests use fake tools and temp files, never a real
   tool's settings. `add_args`, `search_dirs`, `find`, `desktop_config` and `plan` have tests.
 - apps/ is not part of this repository. Never commit it.
-- incubator/ is the one exception to "Patina holds no feature of its own": apps that have no repository
-  yet (Seatbelt, Pitstop), each a folder that moves out as it is when its repository exists. It is a
-  workspace of its own: never a dependency of Patina, never in the window, the catalog or `patina mcp`,
-  and not in the published crate. Its checks are the same three, run in incubator/ (the `incubator` job).
-  The apps there follow the suite's rules: they only read, every parser is a plain function tested on
-  what a Mac really answered (scripts/probe on the branch probe/mac collects those), and what could not
-  be read is never shown as safe.
 - Patina builds against the commits in scripts/apps.lock, never an app's moving branch: moving a pin is a
   change of its own (scripts/update-apps.sh, a fresh fetch, `python3 scripts/app_versions.py`, `cargo update -w`),
   committed with Cargo.toml and Cargo.lock. Cargo.toml asks for each app's fetched version exactly, as

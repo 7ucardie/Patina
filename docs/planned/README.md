@@ -1,14 +1,14 @@
 # Planned apps
 
-Placeholders for apps that have no repository yet. Each file is a design, not a promise: nothing here is
+Placeholders for apps that have no repository yet, and the state of the ones that just got one. Each file is a design, not a promise: nothing here is
 built, in the catalog or in the window. When an app gets its repository, its design moves there and its
 file here is deleted.
 
 | Working name | Question it answers | State |
 |---|---|---|
-| [Pitstop](pitstop.md) | What on this Mac is out of date? | a command line in [incubator/pitstop](../../incubator/pitstop) |
+| [Pitstop](https://github.com/7ucardie/Pitstop) | What on this Mac is out of date? | its own repository: a command line, not in Patina yet |
 | [Convoy](convoy.md) | What is running in containers on this Mac? | design |
-| [Seatbelt](seatbelt.md) | Is this Mac's own protection on, and what is open? | a command line in [incubator/seatbelt](../../incubator/seatbelt) |
+| [Seatbelt](https://github.com/7ucardie/Seatbelt) | Is this Mac's own protection on, and what is open? | its own repository: a command line, not in Patina yet |
 | [Gauge](gauge.md) | Is the hardware healthy? | sketch |
 
 The names are working names. All of them follow the suite's rules: they look and never act, they start
@@ -69,6 +69,6 @@ As of 20 December 2026. Privacy weighs in: what shows more about a person waits 
 | | What | Why |
 | --- | --- | --- |
 | **Must** | Publish the released apps to crates.io and release Patina 0.5.4. Find why the nightly maintenance skips Hangar | What is built should be out; maintenance that skips an app is not maintenance |
-| **Should** | [Seatbelt](seatbelt.md) and [Pitstop](pitstop.md): the command lines are in incubator/, next are Pitstop's Check, the links and a window each. [Privacy and the GDPR](../PRIVACY.md) | They carry the case for a Mac with no security product. The privacy page is what an organisation asks first |
+| **Should** | [Seatbelt](https://github.com/7ucardie/Seatbelt) and [Pitstop](https://github.com/7ucardie/Pitstop): the command lines are in their repositories, next are Pitstop's Check, the links and a window each. [Privacy and the GDPR](../PRIVACY.md) | They carry the case for a Mac with no security product. The privacy page is what an organisation asks first |
 | **Could** | [Convoy](convoy.md). The hygiene views. DNS in Relay. Real screenshots in the README. Pitstop's inventory for a vulnerability manager, and its findings back | Useful, each on its own; none blocks another |
 | **Won't, for now** | [Gauge](gauge.md). A Windows version. A CVE database of Pitstop's own. Reading AgentsView's transcripts | Thin on Apple silicon; Sysinternals is there already; others keep that database, so Pitstop hands them its inventory instead; the step from what runs to what someone said |
