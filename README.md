@@ -145,6 +145,18 @@ login and theme choices belong to the standalone apps and are left out here.
 **Other users' processes** show CPU and memory only, as in Redline: run `sudo patina` to see their
 files, sockets and threads.
 
+## The whole suite
+
+Eight apps are sections of the window. Three more belong to the suite and are not sections:
+
+| App | How it comes | What it does |
+| --- | --- | --- |
+| [Contain](https://github.com/7ucardie/Contain) | A module, installed from the Apps window | The one that acts: pause or end a process, quarantine a file, block an address, each after asking. Redline, Relay and Scout hand it what you are looking at |
+| [Seatbelt](https://github.com/7ucardie/Seatbelt) | A command line of its own, not in the window yet | Whether this Mac's own protection is on and what is open: FileVault, the firewall, Gatekeeper, sharing, remote login |
+| [Pitstop](https://github.com/7ucardie/Pitstop) | A command line of its own, not in the window yet | What is out of date: the updates macOS has found, Homebrew, and every app's version |
+
+[docs/FLOWS.md](docs/FLOWS.md) draws every link between them.
+
 ## When an AI agent does something it should not
 
 <p align="center"><img src="assets/agent-flow.svg" width="760" alt="Five steps through Patina: Hangar shows the project and its agent, Redline the child processes the agent started, Relay the host one of them talks to, Scout Follow what happens next, and Contain pauses the process after asking"></p>
