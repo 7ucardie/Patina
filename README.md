@@ -193,6 +193,37 @@ AgentsView has to be running. Its page is opened at the address AgentsView itsel
 reads from AgentsView, and it sends it nothing; without AgentsView, nothing changes. In Hangar and
 Redline after 0.8.5 and 0.4.2.
 
+## Integrations
+
+The suite asks what another tool already knows, and leaves to others what they do better. Nothing here
+sends anything by itself: a file you give, a command line you run, a page you open.
+
+**Works now**
+
+| Goal | With | How |
+| --- | --- | --- |
+| What did the agent say and run? | [AgentsView](https://github.com/wesm/agentsview) | Hangar and Redline open it (above) |
+| Let an AI tool look along | Claude Code, opencode and others, over MCP | AI mode, read-only, off at every start; never Contain ([below](#ai-mode-mcp)) |
+| Servers and clusters | your own `ssh`, `kubectl` and cloud command lines | Lookout uses your keys and configuration |
+| What is out of date? | Homebrew, macOS's own update search | Pitstop asks both |
+| Is my work somewhere else too? | Time Machine, git remotes, cloud-synced folders | Spare looks whether they hold it; it makes no backup |
+| Am I in range of this advisory? | Anything that gives the [OSV](https://ossf.github.io/osv-schema/) format | `pitstop-cli --ranges FILE` (on Pitstop's main) |
+| Does something on this list run here? | A threat bulletin or feed with SHA-256 hashes | `scout-cli --hashes FILE` (on Scout's main) |
+
+**By hand**: the command line of every app but Contain has `--json`. A fleet tool (osquery with Fleet, an MDM) or a SIEM
+(Splunk, Elastic, Microsoft Sentinel) can run it and take in the answer; the suite has no connector for them.
+
+**Planned**
+
+| Goal | With | How |
+| --- | --- | --- |
+| Known vulnerabilities in what is installed | Microsoft Defender Vulnerability Management, Dependency-Track, Grype | Pitstop gives its inventory as CycloneDX and reads their findings back |
+| Containers | Docker Desktop, OrbStack, Colima, Podman | [Convoy](docs/planned/convoy.md) asks their command line |
+
+**Left to others**: finding and stopping malware (XProtect, an EDR such as Microsoft Defender for Endpoint,
+ClamAV, YARA), the contents of traffic (Wireshark), filtering DNS (AdGuard Home, Pi-hole), cleaning up
+(kondo, npkill, Mole), making backups (restic, Arq). The suite shows; those act.
+
 ## Modules
 
 A module is one of the apps running as a process of its own and drawing inside the Patina window:

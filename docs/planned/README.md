@@ -79,10 +79,10 @@ A bulletin about an exploit asks three questions, and only two are the suite's:
 
 | Question | How | Whose |
 | --- | --- | --- |
-| Am I vulnerable? | Compare versions | Pitstop, once it lists runtimes (Node, Python through nvm, pyenv, Homebrew) and can read a list of version ranges |
-| Is it being used against me? | Behaviour: who starts what | Redline and Scout. Proposed: a Scout finding when a runtime such as node or python starts a shell |
+| Am I vulnerable? | Compare versions | Pitstop: it lists Node.js and Python versions, and `--ranges` compares with an advisory's versions |
+| Is it being used against me? | Behaviour: who starts what | Redline and Scout, which has a finding for a runtime such as node or python that starts a shell |
 | Is the exploit on my disk? | Hashes and patterns over the disk | Not the suite's: XProtect, Defender, ClamAV, YARA have the database |
 
-One narrow part of the third is the suite's, because it knows what runs: Scout could take a list of
-hashes from a bulletin and say whether one of those files is running or starts by itself. No scan of the
+One narrow part of the third is the suite's, because it knows what runs: `scout-cli --hashes` takes a list of
+hashes from a bulletin and says whether one of those files is running or starts by itself. No scan of the
 disk. The bulletins themselves come from others: CISA's KEV list and OSV, or a paid service.
