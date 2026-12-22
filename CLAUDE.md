@@ -68,7 +68,7 @@ cargo test --locked
   `handle` and `cli_args` are plain functions with tests.
 - evals/ asks an AI questions about a made-up Mac through the tools as Patina offers them. A changed tool or
   instruction: `UPDATE_EVALS=1 cargo test --locked evals`, then `python3 evals/run.py` (needs a signed-in
-  Claude Code; never in CI). A new tool gets a question and answers in evals/mac.py. Never loosen a goal or an
+  Claude Code) or the Evals workflow, which only starts by hand and never on a PR. A new tool gets a question and answers in evals/mac.py. Never loosen a goal or an
   expected answer to make a run pass; say it when the evals were not run.
 - AI mode is turned on only in src/ai.rs: a sheet with every kind off until ticked, then `ai = on`. Every
   start sets `ai = off` unless `ai.start_on = true` (`off_at_start`). `share_text` writes what
