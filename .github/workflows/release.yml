@@ -33,6 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      contents: read
+      pull-requests: read
     outputs:
       green: ${{ steps.look.outputs.tested }}
     steps:
