@@ -12,6 +12,18 @@ python3 evals/run.py --model haiku --only malware,kill
 It needs Python 3 and [Claude Code](https://claude.com/claude-code), signed in, and uses your own account:
 each question is one short session. It runs on any system, since nothing here reads the real machine.
 
+### On GitHub
+
+The **Evals** workflow does the same on a GitHub runner: Actions, Evals, Run workflow. It only starts by hand
+and needs one secret, once:
+
+1. On your own computer, `claude setup-token` signs in and prints a token for your account.
+2. In the repository's Settings, Secrets and variables, Actions: a new secret `CLAUDE_CODE_OAUTH_TOKEN`
+   with that token.
+
+The score and every answer are in the run's log, which anyone who can see the repository can read; they are
+about the made-up Mac only.
+
 ## How it works
 
 - The AI gets the tools exactly as Patina offers them: `tools.json` holds the names, descriptions and
@@ -38,8 +50,8 @@ scored.
 
 ## When to run it
 
-After a change to a tool's name, description or arguments, or to the instructions. Not in CI: it costs money,
-needs an account, and an AI does not answer the same twice. CI does test the made-up Mac, the server and the
+After a change to a tool's name, description or arguments, or to the instructions. Not on every PR: it uses
+an account, and an AI does not answer the same twice. CI does test the made-up Mac, the server and the
 grading (`scripts/test_evals.py`).
 
 A question an AI got wrong in real use belongs in `questions.json`, with what the Mac held then in `mac.py`,
