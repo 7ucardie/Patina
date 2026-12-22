@@ -84,6 +84,9 @@ cargo test --locked
   committed with Cargo.toml and Cargo.lock. Cargo.toml asks for each app's fetched version exactly, as
   crates.io needs a version next to a path; CI checks they match.
   A change that needs a new app commit pins it, even on that app's PR branch, until the app PR is merged.
+- scripts/macs.py decides when CI gets a Mac and when a run is tried again, for every repository of the suite:
+  they use .github/actions/mac and .github/actions/retry pinned by commit. When it cannot find out, a Mac is
+  needed. A skipped `macos-latest` never counts as tested. Plain functions with tests.
 - Comment only the why. Update README.md when a section, link, script, module, catalog entry or
   network use changes. A module's whole pipeline (hello, a first frame, Quit) is tested in that app's
   repository against its own binary.

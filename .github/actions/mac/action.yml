@@ -1,0 +1,20 @@
+name: Is a Mac needed
+description: >
+  Whether CI needs one of GitHub's few Macs now: not for documentation alone, and not after a merge
+  whose content a Mac already passed on in the pull request. Rules and tests in scripts/macs.py.
+outputs:
+  needed:
+    description: "true or false; true when it could not find out"
+    value: ${{ steps.look.outputs.needed }}
+  tested:
+    description: "true when a Mac already passed on exactly this content"
+    value: ${{ steps.look.outputs.tested }}
+runs:
+  using: composite
+  steps:
+    - id: look
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        HERE: ${{ github.action_path }}
+      run: python3 "$HERE/../../../scripts/macs.py" needed

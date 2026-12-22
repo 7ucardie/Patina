@@ -395,8 +395,13 @@ rm -rf apps && sh scripts/fetch-apps.sh && python3 scripts/app_versions.py && ca
 
 and commit `scripts/apps.lock` and `Cargo.lock` together. A pin may also name a commit on an app's PR branch
 while the two are worked on together. CI builds the pins; a second job, *apps at their tips (advisory)*, builds
-the newest commits on every PR and once a day, and never turns a PR red: it says early that the next update
-needs work.
+the newest commits once a day and by hand: it says early that the next update needs work.
+
+GitHub has few Macs free, so the suite asks for one only when it tells something new (`scripts/macs.py`, for
+every repository of the suite): not for a PR that only changes documentation, and not after a merge whose
+content a Mac already passed on in the PR. When main had moved on, the merge does get its own Mac. A CI run
+that only failed because no Mac was free runs again by itself, up to three attempts. A release counts as
+tested only when a Mac passed on exactly that content.
 
 Checks, as CI runs them on macOS:
 

@@ -17,7 +17,21 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # GitHub has few Macs free, so CI asks for one only when it tells something new (scripts/macs.py).
+  mac:
+    runs-on: ubuntu-latest
+    outputs:
+      needed: ${{ steps.mac.outputs.needed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: mac
+        uses: ./.github/actions/mac
+
   check:
+    needs: mac
+    if: needs.mac.outputs.needed == 'true'
     # macOS only: Redline, one of the three apps, reads libproc and Mach.
     name: macos-latest
     runs-on: macos-latest
@@ -70,10 +84,10 @@ jobs:
           if-no-files-found: error
 
   # The apps at their branches' newest commits, as the next scripts/update-apps.sh would pin them.
-  # It never turns a PR red: it says early that updating the pins needs work.
+  # Once a day and by hand: it says early that updating the pins needs work.
   tips:
     name: apps at their tips (advisory)
-    if: github.workflow == 'CI'
+    if: github.workflow == 'CI' && contains(fromJSON('["schedule", "workflow_dispatch"]'), github.event_name)
     runs-on: macos-latest
     continue-on-error: true
     steps:
