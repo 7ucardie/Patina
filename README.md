@@ -208,9 +208,9 @@ sends anything by itself: a file you give, a command line you run, a page you op
 | What is out of date? | Homebrew, macOS's own update search | Pitstop asks both |
 | Is my work somewhere else too? | Time Machine, git remotes, cloud-synced folders | Spare looks whether they hold it; it makes no backup |
 | Am I in range of this advisory? | Anything that gives the [OSV](https://ossf.github.io/osv-schema/) format | `pitstop-cli --ranges FILE` (on Pitstop's main) |
-| Does something on this list run here? | A threat bulletin or feed with SHA-256 hashes | `scout-cli --hashes FILE` (after Scout 0.2.2) |
+| Does something on this list run here? | A threat bulletin or feed with SHA-256 hashes | `scout-cli --hashes FILE` (on Scout's main) |
 
-**By hand**: every app's command line has `--json`. A fleet tool (osquery with Fleet, an MDM) or a SIEM
+**By hand**: the command line of every app but Contain has `--json`. A fleet tool (osquery with Fleet, an MDM) or a SIEM
 (Splunk, Elastic, Microsoft Sentinel) can run it and take in the answer; the suite has no connector for them.
 
 **Planned**
