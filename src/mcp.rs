@@ -694,6 +694,34 @@ mod tests {
         assert_eq!(r["error"]["code"], -32602);
     }
 
+    /// The evals ask an AI with these words, so a changed description must reach them. After a
+    /// change: `UPDATE_EVALS=1 cargo test --locked evals`, and run the evals again.
+    #[test]
+    fn evals_offer_the_tools_as_they_are() {
+        let all = share(true, &Kind::ALL);
+        let mut list =
+            call(json!({"jsonrpc":"2.0","id":1,"method":"tools/list"}), &all)["result"].clone();
+        for (shown, tool) in list["tools"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .zip(tools())
+        {
+            shown["kind"] = tool.kind.key().into();
+        }
+        let kinds: Vec<&str> = Kind::ALL.iter().map(|k| k.key()).collect();
+        list["instructions"] = instructions(&all)
+            .replace(&kinds.join(", "), "{shared}")
+            .into();
+        let file = concat!(env!("CARGO_MANIFEST_DIR"), "/evals/tools.json");
+        if std::env::var_os("UPDATE_EVALS").is_some() {
+            let text = serde_json::to_string_pretty(&list).unwrap();
+            std::fs::write(file, text + "\n").unwrap();
+        }
+        let kept: Value = serde_json::from_str(&std::fs::read_to_string(file).unwrap()).unwrap();
+        assert_eq!(kept, list, "evals/tools.json is behind");
+    }
+
     #[test]
     fn protocol_edges() {
         let s = share(true, &Kind::ALL);
