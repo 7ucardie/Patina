@@ -1,0 +1,354 @@
+{
+  "tools": [
+    {
+      "name": "processes",
+      "description": "The processes on this Mac, the busiest first: CPU, memory, threads, disk and network rates, user, name and path. Never command lines or environments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "sort": {
+            "type": "string",
+            "enum": [
+              "cpu",
+              "memory",
+              "disk",
+              "network",
+              "threads",
+              "pid",
+              "name"
+            ],
+            "description": "What to sort by; cpu by default."
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many processes; 20 by default."
+          },
+          "search": {
+            "type": "string",
+            "description": "Only processes whose name or path contains this."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "processes"
+    },
+    {
+      "name": "process",
+      "description": "One process in detail: path, parent, start time, rates, working folder, open files, sockets and threads.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "pid": {
+            "type": "integer",
+            "description": "The process id."
+          }
+        },
+        "required": [
+          "pid"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "processes"
+    },
+    {
+      "name": "processes_using_folder",
+      "description": "The processes that run from a folder, work in it or hold a file in it open, each with how it uses the folder.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "folder": {
+            "type": "string",
+            "description": "An absolute path, or one starting with ~/."
+          }
+        },
+        "required": [
+          "folder"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "processes"
+    },
+    {
+      "name": "disk_usage",
+      "description": "What is in a folder, biggest first: size on disk, share, number of items, last change, and whether it is a git repository. Scans the folder, which can take a while for a big one.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "An absolute path, or one starting with ~/."
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many entries; 20 by default."
+          },
+          "logical": {
+            "type": "boolean",
+            "description": "Sizes as file length instead of space on disk."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "disk"
+    },
+    {
+      "name": "largest_files",
+      "description": "The biggest files anywhere under a folder.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "An absolute path, or one starting with ~/."
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many files; 20 by default."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "disk"
+    },
+    {
+      "name": "git_repositories",
+      "description": "The git repositories under a folder, biggest first: branch, number of changed files, last commit. Remote addresses come without user names or passwords.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "An absolute path, or one starting with ~/."
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many repositories; 20 by default."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "disk"
+    },
+    {
+      "name": "volumes",
+      "description": "The volumes and how full they are.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "disk"
+    },
+    {
+      "name": "startup_items",
+      "description": "Everything that starts by itself: launch agents and daemons, login items, cron jobs, login hooks and extensions, with state, trigger and who signed them. Apple's own are left out unless all is true. Never program arguments or environment variables.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "all": {
+            "type": "boolean",
+            "description": "Include Apple's own items."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "agent",
+              "daemon",
+              "login",
+              "cron",
+              "hook",
+              "sysext",
+              "kext"
+            ]
+          },
+          "unsigned": {
+            "type": "boolean",
+            "description": "Only items not signed by Apple, the App Store or an identified developer."
+          },
+          "search": {
+            "type": "string",
+            "description": "Only items whose name, label, program or app contains this."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "startup"
+    },
+    {
+      "name": "backups",
+      "description": "The state of Time Machine, and per work folder and git repository whether the work exists anywhere else (a backup, a synced cloud folder, a git remote): Safe, Partly or At risk, with the reason.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "at_risk": {
+            "type": "boolean",
+            "description": "Only folders that are not safe."
+          },
+          "search": {
+            "type": "string",
+            "description": "Only folders whose path contains this."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "backups"
+    },
+    {
+      "name": "network_connections",
+      "description": "Every network connection and listening port per process, measured over one second: protocol, ports, state, traffic per second. Remote addresses and host names only if the user shares network addresses too.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "listening": {
+            "type": "boolean",
+            "description": "Only listening ports."
+          },
+          "sort": {
+            "type": "string",
+            "enum": [
+              "total",
+              "in",
+              "out",
+              "process",
+              "pid",
+              "remote"
+            ]
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "description": "How many rows; 20 by default."
+          },
+          "search": {
+            "type": "string",
+            "description": "Only rows whose process or path (or, when shared, address or host name) contains this."
+          },
+          "names": {
+            "type": "boolean",
+            "description": "Look up host names with reverse DNS; asks the configured DNS server. Only when network addresses are shared."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "network"
+    },
+    {
+      "name": "findings",
+      "description": "What stands out on this Mac, from Scout: unsigned startup items, programs running from temporary, downloaded or hidden places, listeners on every interface, each with why and which app shows it. Something to look at, not a verdict.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "unusual": {
+            "type": "boolean",
+            "description": "Only what is unusual or stands out."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "findings"
+    },
+    {
+      "name": "remote_targets",
+      "description": "The other computers and clusters in Lookout's list: each name, how it is reached (ssh, kubectl, aws ecs, az, gcloud, stackit) and the views it has.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "remote"
+    },
+    {
+      "name": "remote_view",
+      "description": "one view of one computer or cluster from Lookout's list, asked now through the user's own ssh, kubectl or cloud CLI, read only: overview, processes, disk, network, startup, findings (computers); nodes, pods, deployments, events (Kubernetes); services, tasks (ECS); containerapps, cloudrun, servers (clouds). A refusal says which layer refused.",
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "target"
+        ],
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "A name from remote_targets."
+          },
+          "view": {
+            "type": "string",
+            "description": "A view of that target; its first view when left out."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "remote"
+    },
+    {
+      "name": "ai_projects",
+      "description": "The AI coding projects Hangar knows: path, agent, sessions, time spent, git state and work at risk (uncommitted, unpushed, no remote).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "kind": "projects"
+    }
+  ],
+  "instructions": "Read-only answers about this Mac from the Patina suite (Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout). The user shares: {shared}. The tools never change anything and never return command lines, program arguments, environments or passwords."
+}

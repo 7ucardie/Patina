@@ -366,6 +366,9 @@ claude mcp add --scope user patina -- /Applications/Patina.app/Contents/MacOS/pa
 Other tools take the same command, `/Applications/Patina.app/Contents/MacOS/patina mcp`, in their MCP
 settings.
 
+Whether an AI picks the right tool and draws the right conclusion is measured with 23 questions about a
+made-up Mac: [evals/](evals/README.md).
+
 ## Build and run
 
 The apps are fetched next to this crate, then it builds like any other:
