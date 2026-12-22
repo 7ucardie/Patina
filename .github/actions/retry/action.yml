@@ -1,0 +1,13 @@
+name: Run again without a Mac
+description: >
+  For a workflow_run of CI: runs its jobs again when all that went wrong is that GitHub had no Mac free,
+  up to three attempts. Needs actions: write. Rules and tests in scripts/macs.py.
+runs:
+  using: composite
+  steps:
+    - id: look
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        HERE: ${{ github.action_path }}
+      run: python3 "$HERE/../../../scripts/macs.py" retry

@@ -33,21 +33,16 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      contents: read
+      pull-requests: read
     outputs:
-      green: ${{ steps.look.outputs.green }}
+      green: ${{ steps.look.outputs.tested }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - id: look
-        run: |
-          set -euo pipefail
-          n="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&status=success" --jq .total_count)"
-          if [ "${n:-0}" -gt 0 ]; then
-            echo "CI already passed on $GITHUB_SHA."
-            echo "green=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "green=false" >> "$GITHUB_OUTPUT"
-          fi
-        env:
-          GH_TOKEN: ${{ github.token }}
+        uses: ./.github/actions/mac
 
   ci:
     needs: tested
