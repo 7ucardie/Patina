@@ -100,9 +100,10 @@ flowchart TD
     S["Scout: a process from a temporary folder,<br/>a listener on every interface"] --> B
     B["Redline: the agent's process, grouped:<br/>every child under it, who started what"]
     B --> C["A child you did not ask for:<br/>its command line, working folder, open files"]
-    C -- "Show in Relay" --> D["Relay: the hosts it talks to,<br/>bytes in and out, the ports it opened"]
-    C -- "Follow" --> F["Scout Follow: what is new from now on:<br/>connections, listeners, children, files,<br/>startup items"]
-    F --> G["Ignition: did it make itself<br/>start again? A new launch agent, cron"]
+    C --> T["Scout: the same child as a finding,<br/>when it stands out"]
+    T -- "Show in Relay" --> D["Relay: the hosts it talks to,<br/>bytes in and out, the ports it opened"]
+    T -- "Follow" --> F["Scout Follow: what is new from now on:<br/>connections, listeners, children, files,<br/>startup items"]
+    F -- "Show in Ignition" --> G["Ignition: did it make itself<br/>start again? A new launch agent, cron"]
     C --> H{"Stop it?"}
     D --> H
     H -- "hold it still, look first" --> I["Contain: Pause.<br/>No CPU, no network, nothing lost"]
