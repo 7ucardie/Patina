@@ -38,7 +38,7 @@ without asking.
 
 Or [build it yourself](#build-and-run). A tag `vX.Y.Z` that matches the version in Cargo.toml makes a
 release: the Release workflow builds both archives and publishes them. The same workflow can be started
-from the Actions tab (Release › Run workflow, with the tag), which creates the tag on main when the
+from the Actions tab (Release › Run workflow; leave the tag empty for the version in Cargo.toml), which creates the tag on main when the
 release is published.
 
 ## What it shows
