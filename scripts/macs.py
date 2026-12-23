@@ -20,6 +20,8 @@ NO_RUNNER = "was not acquired by Runner"
 ATTEMPTS = 3
 # GitHub lists at most this many files of a comparison.
 MOST_FILES = 300
+# How many commits of main a release looks back for the one a Mac tested.
+STEPS_BACK = 15
 
 
 def gh(path, *options):
@@ -29,15 +31,19 @@ def gh(path, *options):
     return json.loads(out.stdout) if out.stdout.strip() else {}
 
 
-def only_docs(files):
-    """Whether no Mac could tell anything about these files. ci.yml itself always gets one."""
+def beside_the_app(name):
+    """Whether cargo never reads this file, so that no build or test can differ by it."""
+    folders = (".github/", "docs/")
+    script = name.endswith(".py") and name.startswith(("scripts/", "evals/"))
+    return name.endswith(".md") or name.startswith(folders) or script
 
-    def doc(name):
-        workflow = name.startswith(".github/workflows/") and name != ".github/workflows/ci.yml"
-        return name.endswith(".md") or name.startswith("docs/") or workflow
 
+def only_docs(files, ci_counts=True):
+    """Whether no Mac could tell anything about these files. A changed ci.yml has to show itself on a
+    Mac once, but it does not change the app a release is made of (ci_counts=False)."""
     names = [n for f in files for n in (f["filename"], f.get("previous_filename")) if n]
-    return bool(names) and len(files) < MOST_FILES and all(map(doc, names))
+    known = bool(names) and len(files) < MOST_FILES
+    return known and all(beside_the_app(n) and not (ci_counts and n == ".github/workflows/ci.yml") for n in names)
 
 
 def changed(event, get, repo):
@@ -81,6 +87,26 @@ def tested(sha, get, repo, apple_silicon=False):
     return None
 
 
+def tested_app(sha, get, repo):
+    """The run in which a Mac with Apple silicon passed on this app, or None.
+
+    Walks back over commits that changed nothing cargo reads, since a release would otherwise wait for a
+    Mac to test the same code again after every change to a workflow or a document.
+    """
+    for _ in range(STEPS_BACK):
+        run = tested(sha, get, repo, apple_silicon=True)
+        if run:
+            return run
+        parents = get(f"repos/{repo}/commits/{sha}")["parents"]
+        if not parents:
+            return None
+        before = parents[0]["sha"]
+        if not only_docs(get(f"repos/{repo}/compare/{before}...{sha}").get("files", []), ci_counts=False):
+            return None
+        sha = before
+    return None
+
+
 def needed(name, ref, event, sha, get, repo):
     """(whether CI needs a Mac now, the run that tested this content, why)."""
     if name == "pull_request":
@@ -96,7 +122,7 @@ def needed(name, ref, event, sha, get, repo):
         return True, None, "no Mac saw this content yet"
     # A tag, a schedule or by hand: someone asked for the whole check. A release asks here whether it may
     # skip its own, and most people run it on Apple silicon.
-    return True, tested(sha, get, repo, apple_silicon=True), f"started by {name}"
+    return True, tested_app(sha, get, repo), f"started by {name}"
 
 
 def lacked_a_mac(jobs, messages):

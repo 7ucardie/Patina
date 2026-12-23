@@ -401,8 +401,9 @@ GitHub has few Macs free, so the suite asks for one only when it tells something
 every repository of the suite): not for a PR that only changes documentation, and not after a merge whose
 content a Mac already passed on in the PR. When main had moved on, the merge does get its own Mac. A CI run
 that only failed because no Mac was free runs again by itself, up to three attempts: the second on an Intel
-Mac, which GitHub has more often, the third on Apple silicon again. A release counts as tested only when a
-Mac with Apple silicon passed on exactly that content; its own checks never use an Intel Mac.
+Mac, which GitHub keeps apart, the third on Apple silicon again. A release counts as
+tested only when a Mac with Apple silicon passed on the same app: it looks back over commits that only changed
+documentation, workflows or scripts cargo never reads. Its build may use an Intel Mac, its tests never do.
 
 Checks, as CI runs them on macOS:
 
