@@ -86,7 +86,8 @@ cargo test --locked
   A change that needs a new app commit pins it, even on that app's PR branch, until the app PR is merged.
 - scripts/macs.py decides when CI gets a Mac and when a run is tried again, for every repository of the suite:
   they use .github/actions/mac and .github/actions/retry pinned by commit. When it cannot find out, a Mac is
-  needed. A skipped `macos-latest` never counts as tested. Plain functions with tests.
+  needed. A skipped `macos-latest` never counts as tested, and for a release an Intel Mac (`macos-15-intel`,
+  only CI's second attempt) does not either. Plain functions with tests.
 - Comment only the why. Update README.md when a section, link, script, module, catalog entry or
   network use changes. A module's whole pipeline (hello, a first frame, Quit) is tested in that app's
   repository against its own binary.
