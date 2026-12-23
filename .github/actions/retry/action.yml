@@ -1,7 +1,7 @@
 name: Run again without a Mac
 description: >
   For a workflow_run of CI: runs its jobs again when all that went wrong is that GitHub had no Mac free,
-  up to three attempts. Needs actions: write. Rules and tests in scripts/macs.py.
+  up to ten attempts. Needs actions: write. Rules and tests in scripts/macs.py.
 runs:
   using: composite
   steps:

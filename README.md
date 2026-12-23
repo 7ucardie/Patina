@@ -400,8 +400,8 @@ the newest commits once a day and by hand: it says early that the next update ne
 GitHub has few Macs free, so the suite asks for one only when it tells something new (`scripts/macs.py`, for
 every repository of the suite): not for a PR that only changes documentation, and not after a merge whose
 content a Mac already passed on in the PR. When main had moved on, the merge does get its own Mac. A CI run
-that only failed because no Mac was free runs again by itself, up to three attempts: the second on an Intel
-Mac, which GitHub keeps apart, the third on Apple silicon again. A release counts as
+that only failed because no Mac was free runs again by itself, up to ten attempts: the second on an Intel
+Mac, which GitHub keeps apart, the others on Apple silicon. A release counts as
 tested only when a Mac with Apple silicon passed on the same app: it looks back over commits that only changed
 documentation, workflows or scripts cargo never reads. Its build may use an Intel Mac, its tests never do.
 
