@@ -1,7 +1,7 @@
 """Asks GitHub for a Mac only when one tells something new, and again when GitHub had none.
 
 GitHub has few Macs free: a job that gets none within 15 minutes is cancelled. CI asks for Apple silicon
-first; its second attempt asks for an Intel Mac, which GitHub has apart, and the third for Apple silicon
+first; its second attempt asks for an Intel Mac, which GitHub has apart, and the ones after it for Apple silicon
 again. The suite's repositories use this through .github/actions/mac and .github/actions/retry.
 
     macs.py needed    # writes needed= and tested= to $GITHUB_OUTPUT
@@ -17,7 +17,8 @@ JOB = "macos-latest"
 # The label a job asked for; on an Intel Mac the job keeps its name.
 APPLE_SILICON = "macos-latest"
 NO_RUNNER = "was not acquired by Runner"
-ATTEMPTS = 3
+# Each waits up to 15 minutes, so this sits out a busy evening.
+ATTEMPTS = 10
 # GitHub lists at most this many files of a comparison.
 MOST_FILES = 300
 # How many commits of main a release looks back for the one a Mac tested.

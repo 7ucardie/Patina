@@ -129,7 +129,7 @@ class Macs(unittest.TestCase):
             return macs.retry({"workflow_run": {"id": 7, "conclusion": conclusion, "run_attempt": attempt}}, get, R)
 
         self.assertEqual(go([no_mac, ok], none), "repos/o/r/actions/runs/7/rerun-failed-jobs")
-        self.assertIsNone(go([no_mac, ok], none, attempt=3))
+        self.assertIsNone(go([no_mac, ok], none, attempt=macs.ATTEMPTS))
         self.assertIsNone(go([no_mac, ok], newer, conclusion="cancelled"))
         self.assertIsNone(go([no_mac, broken], none))
         self.assertIsNone(go([ok], none, conclusion="success"))

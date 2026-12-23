@@ -1,4 +1,4 @@
-# A run that only failed because GitHub had no Mac free runs again by itself, up to three attempts.
+# A run that only failed because GitHub had no Mac free runs again by itself, up to ten attempts.
 # A release goes on with its draft, and publishing skips what crates.io already has.
 name: Retry
 
