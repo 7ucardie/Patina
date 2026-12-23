@@ -5,11 +5,11 @@
 # worked on together.
 #
 # name     repository                                  branch        commit
-redline    https://github.com/7ucardie/Redline.git     main          41a07c0491fbbf1f3b58164c902c572be756e9faeca83cc43b48f2c2a5582a2e
-rustdu     https://github.com/7ucardie/RustDU.git      main          d439d999fcb39e625025e79099aff9d02e791406
+redline    https://github.com/7ucardie/Redline.git     main          0a8446e714dc06f7c14d444d89fda40edec2e39c6c376aeb435bc3a66cf5199e
+rustdu     https://github.com/7ucardie/RustDU.git      main          c765f2b01374e47453cc15b83b43f830603a814e
 hangar     https://github.com/7ucardie/hangar.git      main          c0937b9d99195a8d2fee53125dedb9c7d6a027f933f25bd287a80ce7d9eaf879
-ignition   https://github.com/7ucardie/Ignition.git    main          d4779f0e4dbfbea1ff3c7d6fad234613e94a266d4b33d10a1610a45f0614a97e
-spare      https://github.com/7ucardie/Spare.git       main          2bf91e0a2d6748cf7f3544ff340549fc186866e3866508e01a57a9e5164b9904
-relay      https://github.com/7ucardie/Relay.git       main          d3d5e10cbc269884497d00ab6dc612977d40f2215f75d29c5b79041a1a911053
-scout      https://github.com/7ucardie/Scout.git       main          b1df824ea715a85d39d2028f97ff9d0a77aef9f4f716e445bc45d33cd1ead0b8
-lookout    https://github.com/7ucardie/Lookout.git     main          a1f4b4926491d2ff7fbc6061c3a551397ac823bb56d8d22c27354eaa4734d033
+ignition   https://github.com/7ucardie/Ignition.git    main          b7b5905c78e75057ab9ff7bf9d0cfaab2c57e62fbdb257d113d31ae38d7bce6a
+spare      https://github.com/7ucardie/Spare.git       main          ac7004320c632282b55081c1ddffc4a3a1733a6c8af197fb3ed61f6d14776ec8
+relay      https://github.com/7ucardie/Relay.git       main          4c16eb46d89e8a8bf1e9bef5dec0a9e923b3e3e6ca5b33973e2b27dc3f1c5d8a
+scout      https://github.com/7ucardie/Scout.git       main          353c051b2b816340d920b6ae8484d90be79754f9e2aecb6eb8c7386a00a1ab5b
+lookout    https://github.com/7ucardie/Lookout.git     main          58e720ebb49949fe12b272e1a7c2db4d606086a010cb951b01bae550d2654080
