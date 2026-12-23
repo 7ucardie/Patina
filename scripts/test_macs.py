@@ -5,11 +5,14 @@ import macs
 R = "o/r"
 
 
-def github(trees, runs, pulls=(), files=()):
+def github(trees, runs, pulls=(), files=(), parents=None):
     """Answers like GitHub's, from commit -> tree and commit -> the jobs of its green run."""
 
     def get(path):
         path = path.removeprefix(f"repos/{R}/")
+        if path.startswith("commits/") and path.count("/") == 1:
+            before = (parents or {}).get(path.split("/")[1])
+            return {"parents": [{"sha": before}] if before else []}
         if path.startswith("git/commits/"):
             return {"tree": {"sha": trees[path.split("/")[2]]}}
         if path.endswith("/pulls"):
@@ -21,7 +24,7 @@ def github(trees, runs, pulls=(), files=()):
             jobs = runs[path.split("/")[2]]
             return {"jobs": [{"name": n, "conclusion": c, "labels": label or [n]} for n, c, *label in jobs]}
         if path.startswith("compare/"):
-            return {"files": list(files)}
+            return {"files": files[path.split("...")[1]] if isinstance(files, dict) else list(files)}
         if "/files" in path:
             return list(files)
         raise AssertionError(path)
@@ -54,6 +57,29 @@ class Macs(unittest.TestCase):
         # Nothing known, or a list GitHub cut off, is not "only documentation".
         self.assertFalse(macs.only_docs([]))
         self.assertFalse(macs.only_docs([f("a.md")] * 300))
+
+    def test_beside_the_app(self):
+        for name in ("scripts/macs.py", "evals/run.py", ".github/actions/mac/action.yml", "README.md"):
+            self.assertTrue(macs.beside_the_app(name), name)
+        # Read by the build or the bundle.
+        for name in ("scripts/apps.lock", "packaging/macos-app.sh", "Cargo.lock", "evals/tools.json", "assets/a.png"):
+            self.assertFalse(macs.beside_the_app(name), name)
+        self.assertTrue(macs.only_docs([f(".github/workflows/ci.yml")], ci_counts=False))
+
+    def test_a_release_looks_back_over_what_the_app_is_not(self):
+        # c changed a workflow, b changed CI and only an Intel Mac saw it, a passed on Apple silicon.
+        runs = {"a": GREEN, "b": INTEL}
+        parents = {"c": "b", "b": "a", "a": "z"}
+        files = {"c": [f(".github/workflows/release.yml")], "b": [f(".github/workflows/ci.yml")], "a": [f("src/a.rs")]}
+
+        def release(files, runs=runs):
+            get = github({}, runs, files=files, parents=parents)
+            return macs.needed("workflow_dispatch", "refs/heads/main", {}, "c", get, R)[1]
+
+        self.assertEqual(release(files), "run/a")
+        self.assertIsNone(release(dict(files, b=[f("src/b.rs")])))
+        # Code nobody tested on Apple silicon is not looked past.
+        self.assertIsNone(release(files, {}))
 
     def test_a_pull_request(self):
         event = {"pull_request": {"number": 1}}

@@ -1,9 +1,10 @@
-# CI that only failed because GitHub had no Mac free runs again by itself, up to three attempts.
+# A run that only failed because GitHub had no Mac free runs again by itself, up to three attempts.
+# A release goes on with its draft, and publishing skips what crates.io already has.
 name: Retry
 
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Release, Publish apps]
     types: [completed]
 
 permissions: {}
