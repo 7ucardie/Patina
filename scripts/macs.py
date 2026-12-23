@@ -1,7 +1,8 @@
 """Asks GitHub for a Mac only when one tells something new, and again when GitHub had none.
 
-GitHub has few Macs free: a job that gets none within 15 minutes is cancelled. The suite's repositories
-use this through .github/actions/mac and .github/actions/retry.
+GitHub has few Macs free: a job that gets none within 15 minutes is cancelled. CI asks for Apple silicon
+first; its second attempt asks for an Intel Mac, which GitHub has apart, and the third for Apple silicon
+again. The suite's repositories use this through .github/actions/mac and .github/actions/retry.
 
     macs.py needed    # writes needed= and tested= to $GITHUB_OUTPUT
     macs.py retry     # runs the jobs again of a CI run that only lacked a Mac
@@ -13,6 +14,8 @@ import subprocess
 import sys
 
 JOB = "macos-latest"
+# The label a job asked for; on an Intel Mac the job keeps its name.
+APPLE_SILICON = "macos-latest"
 NO_RUNNER = "was not acquired by Runner"
 ATTEMPTS = 3
 # GitHub lists at most this many files of a comparison.
@@ -54,8 +57,8 @@ def changed(event, get, repo):
     return get(f"repos/{repo}/compare/{before}...{event['after']}").get("files", [])
 
 
-def tested(sha, get, repo):
-    """The CI run in which a Mac passed on exactly this content, or None.
+def tested(sha, get, repo, apple_silicon=False):
+    """The CI run in which a Mac, or one with Apple silicon, passed on exactly this content, or None.
 
     After a merge that is the pull request's own run, as long as main had not moved on: then the merge
     has the same tree as the pull request's last commit.
@@ -72,7 +75,8 @@ def tested(sha, get, repo):
         runs = get(f"repos/{repo}/actions/workflows/ci.yml/runs?head_sha={commit}&status=success")
         for run in runs["workflow_runs"]:
             jobs = get(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
-            if any(j["name"] == JOB and j["conclusion"] == "success" for j in jobs):
+            passed = [j for j in jobs if j["name"] == JOB and j["conclusion"] == "success"]
+            if any(not apple_silicon or APPLE_SILICON in j["labels"] for j in passed):
                 return run["html_url"]
     return None
 
@@ -83,15 +87,16 @@ def needed(name, ref, event, sha, get, repo):
         if only_docs(changed(event, get, repo)):
             return False, None, "only documentation changed"
         return True, None, "a pull request"
-    run = tested(sha, get, repo)
     if name == "push" and ref == "refs/heads/main":
+        run = tested(sha, get, repo)
         if run:
             return False, run, f"a Mac already passed on this content: {run}"
         if only_docs(changed(event, get, repo)):
             return False, None, "only documentation changed"
         return True, None, "no Mac saw this content yet"
-    # A tag, a schedule or by hand: someone asked for the whole check.
-    return True, run, f"started by {name}"
+    # A tag, a schedule or by hand: someone asked for the whole check. A release asks here whether it may
+    # skip its own, and most people run it on Apple silicon.
+    return True, tested(sha, get, repo, apple_silicon=True), f"started by {name}"
 
 
 def lacked_a_mac(jobs, messages):

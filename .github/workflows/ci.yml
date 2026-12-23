@@ -34,7 +34,8 @@ jobs:
     if: needs.mac.outputs.needed == 'true'
     # macOS only: Redline, one of the three apps, reads libproc and Mach.
     name: macos-latest
-    runs-on: macos-latest
+    # No Apple silicon free at GitHub: the second attempt takes an Intel Mac (Patina's scripts/macs.py).
+    runs-on: ${{ github.workflow == 'CI' && github.run_attempt == 2 && 'macos-15-intel' || 'macos-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -58,7 +59,7 @@ jobs:
       - name: Save macOS artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: patina-macos-arm64
+          name: patina-macos-${{ runner.arch == 'X64' && 'x64' || 'arm64' }}
           path: target/patina-macos.tar.gz
           if-no-files-found: error
 

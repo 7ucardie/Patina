@@ -18,7 +18,8 @@ def github(trees, runs, pulls=(), files=()):
             sha = path.split("head_sha=")[1].split("&")[0]
             return {"workflow_runs": [{"id": sha, "html_url": f"run/{sha}"}] if sha in runs else []}
         if "/jobs" in path:
-            return {"jobs": [{"name": n, "conclusion": c} for n, c in runs[path.split("/")[2]]]}
+            jobs = runs[path.split("/")[2]]
+            return {"jobs": [{"name": n, "conclusion": c, "labels": label or [n]} for n, c, *label in jobs]}
         if path.startswith("compare/"):
             return {"files": list(files)}
         if "/files" in path:
@@ -33,6 +34,7 @@ def f(name, was=None):
 
 
 GREEN = [("macos-latest", "success"), ("ubuntu-latest", "success")]
+INTEL = [("macos-latest", "success", "macos-15-intel"), ("ubuntu-latest", "success")]
 NO_MAC = [("macos-latest", "skipped"), ("ubuntu-latest", "success")]
 PR = {"merge_commit_sha": "merge", "merged_at": "2026-12-22", "head": {"sha": "head"}}
 PUSH = {"before": "old", "after": "merge"}
@@ -63,6 +65,8 @@ class Macs(unittest.TestCase):
         code = [f("src/a.rs")]
         same = {"head": "T", "merge": "T"}
         self.assertEqual(push(github(same, {"head": GREEN}, [PR], code)), (False, "run/head"))
+        # An Intel Mac is a Mac too, after a merge.
+        self.assertEqual(push(github(same, {"head": INTEL}, [PR], code)), (False, "run/head"))
         # main had moved on: the merge is something nobody tested.
         self.assertEqual(push(github({"head": "T", "merge": "U"}, {"head": GREEN}, [PR], code)), (True, None))
         # The pull request's green run had no Mac in it, or there was no green run.
@@ -80,6 +84,9 @@ class Macs(unittest.TestCase):
         self.assertEqual(release({"merge": NO_MAC, "head": GREEN}), (True, "run/head"))
         # main is green, but no Mac was in it: that is not tested.
         self.assertEqual(release({"merge": NO_MAC}), (True, None))
+        # Only an Intel Mac saw it: the release still needs Apple silicon.
+        self.assertEqual(release({"head": INTEL}), (True, None))
+        self.assertEqual(release({"merge": INTEL, "head": GREEN}), (True, "run/head"))
 
     def test_runs_again_only_for_want_of_a_mac(self):
         no_mac = {"id": 1, "name": "macos-latest", "conclusion": "cancelled", "runner_name": ""}

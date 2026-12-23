@@ -7,7 +7,7 @@ outputs:
     description: "true or false; true when it could not find out"
     value: ${{ steps.look.outputs.needed }}
   tested:
-    description: "true when a Mac already passed on exactly this content"
+    description: "for a release: true when a Mac with Apple silicon already passed on exactly this content"
     value: ${{ steps.look.outputs.tested }}
 runs:
   using: composite
