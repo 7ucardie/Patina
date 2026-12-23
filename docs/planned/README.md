@@ -68,7 +68,7 @@ As of 20 December 2026. Privacy weighs in: what shows more about a person waits 
 
 | | What | Why |
 | --- | --- | --- |
-| **Must** | Publish the released apps to crates.io and release Patina 0.5.4. Find why the nightly maintenance skips Hangar | What is built should be out; maintenance that skips an app is not maintenance |
+| **Must** | Publish the released apps to crates.io and release Patina 0.5.5. Find why the nightly maintenance skips Hangar | What is built should be out; maintenance that skips an app is not maintenance |
 | **Should** | [Seatbelt](https://github.com/7ucardie/Seatbelt) and [Pitstop](https://github.com/7ucardie/Pitstop): the command lines are in their repositories, next are Pitstop's Check, the links and a window each. [Privacy and the GDPR](../PRIVACY.md) | They carry the case for a Mac with no security product. The privacy page is what an organisation asks first |
 | **Could** | [Convoy](convoy.md). The hygiene views. DNS in Relay. Real screenshots in the README. Pitstop's inventory for a vulnerability manager, and its findings back | Useful, each on its own; none blocks another |
 | **Won't, for now** | [Gauge](gauge.md). A Windows version. A CVE database of Pitstop's own. Reading AgentsView's transcripts | Thin on Apple silicon; Sysinternals is there already; others keep that database, so Pitstop hands them its inventory instead; the step from what runs to what someone said |
