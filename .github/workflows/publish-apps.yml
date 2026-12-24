@@ -159,6 +159,15 @@ jobs:
         name: cargo publish
         run: |
           set -euo pipefail
+          # Build output committed by mistake, still in the tag v0.5.5: no part of the app, and 62 MB.
+          rm -rf incubator
+          # crates.io takes 10 MB and cuts a larger upload off without saying why; a dry run does not notice.
+          cargo package --no-verify --locked
+          size="$(wc -c < "$(ls target/package/patina-suite-*.crate)" | tr -d ' ')"
+          if [ "$size" -gt 10485760 ]; then
+            echo "::error::The crate is $size bytes; crates.io takes 10485760. See cargo package --list."
+            exit 1
+          fi
           if [ "$DRY_RUN" = true ]; then
             cargo publish --locked --dry-run
           elif [ -z "${CARGO_REGISTRY_TOKEN:-}" ]; then
