@@ -19,9 +19,9 @@ jobs:
   publish:
     name: ${{ matrix.repo }}
     # cargo publish builds what it uploads: Spare only builds on a Mac, the others also on Linux, where
-    # GitHub seldom keeps a job waiting for a machine. A Mac is the one RELEASE_RUNNER names, as in
+    # GitHub seldom keeps a job waiting for a machine. A Mac is the one MAC_RUNNER names, as in
     # release.yml; a second attempt goes to GitHub's Intel Mac.
-    runs-on: ${{ matrix.os != 'macos-latest' && 'ubuntu-latest' || github.run_attempt == 2 && 'macos-15-intel' || fromJSON(vars.RELEASE_RUNNER || '"macos-latest"') }}
+    runs-on: ${{ matrix.os != 'macos-latest' && 'ubuntu-latest' || github.run_attempt == 2 && 'macos-15-intel' || fromJSON(vars.MAC_RUNNER || '"macos-latest"') }}
     strategy:
       fail-fast: false
       matrix:
@@ -103,7 +103,7 @@ jobs:
   patina:
     needs: publish
     if: always()
-    runs-on: ${{ github.run_attempt == 2 && 'macos-15-intel' || fromJSON(vars.RELEASE_RUNNER || '"macos-latest"') }}
+    runs-on: ${{ github.run_attempt == 2 && 'macos-15-intel' || fromJSON(vars.MAC_RUNNER || '"macos-latest"') }}
     steps:
       - name: Patina's latest release, and whether crates.io has it
         id: want
