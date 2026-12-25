@@ -34,7 +34,7 @@ def gh(path, *options):
 
 def beside_the_app(name):
     """Whether cargo never reads this file, so that no build or test can differ by it."""
-    folders = (".github/", "docs/")
+    folders = (".github/", "docs/", "site/")
     script = name.endswith(".py") and name.startswith(("scripts/", "evals/"))
     return name.endswith(".md") or name.startswith(folders) or script
 

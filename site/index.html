@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Patina: eight Mac tools in one window</title>
-<meta name="description" content="Patina puts eight tools for your Mac side by side: processes, disk usage, AI coding projects, startup items, backups, network connections, what stands out among them, and your other computers and clusters. Optional AI mode for the AI tool you already use. Free and open source, written in Rust.">
-<meta property="og:title" content="Patina: eight Mac tools in one window">
+<title>Patina: what your Mac is doing, in one window</title>
+<meta name="description" content="Patina puts the tools of its suite side by side: processes, disk usage, AI coding projects, startup items, backups, network connections, what stands out among them, and your other computers and clusters. Optional AI mode for the AI tool you already use. Free and open source, written in Rust.">
+<meta property="og:title" content="Patina: what your Mac is doing, in one window">
 <meta property="og:description" content="What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, and who it talks to.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://7ucardie.github.io/Patina/">
@@ -155,7 +155,8 @@ table.t { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .app { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; }
 .app header { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
-.app header img { width: 52px; height: 52px; }
+.app header img, .app header .letter { width: 52px; height: 52px; flex: none; }
+.app header .letter { border-radius: 12px; background: var(--bg2); border: 1px solid var(--line); color: var(--green); display: grid; place-items: center; font: 700 22px ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .app h3 { font-size: 21px; }
 .app .q { color: var(--copper); font-size: 14px; font-weight: 600; }
 .app p { margin: 0 0 14px; color: var(--mute); font-size: 15.5px; flex: 1; }
@@ -183,6 +184,9 @@ table.t { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .cmp tbody th small { display: block; font-weight: 400; color: var(--mute); font-size: 13px; }
 .cmp td { color: var(--mute); }
 .cmp tr:last-child th, .cmp tr:last-child td { border-bottom: 0; }
+
+.flow { display: block; width: 100%; max-width: 760px; height: auto; border-radius: 12px; }
+.fine2 { color: var(--mute); font-size: 15px; margin: 16px 0 0; max-width: 760px; }
 
 .promises { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 40px; }
 .promise h3 { font-size: 18px; margin-bottom: 6px; display: flex; gap: 10px; align-items: center; }
@@ -243,6 +247,7 @@ footer a { color: var(--mute); }
     <a class="brand" href="./"><img src="assets/patina.png" alt="">Patina</a>
     <div class="links">
       <a href="#apps">Apps</a>
+      <a href="#integrations">Integrations</a>
       <a href="#ai">AI mode</a>
       <a href="#compare">Compare</a>
       <a href="#privacy">Privacy</a>
@@ -254,8 +259,8 @@ footer a { color: var(--mute); }
 
   <div class="hero">
     <div>
-      <h1>Eight Mac tools.<br><span>One window.</span></h1>
-      <p>What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, who it talks to, and what stands out among it all. Side by side, one click from each other.</p>
+      <h1>What your Mac is doing.<br><span>One window.</span></h1>
+      <p>What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, who it talks to, what stands out among it all, and how your other machines are doing. Side by side, one click from each other.</p>
       <div class="buttons">
         <a class="btn primary" href="https://github.com/7ucardie/Patina/releases/latest">Download for macOS</a>
         <a class="btn" href="https://github.com/7ucardie/Patina">View the source</a>
@@ -275,6 +280,7 @@ footer a { color: var(--mute); }
           <button role="tab" aria-selected="false" data-view="spare" title="Spare"><img src="assets/spare.png" alt="Spare"></button>
           <button role="tab" aria-selected="false" data-view="relay" title="Relay"><img src="assets/relay.png" alt="Relay"></button>
           <button role="tab" aria-selected="false" data-view="scout" title="Scout"><img src="assets/scout.png" alt="Scout"></button>
+          <button role="tab" aria-selected="false" data-view="lookout" title="Lookout"><img src="assets/lookout.png" alt="Lookout"></button>
         </div>
         <div class="views">
 
@@ -399,6 +405,23 @@ footer a { color: var(--mute); }
             </div>
           </div>
 
+          <div class="view" data-name="lookout" role="tabpanel">
+            <div class="tool"><span class="chip">staging</span><span class="stat">3 targets · <span class="bad">1 needs a look</span></span></div>
+            <table class="t">
+              <thead><tr><th style="width:32%">Pod</th><th class="wide" style="width:16%">Ready</th><th>Status</th><th class="r" style="width:20%">Restarts</th></tr></thead>
+              <tbody>
+                <tr class="in" style="--i:0"><td>api-6d9f</td><td class="wide">1/1</td><td><span class="dot bg-ok"></span>Running</td><td class="r">0</td></tr>
+                <tr class="in sel" style="--i:1"><td>worker-58c7</td><td class="wide">0/1</td><td><span class="dot bg-bad pulse" style="--d:1.4s"></span><span class="bad">CrashLoopBackOff</span></td><td class="r">41</td></tr>
+                <tr class="in" style="--i:2"><td>web-7b21</td><td class="wide">1/1</td><td><span class="dot bg-ok"></span>Running</td><td class="r">1</td></tr>
+              </tbody>
+            </table>
+            <div class="fstrip late" style="--d:2.2s">
+              <div><b>build-box</b> <span class="muted">over your own ssh</span></div>
+              <div class="ev late" style="--d:3.0s">disk 91% full, <span class="warn">full in about 6 days</span></div>
+              <div class="ev late" style="--d:3.8s">load 3.2 on 8 cores · 41 of 64 GB</div>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -409,7 +432,7 @@ footer a { color: var(--mute); }
   <div class="wrap">
     <div class="eyebrow">The apps</div>
     <h2>Each answers one question</h2>
-    <p class="lead">Every app is a program of its own, with its own repository and releases. Patina runs them in one window and starts each the first time you open it.</p>
+    <p class="lead">Every app is a program of its own, with its own repository. Most are sections of the Patina window, each started the first time you open it. Contain you add from the Apps window, and Seatbelt and Pitstop are command lines for now.</p>
     <div class="apps">
       <article class="app">
         <header><img src="assets/redline.png" alt=""><div><h3>Redline</h3><div class="q">What is running?</div></div></header>
@@ -443,7 +466,7 @@ footer a { color: var(--mute); }
       </article>
       <article class="app">
         <header><img src="assets/scout.png" alt=""><div><h3>Scout</h3><div class="q">What stands out?</div></div></header>
-        <p>Links what the other apps know: an unsigned agent, the process it runs, the hosts it talks to. Says why each finding stands out, and follows a process you do not trust. A tool to look with, not an antivirus.</p>
+        <p>Links what the other apps know: an unsigned agent, the process it runs, the hosts it talks to. Says why each finding stands out, such as a shell started by Node.js or Python, and follows a process you do not trust. On the command line it also compares with a list of hashes you give it. A tool to look with, not an antivirus.</p>
         <div class="meta"><span>macOS · Linux CLI</span><a href="https://github.com/7ucardie/Scout">GitHub</a></div>
       </article>
       <article class="app">
@@ -455,6 +478,16 @@ footer a { color: var(--mute); }
         <header><img src="assets/contain.png" alt=""><div><h3>Contain</h3><div class="q">What do I do about it?</div></div></header>
         <p>The one app that acts, and only after you say yes: pause or end a process, quarantine a file, block an address in macOS's firewall. Every action in a journal, with Undo where it exists. Choose Contain… on a row in Redline, Relay or Scout; never started by AI.</p>
         <div class="meta"><span>macOS · optional</span><a href="https://github.com/7ucardie/Contain">GitHub</a></div>
+      </article>
+      <article class="app">
+        <header><span class="letter" aria-hidden="true">&gt;_</span><div><h3>Seatbelt</h3><div class="q">Is the protection on?</div></div></header>
+        <p>Whether macOS's own protection is on and what is open: FileVault, the firewall, Gatekeeper, sharing, remote login. A list of facts, never a score; what it could not read is unknown, not safe.</p>
+        <div class="meta"><span>macOS · command line</span><a href="https://github.com/7ucardie/Seatbelt">GitHub</a></div>
+      </article>
+      <article class="app">
+        <header><span class="letter" aria-hidden="true">&gt;_</span><div><h3>Pitstop</h3><div class="q">What is out of date?</div></div></header>
+        <p>The updates macOS has found, Homebrew, every app's version, and each Node.js and Python side by side. Give it an advisory in the OSV format and it marks what is in range. It updates nothing itself.</p>
+        <div class="meta"><span>macOS · command line</span><a href="https://github.com/7ucardie/Pitstop">GitHub</a></div>
       </article>
     </div>
   </div>
@@ -520,7 +553,17 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section id="who">
+<section id="agents">
+  <div class="wrap">
+    <div class="eyebrow">AI agents</div>
+    <h2>When an agent does something it should not</h2>
+    <p class="lead">A coding agent runs as you, with your rights. What it says it did is in its transcript; what its processes did is on your Mac, and Patina shows that.</p>
+    <img class="flow" src="assets/agent-flow.svg" width="760" height="400" alt="Five steps through Patina: Hangar shows the project and its agent, Redline the child processes the agent started, Relay the host one of them talks to, Scout Follow what happens next, and Contain pauses the process after asking">
+    <p class="fine2">An illustration with made-up data, not a recording. With <a href="https://github.com/wesm/agentsview">AgentsView</a> on your Mac, Hangar and Redline open the agent's transcript too.</p>
+  </div>
+</section>
+
+<section class="alt" id="who">
   <div class="wrap">
     <div class="eyebrow">Who it is for</div>
     <h2>For anyone who wants to know what their Mac is doing, and to act on it if needed</h2>
@@ -558,6 +601,28 @@ footer a { color: var(--mute); }
         </ul>
       </div>
     </div>
+  </div>
+</section>
+
+<section id="integrations">
+  <div class="wrap">
+    <div class="eyebrow">Integrations</div>
+    <h2>It asks what your other tools already know</h2>
+    <p class="lead">And leaves to others what they do better. Nothing here sends anything by itself: a file you give, a command line you run, a page you open.</p>
+    <table class="cmp">
+      <thead><tr><th>Goal</th><th>With</th><th>How</th></tr></thead>
+      <tbody>
+        <tr><th>What did the agent say?</th><td data-h="With">AgentsView</td><td data-h="How">Hangar and Redline open its page on the project, session or process.</td></tr>
+        <tr><th>Let an AI tool look along</th><td data-h="With">Claude Code, Codex, Gemini CLI, opencode, over MCP</td><td data-h="How">AI mode: read-only, off at every start unless you choose otherwise, never Contain.</td></tr>
+        <tr><th>Servers and clusters</th><td data-h="With">Your own ssh, kubectl and cloud command lines</td><td data-h="How">Lookout uses the keys and configuration you already have.</td></tr>
+        <tr><th>What is out of date?</th><td data-h="With">Homebrew, macOS's own update search</td><td data-h="How">Pitstop asks both, on your Mac.</td></tr>
+        <tr><th>Is it somewhere else too?</th><td data-h="With">Time Machine, git remotes, synced folders</td><td data-h="How">Spare looks whether they hold your work.</td></tr>
+        <tr><th>Am I in range?</th><td data-h="With">Any advisory in the OSV format</td><td data-h="How"><code>pitstop-cli --ranges FILE</code></td></tr>
+        <tr><th>Does this run here?</th><td data-h="With">A threat bulletin with SHA-256 hashes</td><td data-h="How"><code>scout-cli --hashes FILE</code></td></tr>
+        <tr><th>Fleet and SIEM<small>By hand, no connector</small></th><td data-h="With">osquery with Fleet, an MDM, Splunk, Elastic, Sentinel</td><td data-h="How">They run a command line with <code>--json</code> and take in the answer.</td></tr>
+      </tbody>
+    </table>
+    <p class="fine2">Planned: known vulnerabilities through Defender Vulnerability Management, Dependency-Track or Grype, and containers through Docker, OrbStack, Colima and Podman.</p>
   </div>
 </section>
 
@@ -660,15 +725,19 @@ footer a { color: var(--mute); }
     <div>
       <div class="eyebrow">Command line</div>
       <h2>Also in your terminal</h2>
-      <p class="lead" style="margin-bottom:20px">RustDU and Redline have a command line too, for a server, an SSH session or a script, with <code>--json</code> for anything that reads it.</p>
+      <p class="lead" style="margin-bottom:20px">Every app but Contain answers on the command line too, for an SSH session or a script, with <code>--json</code> for anything that reads it.</p>
 <pre><code><span class="c"># where the space went, on Windows, macOS and Linux</span>
 rustdu-cli ~/code
 rustdu-cli --files -n 10 ~
 
 <span class="c"># what is running, on macOS and Linux</span>
 redline-cli --sort memory
-redline-cli ~/code       <span class="c"># who uses this folder</span></code></pre>
-      <p class="fine" style="color:var(--mute);font-size:15px;margin:14px 0 0">Redline is on <a href="https://crates.io/crates/patina-redline">crates.io</a>: <code>cargo install patina-redline</code> gives you <code>redline</code> and <code>redline-cli</code>. So is RustDU: <code>cargo install patina-rustdu</code> gives you <code>rustdu</code> and <code>rustdu-cli</code>, or only the command line with <code>--no-default-features --bin rustdu-cli</code>.</p>
+redline-cli ~/code       <span class="c"># who uses this folder</span>
+
+<span class="c"># not in the window yet</span>
+cargo install --git https://github.com/7ucardie/Seatbelt
+cargo install --git https://github.com/7ucardie/Pitstop</code></pre>
+      <p class="fine" style="color:var(--mute);font-size:15px;margin:14px 0 0">Patina and nine of its apps are on <a href="https://crates.io/search?q=patina-">crates.io</a>, as <code>patina-suite</code> and <code>patina-…</code>: <code>cargo install patina-redline</code> gives you <code>redline</code> and <code>redline-cli</code>. For RustDU's command line alone, add <code>--no-default-features --bin rustdu-cli</code>.</p>
     </div>
   </div>
 </section>

@@ -1,4 +1,4 @@
-# The website at https://7ucardie.github.io/Patina/: site/ plus the icons in assets/, published as
+# The website at https://7ucardie.github.io/Patina/: site/ plus the pictures in assets/, published as
 # they are, without a build step. Settings › Pages › Source must be "GitHub Actions".
 name: Pages
 
@@ -32,7 +32,7 @@ jobs:
         run: |
           mkdir -p _site/assets
           cp -R site/. _site/
-          cp assets/*.png _site/assets/
+          cp assets/*.png assets/agent-flow.svg _site/assets/
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
