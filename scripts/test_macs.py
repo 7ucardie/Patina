@@ -59,7 +59,7 @@ class Macs(unittest.TestCase):
         self.assertFalse(macs.only_docs([f("a.md")] * 300))
 
     def test_beside_the_app(self):
-        for name in ("scripts/macs.py", "evals/run.py", ".github/actions/mac/action.yml", "README.md"):
+        for name in ("scripts/macs.py", "evals/run.py", ".github/actions/mac/action.yml", "README.md", "site/index.html"):
             self.assertTrue(macs.beside_the_app(name), name)
         # Read by the build or the bundle.
         for name in ("scripts/apps.lock", "packaging/macos-app.sh", "Cargo.lock", "evals/tools.json", "assets/a.png"):

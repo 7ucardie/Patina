@@ -88,6 +88,8 @@ cargo test --locked
   they use .github/actions/mac and .github/actions/retry pinned by commit. When it cannot find out, a Mac is
   needed. A skipped `macos-latest` never counts as tested, and for a release an Intel Mac (`macos-15-intel`,
   only CI's second attempt) does not either. Plain functions with tests.
+- site/index.html is the website, written by hand: a new app, integration or way to install goes there too, and
+  it names no number of apps, versions or anything else that is out of date at the next release.
 - Comment only the why. Update README.md when a section, link, script, module, catalog entry or
   network use changes. A module's whole pipeline (hello, a first frame, Quit) is tested in that app's
   repository against its own binary.

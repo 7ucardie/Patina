@@ -191,7 +191,7 @@ the agent said and which commands it ran, from its transcripts. Where AgentsView
 AgentsView has to be running. Its page is opened at the address AgentsView itself names in
 `~/.agentsview/daemon.*.json`, else at its default, `http://127.0.0.1:8080`. That address is all Patina
 reads from AgentsView, and it sends it nothing; without AgentsView, nothing changes. In Hangar and
-Redline after 0.8.5 and 0.4.2.
+Redline from 0.8.6 and 0.5.1.
 
 ## Integrations
 
@@ -208,7 +208,7 @@ sends anything by itself: a file you give, a command line you run, a page you op
 | What is out of date? | Homebrew, macOS's own update search | Pitstop asks both |
 | Is my work somewhere else too? | Time Machine, git remotes, cloud-synced folders | Spare looks whether they hold it; it makes no backup |
 | Am I in range of this advisory? | Anything that gives the [OSV](https://ossf.github.io/osv-schema/) format | `pitstop-cli --ranges FILE` (on Pitstop's main) |
-| Does something on this list run here? | A threat bulletin or feed with SHA-256 hashes | `scout-cli --hashes FILE` (on Scout's main) |
+| Does something on this list run here? | A threat bulletin or feed with SHA-256 hashes | `scout-cli --hashes FILE` |
 
 **By hand**: the command line of every app but Contain has `--json`. A fleet tool (osquery with Fleet, an MDM) or a SIEM
 (Splunk, Elastic, Microsoft Sentinel) can run it and take in the answer; the suite has no connector for them.
