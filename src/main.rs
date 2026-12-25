@@ -1471,6 +1471,11 @@ impl Suite {
                 if self.busy.is_some() {
                     return;
                 }
+                if modules::translocated(&bundle) {
+                    self.job_status = Some(modules::TRANSLOCATED.to_string());
+                    self.apps_open = true;
+                    return;
+                }
                 self.busy = Some(Target::Patina);
                 self.job_status = None;
                 self.apps_open = true;

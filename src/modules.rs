@@ -710,15 +710,32 @@ pub fn roll_back(bundle: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// What a Patina that macOS runs from a temporary copy says when asked to update itself.
+pub const TRANSLOCATED: &str = "macOS runs this Patina from a temporary copy, so it cannot \
+update itself. Quit Patina, drag Patina.app out of Applications and back in the Finder, and \
+start it again.";
+
+/// macOS runs a downloaded app that was never moved in the Finder from a random read-only copy
+/// (App Translocation): Patina can neither replace that copy nor find the bundle it replaced.
+pub fn translocated(bundle: &Path) -> bool {
+    bundle
+        .components()
+        .any(|c| c.as_os_str() == "AppTranslocation")
+}
+
 /// Puts a staged Patina in place of the running bundle.
 pub fn install_patina(bundle: &Path, staged: Staged, allow: bool) -> Result<(), String> {
     let result = (|| {
-        if !staged.notarized() {
-            if !allow {
-                return Err("not allowed".to_string());
-            }
-            unquarantine(&staged.app)?;
+        if translocated(bundle) {
+            return Err(TRANSLOCATED.to_string());
         }
+        if !staged.notarized() && !allow {
+            return Err("not allowed".to_string());
+        }
+        // Unlike a module, which Patina starts itself, Patina is started by `open`, and macOS
+        // runs a quarantined app from a temporary copy: the new Patina would never forget the
+        // one it replaced, nor update again. The checksum and macOS's verdict were checked.
+        unquarantine(&staged.app)?;
         swap_bundle(bundle, &staged.app)
     })();
     let _ = std::fs::remove_dir_all(&staged.work);
@@ -1031,6 +1048,86 @@ nothex  other.tar.gz
         assert!(!previous_of(&bundle).exists());
         assert!(roll_back(&bundle).is_err());
         assert_eq!(version(&bundle), "new");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_translocated_patina_is_recognised() {
+        assert!(translocated(Path::new(
+            "/private/var/folders/hv/x/T/AppTranslocation/9CC8B1C2-DD80/d/Patina.app"
+        )));
+        assert!(!translocated(Path::new("/Applications/Patina.app")));
+        assert!(!translocated(Path::new(
+            "/Users/me/AppTranslocations/Patina.app"
+        )));
+    }
+
+    #[test]
+    fn patina_updates_itself_without_quarantine() {
+        let dir = scratch("selfupdate");
+        let make = |at: &Path, version: &str| {
+            std::fs::create_dir_all(at.join("Contents")).unwrap();
+            std::fs::write(at.join("Contents/version"), version).unwrap();
+        };
+        let version = |at: &Path| std::fs::read_to_string(at.join("Contents/version")).unwrap();
+        let quarantined = |at: &Path| {
+            Command::new("/usr/bin/xattr")
+                .args(["-p", "com.apple.quarantine"])
+                .arg(at)
+                .output()
+                .unwrap()
+                .status
+                .success()
+        };
+        let staged = |bundle: &Path, assessment: Assessment| {
+            let app = update_dir(bundle).join("Patina.app");
+            make(&app, "new");
+            quarantine(&app).unwrap();
+            assert!(quarantined(&app));
+            Staged {
+                repo: PATINA_REPO.to_string(),
+                tag: "v9.9.9".to_string(),
+                app,
+                work: dir.join("work"),
+                assessment,
+            }
+        };
+
+        // Notarized: in place without its quarantine, so macOS starts it where it is.
+        let bundle = dir.join("Patina.app");
+        make(&bundle, "old");
+        install_patina(
+            &bundle,
+            staged(&bundle, Assessment::Accepted(String::new())),
+            false,
+        )
+        .unwrap();
+        assert_eq!(version(&bundle), "new");
+        assert!(!quarantined(&bundle));
+        assert_eq!(version(&previous_of(&bundle)), "old");
+
+        // Not notarized: only when the user allowed it.
+        let other = dir.join("Other/Patina.app");
+        make(&other, "old");
+        let rejected = || Assessment::Rejected(String::new());
+        assert!(install_patina(&other, staged(&other, rejected()), false).is_err());
+        assert_eq!(version(&other), "old");
+        install_patina(&other, staged(&other, rejected()), true).unwrap();
+        assert_eq!(version(&other), "new");
+        assert!(!quarantined(&other));
+
+        // Run from a temporary copy: nothing is touched, and it says what to do.
+        let moved = dir.join("AppTranslocation/X/d/Patina.app");
+        make(&moved, "old");
+        let why = install_patina(
+            &moved,
+            staged(&moved, Assessment::Accepted(String::new())),
+            false,
+        )
+        .unwrap_err();
+        assert_eq!(why, TRANSLOCATED);
+        assert_eq!(version(&moved), "old");
+        assert!(!previous_of(&moved).exists());
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

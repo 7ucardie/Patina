@@ -290,8 +290,11 @@ line in the Apps window, "Spare 0.2.0 is available — you have 0.1.0", with Upd
 install, then the module is asked to quit and started again. A pre-release is only offered to someone
 who runs a pre-release. "Patina 0.2.0 is available" shows in the Patina menu and the Apps window; Install
 puts the new `Patina.app` next to the running one, swaps the two and offers Restart, which starts the new
-one and keeps the old one until it has started (and puts it back if it does not). A Patina run from
-`target/` only shows that an update exists.
+one and keeps the old one until it has started (and puts it back if it does not). Unlike a module, the
+new Patina is put in place without its quarantine once its checksum and macOS's verdict are checked: macOS
+would otherwise run it from a temporary read-only copy (App Translocation), from which it can neither
+remove the old one nor update again. A Patina macOS runs from such a copy says so and asks to be moved
+out of Applications and back in the Finder. A Patina run from `target/` only shows that an update exists.
 
 **Apps added from GitHub before modules** (`github:` entries in the rail) still open in a window of
 their own, from `~/Library/Application Support/Patina/apps/`, marked as a download so macOS checks them.
