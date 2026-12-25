@@ -204,7 +204,7 @@ sends anything by itself: a file you give, a command line you run, a page you op
 | --- | --- | --- |
 | What did the agent say and run? | [AgentsView](https://github.com/wesm/agentsview) | Hangar and Redline open it (above) |
 | Let an AI tool look along | Claude Code, opencode and others, over MCP | AI mode, read-only, off at every start; never Contain ([below](#ai-mode-mcp)) |
-| Servers and clusters | your own `ssh`, `kubectl` and cloud command lines | Lookout uses your keys and configuration |
+| Servers and clusters | your own `ssh`, `kubectl` and cloud command lines | Lookout uses your keys and configuration, also when they come from an ssh agent such as 1Password's |
 | What is out of date? | Homebrew, macOS's own update search | Pitstop asks both |
 | Is my work somewhere else too? | Time Machine, git remotes, cloud-synced folders | Spare looks whether they hold it; it makes no backup |
 | Am I in range of this advisory? | Anything that gives the [OSV](https://ossf.github.io/osv-schema/) format | `pitstop-cli --ranges FILE` (on Pitstop's main) |
