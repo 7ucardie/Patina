@@ -39,7 +39,8 @@ runs:
         mkdir -p "$schemas"
         for f in 1.7/schema/bom-1.7.schema.json 1.7/schema/spdx.schema.json 1.7/schema/jsf-0.82.schema.json \
                  1.7/schema/cryptography-defs.schema.json 1.6/schema/bom-1.6.schema.json; do
-          curl -sSfL "https://raw.githubusercontent.com/CycloneDX/specification/$f" -o "$schemas/$(basename "$f")"
+          # This server now and then answers 503; one of those should not stop a release.
+          curl -sSfL --retry 5 --retry-all-errors "https://raw.githubusercontent.com/CycloneDX/specification/$f" -o "$schemas/$(basename "$f")"
         done
         python3 -m venv "$RUNNER_TEMP/bom-venv"
         "$RUNNER_TEMP/bom-venv/bin/pip" install -q 'jsonschema==4.26.0'
