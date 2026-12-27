@@ -14,8 +14,8 @@ import subprocess
 import sys
 
 JOB = "macos-latest"
-# The label a job asked for; on an Intel Mac the job keeps its name.
-APPLE_SILICON = "macos-latest"
+# The labels a job asked for: GitHub's Mac, or our own (MAC_RUNNER). On an Intel Mac the job keeps its name.
+APPLE_SILICON = {"macos-latest", "ARM64"}
 NO_RUNNER = "was not acquired by Runner"
 # Each waits up to 15 minutes, so this sits out a busy evening.
 ATTEMPTS = 10
@@ -83,7 +83,7 @@ def tested(sha, get, repo, apple_silicon=False):
         for run in runs["workflow_runs"]:
             jobs = get(f"repos/{repo}/actions/runs/{run['id']}/jobs?per_page=100")["jobs"]
             passed = [j for j in jobs if j["name"] == JOB and j["conclusion"] == "success"]
-            if any(not apple_silicon or APPLE_SILICON in j["labels"] for j in passed):
+            if any(not apple_silicon or APPLE_SILICON & set(j["labels"]) for j in passed):
                 return run["html_url"]
     return None
 

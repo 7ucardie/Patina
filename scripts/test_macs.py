@@ -38,6 +38,7 @@ def f(name, was=None):
 
 GREEN = [("macos-latest", "success"), ("ubuntu-latest", "success")]
 INTEL = [("macos-latest", "success", "macos-15-intel"), ("ubuntu-latest", "success")]
+OWN = [("macos-latest", "success", "self-hosted", "macOS", "ARM64", "lima"), ("ubuntu-latest", "success")]
 NO_MAC = [("macos-latest", "skipped"), ("ubuntu-latest", "success")]
 PR = {"merge_commit_sha": "merge", "merged_at": "2026-12-22", "head": {"sha": "head"}}
 PUSH = {"before": "old", "after": "merge"}
@@ -108,6 +109,8 @@ class Macs(unittest.TestCase):
             return macs.needed("workflow_dispatch", "refs/heads/main", {}, "merge", github({"head": "T", "merge": "T"}, runs, [PR]), R)[:2]
 
         self.assertEqual(release({"merge": NO_MAC, "head": GREEN}), (True, "run/head"))
+        # Our own Mac (MAC_RUNNER) counts as GitHub's does.
+        self.assertEqual(release({"merge": NO_MAC, "head": OWN}), (True, "run/head"))
         # main is green, but no Mac was in it: that is not tested.
         self.assertEqual(release({"merge": NO_MAC}), (True, None))
         # Only an Intel Mac saw it: the release still needs Apple silicon.
