@@ -78,6 +78,8 @@ cargo test --locked
   Desktop's file is edited, keeping every other key, with a backup made first and a rename to swap it in.
   It never removes a server. It runs on a thread, and tests use fake tools and temp files, never a real
   tool's settings. `add_args`, `search_dirs`, `find`, `desktop_config` and `plan` have tests.
+- Keep docs/STABILITY.md: settings keys, theme keys, the module protocol and the arguments are added to, never
+  renamed or dropped. Until 1.0.0 no new section goes in, only repairs; its list says what is left.
 - apps/ is not part of this repository. Never commit it.
 - Patina builds against the commits in scripts/apps.lock, never an app's moving branch: moving a pin is a
   change of its own (scripts/update-apps.sh, a fresh fetch, `python3 scripts/app_versions.py`, `cargo update -w`),

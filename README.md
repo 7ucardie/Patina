@@ -335,6 +335,9 @@ day) or choose Install, Update or Check for Updates.
 
 ## AI mode (MCP)
 
+**Experimental**: every tool only reads, and that is tested. How well an AI answers with them has not been
+measured yet ([evals/](evals/README.md)), so check what it concludes.
+
 `patina mcp` answers an AI tool you already use (Claude Code, Claude Desktop, opencode, …) over the
 [Model Context Protocol](https://modelcontextprotocol.io), on stdin and stdout: no port, no network. It is
 **off by default** and serves nothing until you turn it on, and then only the kinds of data you allow. Every
@@ -348,7 +351,7 @@ tool (below) and turns AI mode off. The rail shows **AI •** while it is on.
 | Setting | Values | Default |
 | --- | --- | --- |
 | `ai` | `on` or `off`: whether `patina mcp` serves anything | `off` |
-| `ai.share` | Any of `processes`, `disk`, `projects`, `startup`, `backups`, `network`, `network.addresses`, `findings` | nothing |
+| `ai.share` | Any of `processes`, `disk`, `projects`, `startup`, `backups`, `network`, `network.addresses`, `findings`, `remote` | nothing |
 | `ai.start_on` | `true`: keep AI mode on when Patina starts; otherwise each start sets `ai = off` | `false` |
 
 `patina mcp` reads the settings again for every message, so turning AI mode or a kind of data off takes
@@ -396,7 +399,7 @@ claude mcp add --scope user patina -- /Applications/Patina.app/Contents/MacOS/pa
 Other tools take the same command, `/Applications/Patina.app/Contents/MacOS/patina mcp`, in their MCP
 settings.
 
-Whether an AI picks the right tool and draws the right conclusion is measured with 23 questions about a
+Whether an AI picks the right tool and draws the right conclusion can be measured with 23 questions about a
 made-up Mac: [evals/](evals/README.md).
 
 ## Build and run
@@ -501,6 +504,11 @@ listed as unknown, never as fine. Contain is not in Patina's build, so it is not
 
 What the suite reads, what it keeps, what leaves the Mac, and what an organisation that looks at an
 employee's machine has to assess first: [docs/PRIVACY.md](docs/PRIVACY.md).
+
+## Stability
+
+What will not break from 1.0.0 on, what may, and what has to be done first:
+[docs/STABILITY.md](docs/STABILITY.md).
 
 ## Not now, on purpose
 

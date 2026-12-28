@@ -839,4 +839,16 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    fn the_readme_names_every_kind() {
+        let readme = include_str!("../README.md");
+        for kind in Kind::ALL {
+            assert!(
+                readme.contains(&format!("`{}`", kind.key())),
+                "{}",
+                kind.key()
+            );
+        }
+    }
 }
