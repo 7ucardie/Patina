@@ -1,6 +1,6 @@
 [package]
 name = "patina-suite"
-version = "0.5.7"
+version = "0.5.8"
 edition = "2024"
 rust-version = "1.95"
 description = "The Patina suite for your Mac in one window: processes, disk usage, AI coding projects, startup items, backups, network connections, threat hunting and your other computers"
@@ -39,7 +39,7 @@ scout = { package = "patina-scout", path = "apps/scout", version = "=0.2.4" }
 lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.6" }
 spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.5" }
 redline = { package = "patina-redline", path = "apps/redline", version = "=0.5.3" }
-rustdu = { package = "patina-rustdu", path = "apps/rustdu", version = "=0.5.4" }
+rustdu = { package = "patina-rustdu", path = "apps/rustdu", version = "=0.5.5" }
 
 [profile.release]
 opt-level = 3
