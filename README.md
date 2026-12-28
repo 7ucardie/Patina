@@ -234,6 +234,7 @@ sends anything by itself: a file you give, a command line you run, a page you op
 | What is out of date? | Homebrew, macOS's own update search | Pitstop asks both |
 | Is my work somewhere else too? | Time Machine, git remotes, cloud-synced folders | Spare looks whether they hold it; it makes no backup |
 | Am I in range of this advisory? | Anything that gives the [OSV](https://ossf.github.io/osv-schema/) format | `pitstop-cli --ranges FILE` (on Pitstop's main) |
+| Is it being exploited? | CISA's [KEV](https://www.cisa.gov/known-exploited-vulnerabilities-catalog) list, which you download | `pitstop-cli --ranges FILE --kev FILE`: those come first (on Pitstop's main) |
 | Does something on this list run here? | A threat bulletin or feed with SHA-256 hashes | `scout-cli --hashes FILE` |
 
 **By hand**: the command line of every app but Contain has `--json`. A fleet tool (osquery with Fleet, an MDM) or a SIEM
