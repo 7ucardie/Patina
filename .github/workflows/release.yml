@@ -109,7 +109,7 @@ jobs:
     # so the signing certificate is only unpacked on our own hardware, in a VM that is deleted after the
     # job; unset, it is GitHub's Mac. A second attempt still goes to GitHub's Intel Mac.
     # Our own Mac only runs what the owner started: his own pull request, from this repository. Anyone else gets GitHub's.
-    runs-on: ${{ github.run_attempt == 2 && 'macos-15-intel' || fromJSON(github.actor == github.repository_owner && vars.MAC_RUNNER || '"macos-latest"') }}
+    runs-on: ${{ github.run_attempt == 2 && 'macos-26-intel' || fromJSON(github.actor == github.repository_owner && vars.MAC_RUNNER || '"macos-latest"') }}
     env:
       TAG: ${{ needs.create.outputs.tag }}
     steps:

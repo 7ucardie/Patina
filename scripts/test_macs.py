@@ -37,7 +37,7 @@ def f(name, was=None):
 
 
 GREEN = [("macos-latest", "success"), ("ubuntu-latest", "success")]
-INTEL = [("macos-latest", "success", "macos-15-intel"), ("ubuntu-latest", "success")]
+INTEL = [("macos-latest", "success", "macos-26-intel"), ("ubuntu-latest", "success")]
 OWN = [("macos-latest", "success", "self-hosted", "macOS", "ARM64", "lima"), ("ubuntu-latest", "success")]
 NO_MAC = [("macos-latest", "skipped"), ("ubuntu-latest", "success")]
 PR = {"merge_commit_sha": "merge", "merged_at": "2026-12-22", "head": {"sha": "head"}}

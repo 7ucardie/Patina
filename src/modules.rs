@@ -745,10 +745,14 @@ pub fn install_patina(bundle: &Path, staged: Staged, allow: bool) -> Result<(), 
 /// Starts the new Patina and waits until it has started (it forgets the previous bundle
 /// then); if it has not after a while, the previous one goes back. On a thread of its own.
 pub fn relaunch(bundle: &Path) -> Result<(), String> {
-    checked(
+    // macOS refuses to open an app that asks for a newer macOS than this one.
+    if let Err(e) = checked(
         Command::new("/usr/bin/open").arg("-n").arg(bundle),
         "starting the new Patina",
-    )?;
+    ) {
+        roll_back(bundle)?;
+        return Err(format!("{e}; the one you had is back in place"));
+    }
     let previous = previous_of(bundle);
     for _ in 0..150 {
         if !previous.exists() {
@@ -769,6 +773,21 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn a_patina_macos_will_not_open_is_rolled_back() {
+        let dir = scratch("refused");
+        let (bundle, new) = (dir.join("Patina.app"), dir.join("new/Patina.app"));
+        std::fs::create_dir_all(bundle.join("Contents")).unwrap();
+        std::fs::write(bundle.join("Contents/old"), "").unwrap();
+        // Without an Info.plist or a program, `open` has nothing to start.
+        std::fs::create_dir_all(new.join("Contents")).unwrap();
+        swap_bundle(&bundle, &new).unwrap();
+        assert!(relaunch(&bundle).is_err());
+        assert!(bundle.join("Contents/old").is_file());
+        assert!(!previous_of(&bundle).exists());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
