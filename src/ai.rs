@@ -148,7 +148,9 @@ impl Ai {
             "AI mode lets an AI tool you already use (Claude Code, Claude Desktop, opencode…) ask \
              the apps about this Mac. Every answer only reads; nothing is ever changed.",
         );
-        ui.weak("Experimental: an AI can be wrong about what it reads, so check what it concludes.");
+        ui.weak(
+            "Experimental: an AI can be wrong about what it reads, so check what it concludes.",
+        );
         ui.add_space(6.0);
         if !Ai::on(settings) {
             ui.horizontal(|ui| {
