@@ -88,7 +88,7 @@ cargo test --locked
   A change that needs a new app commit pins it, even on that app's PR branch, until the app PR is merged.
 - scripts/macs.py decides when CI gets a Mac and when a run is tried again, for every repository of the suite:
   they use .github/actions/mac and .github/actions/retry pinned by commit. When it cannot find out, a Mac is
-  needed. A skipped `macos-latest` never counts as tested, and for a release an Intel Mac (`macos-15-intel`,
+  needed. A skipped `macos-latest` never counts as tested, and for a release an Intel Mac (`macos-26-intel`,
   only CI's second attempt) does not either. Plain functions with tests.
 - site/index.html is the website, written by hand: a new app, integration or way to install goes there too, and
   it names no number of apps, versions or anything else that is out of date at the next release.

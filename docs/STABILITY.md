@@ -10,6 +10,7 @@ one of these means a new major version.
 | Themes, `themes/<name>.theme` | the keys `base`, `background`, `surface`, `text`, `accent` and `border` | new keys, each optional; how a system theme looks |
 | Modules | a module of protocol 1 keeps working, whichever revision it names | new messages, only sent to a side that named their revision |
 | Installed modules and apps | a newer Patina finds what an older one installed | new files next to them |
+| macOS | 26 or newer, on Apple silicon and Intel | nothing: a higher minimum is a new major version |
 | Starting | `patina`, `patina <section>`, `patina <folder>`, `patina <section> <folder>`, `patina mcp` | new sections and arguments |
 | AI mode's switches | the names in `ai.share` ([README](../README.md#ai-mode-mcp)); what you did not tick is not served, a new kind of data included | new kinds |
 
@@ -35,8 +36,7 @@ for the others, below 1.0, it is the rule they are worked on by and not yet a pr
 
 - [ ] Four weeks without a new section or a change to anything in the table: only repairs.
 - [ ] Used for some weeks by people other than the author, and what they report is repaired or answered.
-- [ ] Every section opened by hand on Apple silicon and on Intel, and on the oldest macOS Patina says it
-      supports. The bundle says 11.0; CI only runs newer ones, so 11.0 is not tested.
+- [ ] Every section opened by hand on Apple silicon and on Intel, on macOS 26, the oldest it supports.
 - [ ] An update from the version before, from inside Patina, on both processors.
 - [ ] The evals run and their goals met, or AI mode still called experimental.
 - [x] What is stable is written down: this page.

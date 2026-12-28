@@ -30,6 +30,9 @@ you are looking at from one to the next. Rust and egui, for macOS.
 
 ## Install
 
+Patina needs macOS 26 or newer, on Apple silicon or Intel. On an older macOS, stay on Patina 0.6.0 and do not
+update it.
+
 Download `patina-<version>-darwin-arm64.tar.gz` (Apple silicon) or `-darwin-amd64.tar.gz` (Intel) from
 the [latest release](https://github.com/7ucardie/Patina/releases/latest), unpack it and move `Patina.app`
 to Applications. `SHA256SUMS` in the release lists the checksum of each file. The app is signed with a Developer ID and notarized by Apple, so macOS opens it
