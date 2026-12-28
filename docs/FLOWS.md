@@ -25,8 +25,8 @@ flowchart LR
     Seatbelt -- "a remote-control app: Show in Relay" --> Relay
 ```
 
-Lookout raises no links: what it shows lives on another machine. Contain is not in the window yet; it
-is its own app.
+Lookout raises no links: what it shows lives on another machine. Contain is a module: it is in
+the window once you install it from Apps, and Contain… on a process, file or address hands it that.
 
 ## My Mac is slow
 
