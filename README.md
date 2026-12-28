@@ -24,7 +24,8 @@
 
 The tools of the Patina suite in one window: what is running, where the disk space went, which
 projects live on it, what starts by itself, what would be lost if the disk died, who it talks
-to, what stands out that you may not trust, and how your other computers and clusters are doing. Each is an app of its own; Patina puts them side by side and carries the folder
+to, what stands out that you may not trust, how your other computers and clusters are doing, and whether
+this Mac's own protection is on. Each is an app of its own; Patina puts them side by side and carries the folder
 you are looking at from one to the next. Rust and egui, for macOS.
 
 ## Install
@@ -53,13 +54,14 @@ release is published.
 | Relay (⌘6) | [Relay](https://github.com/7ucardie/Relay) | Every network connection and listening port, per process, with the remote host's name from reverse DNS and the traffic on each |
 | Scout (⌘7) | [Scout](https://github.com/7ucardie/Scout) | What stands out across the other apps (unsigned startup items, programs running from temporary or hidden places, listeners on every interface), each with why, and Follow for a process you do not trust. It asks the apps Patina links, and only reads |
 | Lookout (⌘8) | [Lookout](https://github.com/7ucardie/Lookout) | Your other computers and clusters, many at once: processes, disks and findings of a computer over your own ssh (also through a jump host), nodes, pods, deployments and events of any kubectl context (EKS, AKS, GKE), services and tasks of an ECS cluster, Container Apps, Cloud Run and STACKIT servers, with alerts and when a disk will be full. When a cloud refuses, it says which layer refused: your role, an organization rule (AWS SCP, Azure Policy, Google Cloud org policy) or the cluster's RBAC. Only reads |
+| Seatbelt (⌘9) | [Seatbelt](https://github.com/7ucardie/Seatbelt) | Whether this Mac's own protection is on and what is open: FileVault, the firewall, Gatekeeper, updates, sharing, remote login, accounts and remote-control apps, each with what it means and where it is changed. Facts, never a score; what could not be read is unknown, and it changes nothing |
 
 The rail on the left switches between them. An app starts the first time you open its section, and
 keeps working while you look at another: a scan started in RustDU finishes while you are in Redline.
 Redline stops sampling while it is off screen.
 
 **The menu bar** at the top of the screen shows the menus of the section on screen: View and Process
-for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition, File, View, Backup and Folder for Spare, View and Connection for Relay, File, View and Finding for Scout, File, View and Target for Lookout. Patina adds Apps…, Theme…, Check for
+for Redline, File, Edit, View and Help for RustDU, Hangar for Hangar, File, View and Item for Ignition, File, View, Backup and Folder for Spare, View and Connection for Relay, File, View and Finding for Scout, File, View and Target for Lookout, File and Fact for Seatbelt. Patina adds Apps…, Theme…, Check for
 Updates (and "Patina x.y.z is available…" when it is) to its own menu, and Go, with the sections and
 modules.
 
@@ -82,6 +84,8 @@ looking at in another section of the same window.
 | Scout | a finding with a process | Inspect in Redline | Redline, on that process |
 | Scout | a startup item | Show in Ignition | Ignition, searching for it |
 | Scout | a finding with a process | Show in Relay | Relay, searching for its connections |
+| Seatbelt | Remote Login, Screen Sharing or File Sharing that is on | Show in Relay | Relay, searching for connections on its port |
+| Seatbelt | a remote-control app that is installed | Show … in Ignition, Show … in Relay | Ignition or Relay, searching for it |
 | Redline | a live process | Contain… | Contain, filled in with that process |
 | Relay | a connection | Contain… | Contain, filled in with its process and the remote address |
 | Scout | a finding | Contain… | Contain, filled in with its process, its file and the remote addresses its process talks to |
@@ -147,12 +151,11 @@ files, sockets and threads.
 
 ## The whole suite
 
-The suite has eleven apps. Eight are sections of the window, and three are not:
+The suite has eleven apps. Nine are sections of the window, and two are not:
 
 | App | How it comes | What it does |
 | --- | --- | --- |
 | [Contain](https://github.com/7ucardie/Contain) | A module, installed from the Apps window | The one that acts: pause or end a process, quarantine a file, block an address, each after asking. Redline, Relay and Scout hand it what you are looking at |
-| [Seatbelt](https://github.com/7ucardie/Seatbelt) | A command line of its own, not in the window yet | Whether this Mac's own protection is on and what is open: FileVault, the firewall, Gatekeeper, sharing, remote login |
 | [Pitstop](https://github.com/7ucardie/Pitstop) | A command line of its own, not in the window yet | What is out of date: the updates macOS has found, Homebrew, and every app's version |
 
 [docs/FLOWS.md](docs/FLOWS.md) draws every link between them.
@@ -516,7 +519,7 @@ catalog.json            the modules Patina knows, fetched from this repository
 src/settings.rs         what Patina remembers between runs
 src/theme.rs            themes: the file format, the colors they set, the Theme window
 themes/                 the system themes that ship with Patina, and the example for a folder of your own
-scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout and Lookout into apps/, at the pins
+scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout, Lookout and Seatbelt into apps/, at the pins
 scripts/apps.lock       the commit of each app Patina is built and tested against
 scripts/update-apps.sh  moves the pins to the apps' newest commits
 scripts/app_versions.py sets each app's version in Cargo.toml to the one fetched (--check in CI)

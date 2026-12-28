@@ -1,4 +1,4 @@
-//! Patina: Redline, RustDU, Hangar, Ignition, Spare and Relay in one window. Each app draws its own section; what
+//! Patina: the apps of the suite in one window. Each app draws its own section; what
 //! Patina adds is the way from one to the other with the folder you were looking at.
 
 #[cfg(not(target_os = "macos"))]
@@ -37,10 +37,11 @@ enum Section {
     Relay,
     Scout,
     Lookout,
+    Seatbelt,
 }
 
 impl Section {
-    const ALL: [Section; 8] = [
+    const ALL: [Section; 9] = [
         Section::Redline,
         Section::RustDu,
         Section::Hangar,
@@ -49,6 +50,7 @@ impl Section {
         Section::Relay,
         Section::Scout,
         Section::Lookout,
+        Section::Seatbelt,
     ];
 
     fn name(self) -> &'static str {
@@ -61,6 +63,7 @@ impl Section {
             Section::Relay => "Relay",
             Section::Scout => "Scout",
             Section::Lookout => "Lookout",
+            Section::Seatbelt => "Seatbelt",
         }
     }
 
@@ -74,6 +77,7 @@ impl Section {
             Section::Relay => "Network: every connection and listening port, by process",
             Section::Scout => "Findings: what stands out across the apps, and Follow",
             Section::Lookout => "Remote: your other computers and clusters, many at once",
+            Section::Seatbelt => "Protection: whether this Mac's own is on, and what is open",
         }
     }
 
@@ -235,9 +239,11 @@ impl Jump {
             Section::RustDu => Jump::Disk(folder),
             Section::Hangar => Jump::Project(folder),
             Section::Spare => Jump::Backup(folder),
-            Section::Ignition | Section::Relay | Section::Scout | Section::Lookout => {
-                Jump::Search(section, folder.to_string_lossy().into_owned())
-            }
+            Section::Ignition
+            | Section::Relay
+            | Section::Scout
+            | Section::Lookout
+            | Section::Seatbelt => Jump::Search(section, folder.to_string_lossy().into_owned()),
         }
     }
 }
@@ -521,6 +527,7 @@ impl Suite {
                 icon("relay", include_bytes!("../assets/relay.png")),
                 icon("scout", include_bytes!("../assets/scout.png")),
                 icon("lookout", include_bytes!("../assets/lookout.png")),
+                icon("seatbelt", include_bytes!("../assets/seatbelt.png")),
                 // After the sections: apps that come only as a module (`icon_index`).
                 icon("contain", include_bytes!("../assets/contain.png")),
             ],
@@ -2112,6 +2119,18 @@ mod tests {
                 Jump::with_folder(Section::Lookout, folder()),
                 Section::Lookout,
             ),
+            (
+                Jump::from(seatbelt::Link::Startup("RustDesk".into())),
+                Section::Ignition,
+            ),
+            (
+                Jump::from(seatbelt::Link::Network("ssh".into())),
+                Section::Relay,
+            ),
+            (
+                Jump::with_folder(Section::Seatbelt, folder()),
+                Section::Seatbelt,
+            ),
         ];
         for (jump, section) in cases {
             assert_eq!(jump.section(), Some(section), "{jump:?}");
@@ -2220,7 +2239,7 @@ mod tests {
     fn the_rail_is_saved_and_read_back() {
         let rail = parse_rail(
             Some("hangar, github:7ucardie/RustDU, redline, hangar, nonsense, github:bad"),
-            Some("rustdu, ignition, spare, relay, scout, lookout"),
+            Some("rustdu, ignition, spare, relay, scout, lookout, seatbelt"),
         );
         assert_eq!(
             rail,
@@ -2236,7 +2255,7 @@ mod tests {
         );
         assert_eq!(
             format_hidden(&rail),
-            "rustdu, ignition, spare, relay, scout, lookout"
+            "rustdu, ignition, spare, relay, scout, lookout, seatbelt"
         );
         assert_eq!(
             parse_rail(Some(&format_rail(&rail)), Some(&format_hidden(&rail))),
@@ -2246,7 +2265,7 @@ mod tests {
         // Modules keep their place by key, local ones included.
         let rail = parse_rail(
             Some("module:o/tool, redline, module:local:/x/Tool.app, module:"),
-            Some("rustdu, hangar, ignition, spare, relay, scout, lookout"),
+            Some("rustdu, hangar, ignition, spare, relay, scout, lookout, seatbelt"),
         );
         assert_eq!(
             rail,
@@ -2269,7 +2288,7 @@ mod tests {
         assert_eq!(
             parse_rail(
                 Some("github:a/b"),
-                Some("redline, rustdu, hangar, ignition, spare, relay, scout, lookout")
+                Some("redline, rustdu, hangar, ignition, spare, relay, scout, lookout, seatbelt")
             )
             .len(),
             Section::ALL.len() + 1

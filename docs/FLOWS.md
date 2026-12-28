@@ -20,6 +20,9 @@ flowchart LR
     Scout -- "a finding: Inspect in Redline" --> Redline
     Scout -- "a startup item: Show in Ignition" --> Ignition
     Scout -- "a process: Show in Relay" --> Relay
+    Seatbelt -- "a way in that is on: Show in Relay" --> Relay
+    Seatbelt -- "a remote-control app: Show in Ignition" --> Ignition
+    Seatbelt -- "a remote-control app: Show in Relay" --> Relay
 ```
 
 Lookout raises no links: what it shows lives on another machine. Contain is not in the window yet; it

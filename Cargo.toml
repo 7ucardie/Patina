@@ -1,9 +1,9 @@
 [package]
 name = "patina-suite"
-version = "0.5.8"
+version = "0.6.0"
 edition = "2024"
 rust-version = "1.95"
-description = "The Patina suite for your Mac in one window: processes, disk usage, AI coding projects, startup items, backups, network connections, threat hunting and your other computers"
+description = "The Patina suite for your Mac in one window: processes, disk usage, AI coding projects, startup items, backups, network connections, threat hunting, your other computers and what protects this one"
 license = "MIT"
 keywords = ["macos", "system-monitor", "disk-usage", "network-monitor", "egui"]
 categories = ["os::macos-apis", "gui", "development-tools"]
@@ -37,6 +37,7 @@ ignition = { package = "patina-ignition", path = "apps/ignition", version = "=0.
 relay = { package = "patina-relay", path = "apps/relay", version = "=0.4.7" }
 scout = { package = "patina-scout", path = "apps/scout", version = "=0.2.4" }
 lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.6" }
+seatbelt = { package = "patina-seatbelt", path = "apps/seatbelt", version = "=0.2.0" }
 spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.5" }
 redline = { package = "patina-redline", path = "apps/redline", version = "=0.5.3" }
 rustdu = { package = "patina-rustdu", path = "apps/rustdu", version = "=0.5.5" }

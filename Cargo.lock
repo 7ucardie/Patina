@@ -2757,6 +2757,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "patina-seatbelt"
+version = "0.2.0"
+dependencies = [
+ "eframe",
+ "egui_extras",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "patina-spare"
 version = "0.5.5"
 dependencies = [
@@ -2773,7 +2783,7 @@ dependencies = [
 
 [[package]]
 name = "patina-suite"
-version = "0.5.8"
+version = "0.6.0"
 dependencies = [
  "eframe",
  "egui",
@@ -2785,6 +2795,7 @@ dependencies = [
  "patina-relay",
  "patina-rustdu",
  "patina-scout",
+ "patina-seatbelt",
  "patina-spare",
  "postcard",
  "rfd",
