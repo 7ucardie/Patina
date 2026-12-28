@@ -809,6 +809,7 @@ version = "0.4.1"
         let own = built_versions(include_str!("../Cargo.lock"));
         for app in [
             "redline", "rustdu", "hangar", "ignition", "spare", "relay", "scout", "lookout",
+            "seatbelt",
         ] {
             assert!(own.iter().any(|(k, _)| k == app), "{app}");
         }

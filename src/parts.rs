@@ -32,6 +32,7 @@ pub fn start(section: Section, ctx: &egui::Context) -> Box<dyn Part> {
             std::sync::Arc::new(crate::source::Apps),
         )),
         Section::Lookout => Box::new(lookout::App::embedded(ctx)),
+        Section::Seatbelt => Box::new(seatbelt::App::embedded(ctx)),
     }
 }
 
@@ -79,6 +80,7 @@ menus_from!(spare_menus, spare);
 menus_from!(relay_menus, relay);
 menus_from!(scout_menus, scout);
 menus_from!(lookout_menus, lookout);
+menus_from!(seatbelt_menus, seatbelt);
 
 /// A link a module raised: the protocol names every kind of link in the suite.
 impl From<crate::module::Link> for Jump {
@@ -176,6 +178,15 @@ impl From<relay::Link> for Jump {
 impl From<lookout::Link> for Jump {
     fn from(link: lookout::Link) -> Self {
         match link {}
+    }
+}
+
+impl From<seatbelt::Link> for Jump {
+    fn from(link: seatbelt::Link) -> Self {
+        match link {
+            seatbelt::Link::Startup(name) => Jump::Search(Section::Ignition, name),
+            seatbelt::Link::Network(name) => Jump::Search(Section::Relay, name),
+        }
     }
 }
 
@@ -369,6 +380,29 @@ impl Part for lookout::App {
     }
     fn menu_action(&mut self, ctx: &egui::Context, id: &str) {
         lookout::App::menu_action(self, ctx, id);
+    }
+    fn take_jumps(&mut self) -> Vec<Jump> {
+        self.take_links().into_iter().map(Jump::from).collect()
+    }
+    fn open(&mut self, jump: Jump) {
+        if let Jump::Search(_, text) = jump {
+            self.show_search(&text);
+        }
+    }
+}
+
+impl Part for seatbelt::App {
+    fn logic(&mut self, ctx: &egui::Context, active: bool) {
+        seatbelt::App::logic(self, ctx, active);
+    }
+    fn ui(&mut self, ui: &mut egui::Ui) {
+        seatbelt::App::ui(self, ui);
+    }
+    fn menus(&self) -> Vec<redline::Menu> {
+        seatbelt_menus(seatbelt::App::menus(self))
+    }
+    fn menu_action(&mut self, ctx: &egui::Context, id: &str) {
+        seatbelt::App::menu_action(self, ctx, id);
     }
     fn take_jumps(&mut self) -> Vec<Jump> {
         self.take_links().into_iter().map(Jump::from).collect()
