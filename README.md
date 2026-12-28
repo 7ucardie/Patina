@@ -160,6 +160,29 @@ The suite has eleven apps. Nine are sections of the window, and two are not:
 
 [docs/FLOWS.md](docs/FLOWS.md) draws every link between them.
 
+## How is this Mac set, and what is behind?
+
+<p align="center">
+  <img src="assets/seatbelt-demo.svg" width="420" alt="Seatbelt lists what protects this Mac and what is open. Remote Login is on; Show in Relay opens Relay on the ssh port, where someone is connected from 192.0.2.44">
+  <img src="assets/pitstop-demo.svg" width="420" alt="In a terminal, pitstop-cli lists macOS, a Homebrew formula and a cask that are out of date, and with an advisory file it marks the Node.js version that is in range">
+</p>
+<p align="center"><sub>Simulations with made-up data, not recordings.</sub></p>
+
+**Seatbelt** (⌘9) shows what protects this Mac and what is open. Here Remote Login is on; Show in Relay
+opens Relay on its port, so you see whether somebody is using it. Where to turn it off is in the inspector.
+
+**Pitstop** (`pitstop-cli`, not in the window yet) shows what is out of date: what macOS and Homebrew
+already know, and each app and runtime with its version. What nobody was asked about is "not checked", never
+"up to date". With an advisory in the OSV format it marks what is in range:
+
+```sh
+cargo install --git https://github.com/7ucardie/Pitstop
+pitstop-cli
+pitstop-cli --ranges advisory.json
+```
+
+Both only look. Changing a setting or installing an update stays with you.
+
 ## When an AI agent does something it should not
 
 <p align="center"><img src="assets/agent-flow.svg" width="760" alt="Five steps through Patina: Hangar shows the project and its agent, Redline the child processes the agent started, Relay the host one of them talks to, Scout Follow what happens next, and Contain pauses the process after asking"></p>

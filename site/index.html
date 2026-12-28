@@ -74,7 +74,7 @@ nav .links a:hover { color: var(--ink); }
 .titlebar i:nth-child(2) { background: #f4bf4f; } .titlebar i:nth-child(3) { background: #61c554; }
 .titlebar .title { margin: 0 auto; padding-right: 52px; color: var(--mute); font-size: 12px; font-weight: 600; }
 .wbody { display: grid; grid-template-columns: 52px 1fr; min-height: 0; }
-.rail { border-right: 1px solid var(--line); padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 8px; background: var(--bg2); }
+.rail { border-right: 1px solid var(--line); padding: 10px 0; display: flex; flex-direction: column; align-items: center; gap: 7px; background: var(--bg2); }
 .rail button { all: unset; cursor: pointer; border-radius: 9px; line-height: 0; position: relative; }
 .rail button img { width: 32px; height: 32px; border-radius: 8px; opacity: .5; transition: opacity .2s; }
 .rail button:hover img, .rail button[aria-selected="true"] img { opacity: 1; }
@@ -185,6 +185,9 @@ table.t { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .cmp td { color: var(--mute); }
 .cmp tr:last-child th, .cmp tr:last-child td { border-bottom: 0; }
 
+.sims { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+.sims figure { margin: 0; } .sims img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.sims figcaption { margin-top: 10px; color: var(--mute); font-size: 15px; }
 .flow { display: block; width: 100%; max-width: 760px; height: auto; border-radius: 12px; }
 .fine2 { color: var(--mute); font-size: 15px; margin: 16px 0 0; max-width: 760px; }
 
@@ -249,6 +252,7 @@ footer a { color: var(--mute); }
       <a href="#apps">Apps</a>
       <a href="#integrations">Integrations</a>
       <a href="#ai">AI mode</a>
+      <a href="#protection">Protection</a>
       <a href="#compare">Compare</a>
       <a href="#privacy">Privacy</a>
       <a href="#install">Install</a>
@@ -260,7 +264,7 @@ footer a { color: var(--mute); }
   <div class="hero">
     <div>
       <h1>What your Mac is doing.<br><span>One window.</span></h1>
-      <p>What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, who it talks to, what stands out among it all, and how your other machines are doing. Side by side, one click from each other.</p>
+      <p>What is running, where the disk space went, which projects live on your Mac, what starts by itself, what would be lost if the disk died, who it talks to, what stands out among it all, how your other machines are doing, and whether this one's own protection is on. Side by side, one click from each other.</p>
       <div class="buttons">
         <a class="btn primary" href="https://github.com/7ucardie/Patina/releases/latest">Download for macOS</a>
         <a class="btn" href="https://github.com/7ucardie/Patina">View the source</a>
@@ -281,6 +285,7 @@ footer a { color: var(--mute); }
           <button role="tab" aria-selected="false" data-view="relay" title="Relay"><img src="assets/relay.png" alt="Relay"></button>
           <button role="tab" aria-selected="false" data-view="scout" title="Scout"><img src="assets/scout.png" alt="Scout"></button>
           <button role="tab" aria-selected="false" data-view="lookout" title="Lookout"><img src="assets/lookout.png" alt="Lookout"></button>
+          <button role="tab" aria-selected="false" data-view="seatbelt" title="Seatbelt"><img src="assets/seatbelt.png" alt="Seatbelt"></button>
         </div>
         <div class="views">
 
@@ -419,6 +424,25 @@ footer a { color: var(--mute); }
               <div><b>build-box</b> <span class="muted">over your own ssh</span></div>
               <div class="ev late" style="--d:3.0s">disk 91% full, <span class="warn">full in about 6 days</span></div>
               <div class="ev late" style="--d:3.8s">load 3.2 on 8 cores · 41 of 64 GB</div>
+            </div>
+          </div>
+
+          <div class="view" data-name="seatbelt" role="tabpanel">
+            <div class="tool"><div class="field">Search facts</div><span class="stat">15 facts · 1 could not be read</span></div>
+            <table class="t">
+              <thead><tr><th style="width:40%">Fact</th><th style="width:19%">State</th><th>What it means</th></tr></thead>
+              <tbody>
+                <tr class="in" style="--i:0"><td>FileVault</td><td><b>On</b></td><td class="muted">without a password the files cannot be read</td></tr>
+                <tr class="in" style="--i:1"><td>Firewall</td><td><b>Off</b></td><td class="muted">any app that listens can be reached</td></tr>
+                <tr class="in" style="--i:2"><td>Gatekeeper</td><td><b>On</b></td><td class="muted">apps are checked before they first open</td></tr>
+                <tr class="in" style="--i:3"><td>macOS updates</td><td class="muted">Unknown</td><td class="muted">could not be read on this Mac</td></tr>
+                <tr class="in sel" style="--i:4"><td>Remote Login (ssh)</td><td><b>On</b></td><td class="muted">anyone with a password or key can log in</td></tr>
+                <tr class="in" style="--i:5"><td>Screen Sharing</td><td><b>Off</b></td><td class="muted">the screen cannot be reached</td></tr>
+              </tbody>
+            </table>
+            <div class="fstrip late" style="--d:2.2s">
+              <div><b>Remote Login</b> <span class="muted">General › Sharing › Remote Login</span></div>
+              <div class="ev late" style="--d:3.0s">Open System Settings · <span class="ok">Show in Relay</span>: who is connected?</div>
             </div>
           </div>
 
@@ -563,7 +587,26 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section class="alt" id="who">
+<section class="alt" id="protection">
+  <div class="wrap">
+    <div class="eyebrow">Protection</div>
+    <h2>How is this Mac set, and what is behind?</h2>
+    <p class="lead">Two questions most Macs never get asked. Seatbelt shows what protects this Mac and what is open; Pitstop shows what is out of date. Both only look: changing a setting or installing an update stays with you.</p>
+    <div class="sims">
+      <figure>
+        <img src="assets/seatbelt-demo.svg" width="500" height="372" alt="Seatbelt lists what protects this Mac and what is open. Remote Login is on; Show in Relay opens Relay on the ssh port, where someone is connected from 192.0.2.44">
+        <figcaption><b>Seatbelt</b>, in the window (⌘9). Remote Login is on. Is anybody using it? Show in Relay answers that.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/pitstop-demo.svg" width="500" height="372" alt="In a terminal, pitstop-cli lists macOS, a Homebrew formula and a cask that are out of date, and with an advisory file it marks the Node.js version that is in range">
+        <figcaption><b>Pitstop</b>, on the command line for now. What nobody was asked about says so: “not checked”, never “up to date”.</figcaption>
+      </figure>
+    </div>
+    <p class="fine2">Simulations with made-up data, not recordings.</p>
+  </div>
+</section>
+
+<section id="who">
   <div class="wrap">
     <div class="eyebrow">Who it is for</div>
     <h2>For anyone who wants to know what their Mac is doing, and to act on it if needed</h2>
@@ -604,7 +647,7 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section id="integrations">
+<section class="alt" id="integrations">
   <div class="wrap">
     <div class="eyebrow">Integrations</div>
     <h2>It asks what your other tools already know</h2>
@@ -626,7 +669,7 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section class="alt" id="compare">
+<section id="compare">
   <div class="wrap">
     <div class="eyebrow">Compared with</div>
     <h2>Good tools exist. Here is how Patina differs.</h2>
@@ -660,7 +703,7 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section id="ai">
+<section class="alt" id="ai">
   <div class="wrap two">
     <div>
       <div class="eyebrow">AI mode</div>
@@ -682,7 +725,7 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section class="alt" id="privacy">
+<section id="privacy">
   <div class="wrap">
     <div class="eyebrow">Privacy</div>
     <h2>It looks, it does not touch</h2>
@@ -696,7 +739,7 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section id="not-now">
+<section class="alt" id="not-now">
   <div class="wrap">
     <div class="eyebrow">Not now, on purpose</div>
     <h2>No central server, no daemon</h2>
@@ -710,7 +753,7 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section class="alt" id="install">
+<section id="install">
   <div class="wrap two">
     <div>
       <div class="eyebrow">Install</div>
@@ -741,7 +784,7 @@ cargo install --git https://github.com/7ucardie/Pitstop</code></pre>
   </div>
 </section>
 
-<section id="support">
+<section class="alt" id="support">
   <div class="wrap">
     <div class="support">
       <div>
