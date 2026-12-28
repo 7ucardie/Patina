@@ -79,7 +79,7 @@ A bulletin about an exploit asks three questions, and only two are the suite's:
 
 | Question | How | Whose |
 | --- | --- | --- |
-| Am I vulnerable? | Compare versions | Pitstop: it lists Node.js and Python versions, and `--ranges` compares with an advisory's versions |
+| Am I vulnerable? | Compare versions | Pitstop: it lists Node.js and Python versions, `--ranges` compares with an advisory's versions, and `--kev` says which of those are being exploited |
 | Is it being used against me? | Behaviour: who starts what | Redline and Scout, which has a finding for a runtime such as node or python that starts a shell |
 | Is the exploit on my disk? | Hashes and patterns over the disk | Not the suite's: XProtect, Defender, ClamAV, YARA have the database |
 

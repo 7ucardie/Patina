@@ -661,6 +661,7 @@ footer a { color: var(--mute); }
         <tr><th>What is out of date?</th><td data-h="With">Homebrew, macOS's own update search</td><td data-h="How">Pitstop asks both, on your Mac.</td></tr>
         <tr><th>Is it somewhere else too?</th><td data-h="With">Time Machine, git remotes, synced folders</td><td data-h="How">Spare looks whether they hold your work.</td></tr>
         <tr><th>Am I in range?</th><td data-h="With">Any advisory in the OSV format</td><td data-h="How"><code>pitstop-cli --ranges FILE</code></td></tr>
+        <tr><th>Is it being exploited?</th><td data-h="With">CISA's KEV list, which you download</td><td data-h="How">Add <code>--kev FILE</code>: what is known to be exploited comes first.</td></tr>
         <tr><th>Does this run here?</th><td data-h="With">A threat bulletin with SHA-256 hashes</td><td data-h="How"><code>scout-cli --hashes FILE</code></td></tr>
         <tr><th>Fleet and SIEM<small>By hand, no connector</small></th><td data-h="With">osquery with Fleet, an MDM, Splunk, Elastic, Sentinel</td><td data-h="How">They run a command line with <code>--json</code> and take in the answer.</td></tr>
       </tbody>
