@@ -2725,7 +2725,7 @@ dependencies = [
 
 [[package]]
 name = "patina-rustdu"
-version = "0.5.4"
+version = "0.5.5"
 dependencies = [
  "chrono",
  "eframe",
@@ -2773,7 +2773,7 @@ dependencies = [
 
 [[package]]
 name = "patina-suite"
-version = "0.5.7"
+version = "0.5.8"
 dependencies = [
  "eframe",
  "egui",
