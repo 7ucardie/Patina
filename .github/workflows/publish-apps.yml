@@ -142,6 +142,19 @@ jobs:
               "https://crates.io/api/v1/crates/${dep%@*}/${dep#*@}")"
             [ "$code" = 200 ] || missing="$missing $dep"
           done
+          # A dry run published none of the apps, so new ones cannot be there yet. It is right as long as
+          # each has the release the real run takes it from.
+          if [ -n "$missing" ] && [ "$DRY_RUN" = true ]; then
+            for dep in $missing; do
+              app="${dep%@*}"
+              gh release view "v${dep#*@}" --repo "$GITHUB_REPOSITORY_OWNER/${app#patina-}" --json isDraft --jq .isDraft | grep -qx false || {
+                echo "::error::$dep is not on crates.io and has no release to publish it from."
+                exit 1
+              }
+            done
+            echo "::notice::Patina itself is not tried in this dry run: the real run publishes these first:$missing."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
           if [ -n "$missing" ]; then
             echo "::error::Not on crates.io yet:$missing. Release and publish those first, then run this again."
             exit 1
@@ -149,6 +162,8 @@ jobs:
           echo "ok=true" >> "$GITHUB_OUTPUT"
         env:
           TAG: ${{ steps.want.outputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          GH_TOKEN: ${{ github.token }}
       - if: steps.ready.outputs.ok == 'true'
         uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:

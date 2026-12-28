@@ -4,7 +4,7 @@ name: Liveness
 # It reports in the run's summary and never fails on a verdict: a verdict is not a vulnerability status.
 on:
   schedule:
-    - cron: "47 0 * * 1,3,5" # before the maintenance task, which reads the result
+    - cron: "17 13 * * 0,2,4" # the day before the maintenance task, which reads the result: GitHub starts it hours late
   workflow_dispatch:
 
 permissions:
