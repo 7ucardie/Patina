@@ -79,6 +79,15 @@ jobs:
         run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Cargo.toml asks for exactly the apps' fetched versions
         run: python3 scripts/app_versions.py --check
+      # Copied by hand into each app; a copy that differs is a fix that did not reach every app.
+      - name: The files the apps share are the same in all of them
+        run: |
+          same() { first="$1"; for f; do cmp "$first" "$f" || bad=1; done; }
+          bad=0
+          same src/module.rs apps/*/src/module.rs
+          same apps/*/src/suite.rs
+          same apps/redline/src/menu.rs apps/ignition/src/menu.rs apps/relay/src/menu.rs apps/spare/src/menu.rs
+          exit "$bad"
       - uses: ./.github/actions/bom
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
