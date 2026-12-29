@@ -21,11 +21,10 @@ shot() { # name section [folder]
   case "$name" in
     redline) # Safari in the inspector, with every process in the table again.
       /tmp/click 360 100; sleep 1; osascript -e 'tell application "System Events" to keystroke "Safari"'; sleep 3
-      screencapture -x "$out/redline-search.png"
       /tmp/click 330 171; sleep 2
-      /tmp/click 360 100; sleep 1; osascript -e 'tell application "System Events" to keystroke "a" using command down'; osascript -e 'tell application "System Events" to key code 51'
+      /tmp/click 360 100; sleep 1; osascript -e 'tell application "System Events"' -e 'repeat 6 times' -e 'key code 51' -e 'delay 0.1' -e 'end repeat' -e 'end tell'
       /tmp/click 819 144; sleep 6 ;;
-    scout) /tmp/click 700 156; sleep 2 ;;
+    rustdu) sleep 75 ;; # the home folder of a build machine is big
   esac
   /tmp/click 1000 1040 move; sleep 1
   screencapture -x "$out/$name.png"
