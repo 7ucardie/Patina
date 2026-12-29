@@ -188,6 +188,11 @@ table.t { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .sims { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
 .sims figure { margin: 0; } .sims img { display: block; width: 100%; height: auto; border-radius: 12px; }
 .sims figcaption { margin-top: 10px; color: var(--mute); font-size: 15px; }
+.shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; margin-top: 28px; }
+.shots figure { margin: 0; } .shots figure:first-child { grid-column: 1 / -1; }
+.shots img { display: block; width: 100%; height: auto; }
+.shots figcaption { margin-top: 10px; color: var(--mute); font-size: 15px; }
+@media (max-width: 700px) { .shots { grid-template-columns: minmax(0, 1fr); } }
 .flow { display: block; width: 100%; max-width: 760px; height: auto; border-radius: 12px; }
 .fine2 { color: var(--mute); font-size: 15px; margin: 16px 0 0; max-width: 760px; }
 
@@ -250,6 +255,7 @@ footer a { color: var(--mute); }
     <a class="brand" href="./"><img src="assets/patina.png" alt="">Patina</a>
     <div class="links">
       <a href="#apps">Apps</a>
+      <a href="#screens">Screenshots</a>
       <a href="#integrations">Integrations</a>
       <a href="#ai">AI mode</a>
       <a href="#protection">Protection</a>
@@ -517,7 +523,37 @@ footer a { color: var(--mute); }
   </div>
 </section>
 
-<section class="alt">
+<section class="alt" id="screens">
+  <div class="wrap">
+    <div class="eyebrow">Screenshots</div>
+    <h2>What it looks like</h2>
+    <div class="shots">
+      <figure>
+        <a href="screens/redline.png"><img src="screens/redline.png" width="1560" height="971" loading="lazy" alt="Redline in Patina: every process with its CPU, memory, disk and network, and Safari picked, with who started and signed it"></a>
+        <figcaption><b>Redline.</b> Every process, and for the one you pick what it is, who started it and who signed it.</figcaption>
+      </figure>
+      <figure>
+        <a href="screens/rustdu.png"><img src="screens/rustdu.png" width="1560" height="971" loading="lazy" alt="RustDU in Patina: the folders in a home folder, biggest first, with their share, items and last activity"></a>
+        <figcaption><b>RustDU.</b> Half a million files and folders, biggest first.</figcaption>
+      </figure>
+      <figure>
+        <a href="screens/relay.png"><img src="screens/relay.png" width="1560" height="971" loading="lazy" alt="Relay in Patina: the connections of each process, with the host at the other end"></a>
+        <figcaption><b>Relay.</b> Who each program is talking to.</figcaption>
+      </figure>
+      <figure>
+        <a href="screens/spare.png"><img src="screens/spare.png" width="1560" height="971" loading="lazy" alt="Spare in Patina: folders marked at risk or safe, with the reason"></a>
+        <figcaption><b>Spare.</b> What would be gone if the disk died now, and why.</figcaption>
+      </figure>
+      <figure>
+        <a href="screens/seatbelt.png"><img src="screens/seatbelt.png" width="1560" height="971" loading="lazy" alt="Seatbelt in Patina: the protection of this Mac, the ways in and the accounts, each with what it means"></a>
+        <figcaption><b>Seatbelt.</b> What is on and what is open, in a sentence each.</figcaption>
+      </figure>
+    </div>
+    <p class="fine2">Taken on a build machine at GitHub, not on anyone’s own Mac. That is why most of its protection is off: such a Mac lives for one job and is then thrown away. Click a picture to see it full size.</p>
+  </div>
+</section>
+
+<section>
   <div class="wrap flowgrid">
     <div>
       <div class="eyebrow">One window</div>
