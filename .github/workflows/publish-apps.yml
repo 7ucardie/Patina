@@ -72,7 +72,8 @@ jobs:
         name: The libraries a window needs on Linux (RustDU and Hangar build theirs there)
         run: sudo apt-get update -q && sudo apt-get install -y -q libgtk-3-dev libxkbcommon-dev libwayland-dev
       - if: steps.want.outputs.go == 'true'
-        name: cargo publish
+        id: pack
+        name: Build the package
         run: |
           set -euo pipefail
           name="$(sed -n 's/^name = "\(.*\)"/\1/p' Cargo.toml | head -1)"
@@ -86,18 +87,21 @@ jobs:
             echo "::error::$TAG holds version $version: not published."
             exit 1
           }
-          if [ "$DRY_RUN" = true ]; then
-            cargo publish --locked --dry-run
-          elif [ -z "${CARGO_REGISTRY_TOKEN:-}" ]; then
-            echo "::error::No CARGO_REGISTRY_TOKEN secret in this repository: nothing was published."
-            exit 1
-          else
-            cargo publish --locked
-          fi
+          # Builds what will be uploaded. That runs code of every dependency, so the token is not here.
+          cargo publish --locked --dry-run
+          echo "go=true" >> "$GITHUB_OUTPUT"
         env:
           CRATE: ${{ matrix.crate }}
           TAG: ${{ steps.want.outputs.tag }}
-          DRY_RUN: ${{ inputs.dry_run }}
+      - name: Upload
+        if: ${{ steps.pack.outputs.go == 'true' && !inputs.dry_run }}
+        run: |
+          [ -n "${CARGO_REGISTRY_TOKEN:-}" ] || {
+            echo "::error::No CARGO_REGISTRY_TOKEN secret in this repository: nothing was published."
+            exit 1
+          }
+          cargo publish --locked --no-verify
+        env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
 
   # Patina last: crates.io builds it from the apps' crates, so every app at the version Patina's latest
@@ -175,7 +179,8 @@ jobs:
         name: Fetch the apps at the release's pins
         run: sh scripts/fetch-apps.sh
       - if: steps.ready.outputs.ok == 'true'
-        name: cargo publish
+        id: pack
+        name: Build the package
         run: |
           set -euo pipefail
           # Build output committed by mistake, still in the tag v0.5.5: no part of the app, and 62 MB.
@@ -187,14 +192,16 @@ jobs:
             echo "::error::The crate is $size bytes; crates.io takes 10485760. See cargo package --list."
             exit 1
           fi
-          if [ "$DRY_RUN" = true ]; then
-            cargo publish --locked --dry-run
-          elif [ -z "${CARGO_REGISTRY_TOKEN:-}" ]; then
+          # Builds what will be uploaded. That runs code of every dependency, so the token is not here.
+          cargo publish --locked --dry-run
+          echo "go=true" >> "$GITHUB_OUTPUT"
+      - name: Upload
+        if: ${{ steps.pack.outputs.go == 'true' && !inputs.dry_run }}
+        run: |
+          [ -n "${CARGO_REGISTRY_TOKEN:-}" ] || {
             echo "::error::No CARGO_REGISTRY_TOKEN secret in this repository: nothing was published."
             exit 1
-          else
-            cargo publish --locked
-          fi
+          }
+          cargo publish --locked --no-verify
         env:
-          DRY_RUN: ${{ inputs.dry_run }}
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}

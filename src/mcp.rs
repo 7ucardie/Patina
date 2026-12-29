@@ -392,6 +392,9 @@ pub fn cli_args(tool: &str, args: &Value, share: &Share) -> Result<Vec<String>, 
                 .and_then(Value::as_i64)
                 .filter(|p| *p >= 0)
                 .ok_or("pid is required")?;
+            if !share.allows(Kind::NetworkAddresses) {
+                out.push("--no-addresses".into());
+            }
             out.push(pid.to_string());
         }
         "processes_using_folder" => out.extend(["-n".into(), "0".into(), path("folder")?]),
@@ -778,6 +781,16 @@ mod tests {
         );
         assert_eq!(a("process", json!({"pid": 42})).unwrap(), ["--json", "42"]);
         assert!(a("process", json!({"pid": -1})).is_err());
+        // The addresses have a switch of their own, also in a process's sockets.
+        assert_eq!(
+            cli_args(
+                "process",
+                &json!({"pid": 42}),
+                &share(true, &[Kind::Processes])
+            )
+            .unwrap(),
+            ["--json", "--no-addresses", "42"]
+        );
         assert_eq!(
             a("disk_usage", json!({"path": d, "logical": true})).unwrap(),
             ["--json", "-n", "20", "--logical", d.as_str()]

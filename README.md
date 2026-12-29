@@ -291,7 +291,7 @@ only from the catalog: it is never compiled into Patina, and AI mode never reach
 only serves reads. Any `owner/name` or github.com link can be installed by hand below the list.
 
 **Install** fetches the latest release for this Mac's processor (`<app>-<version>-darwin-<arm64|amd64>.tar.gz`)
-and its `SHA256SUMS`, and refuses when the checksum does not match or the file is not listed. It unpacks
+and its `SHA256SUMS`, and refuses when the checksum does not match or the file is not listed. An update signed by another developer than the app it replaces is refused too. It unpacks
 the app marked as a download (quarantine) and asks macOS whether it would run it (`spctl --assess`):
 
 | macOS says | What happens |
@@ -362,7 +362,7 @@ effect at once, and the AI tool is told its tool list changed.
 
 | Tool | Kind | From |
 | --- | --- | --- |
-| `processes`, `process`, `processes_using_folder` | `processes` | Redline: names, paths, rates, open files, sockets, threads; never command lines or environments |
+| `processes`, `process`, `processes_using_folder` | `processes` | Redline: names, paths, rates, open files, sockets, threads; never command lines or environments, and the addresses of sockets only with `network.addresses` too |
 | `disk_usage`, `largest_files`, `git_repositories`, `volumes` | `disk` | RustDU: sizes, items, git state; remotes without user names or passwords |
 | `ai_projects` | `projects` | Hangar's list as its last scan left it |
 | `startup_items` | `startup` | Ignition: what starts by itself, its state and signer; never program arguments or environment variables |
