@@ -484,6 +484,34 @@ fn unquarantine(app: &Path) -> Result<(), String> {
     .map(|_| ())
 }
 
+/// The team that signed an app, from `codesign -dv`; None when it is signed ad hoc or not at all.
+pub fn parse_team(text: &str) -> Option<String> {
+    text.lines()
+        .find_map(|l| l.trim().strip_prefix("TeamIdentifier="))
+        .filter(|team| *team != "not set")
+        .map(String::from)
+}
+
+fn team(app: &Path) -> Option<String> {
+    let out = run(
+        Command::new("/usr/bin/codesign").arg("-dv").arg(app),
+        "asking who signed the app",
+    )
+    .ok()?;
+    parse_team(&String::from_utf8_lossy(&out.stderr))
+}
+
+/// An update comes from whoever made the app: notarized only means that Apple knows some developer.
+/// One without a team is left to macOS's verdict, which asks the user.
+pub fn same_maker(old: Option<&str>, new: Option<&str>) -> Result<(), String> {
+    match (old, new) {
+        (Some(old), Some(new)) if old != new => Err(format!(
+            "this update is signed by another developer ({new}) than the app you have ({old}): not installed"
+        )),
+        _ => Ok(()),
+    }
+}
+
 /// A release downloaded, checked against its checksum and unpacked, waiting to be put in
 /// place.
 #[derive(Clone, Debug)]
@@ -608,10 +636,13 @@ pub fn work_dir(base: &Path, repo: &str) -> PathBuf {
 /// agreed to run an app macOS does not accept, so its quarantine is cleared.
 pub fn install(base: &Path, staged: Staged, allow: bool) -> Result<Installed, String> {
     let result = (|| {
+        if !staged.notarized() && !allow {
+            return Err("not allowed".to_string());
+        }
+        if let Some(old) = load(base, &staged.repo) {
+            same_maker(team(&old.app).as_deref(), team(&staged.app).as_deref())?;
+        }
         if !staged.notarized() {
-            if !allow {
-                return Err("not allowed".to_string());
-            }
             unquarantine(&staged.app)?;
         }
         let home = folder(base, &staged.repo);
@@ -732,6 +763,7 @@ pub fn install_patina(bundle: &Path, staged: Staged, allow: bool) -> Result<(), 
         if !staged.notarized() && !allow {
             return Err("not allowed".to_string());
         }
+        same_maker(team(bundle).as_deref(), team(&staged.app).as_deref())?;
         // Unlike a module, which Patina starts itself, Patina is started by `open`, and macOS
         // runs a quarantined app from a temporary copy: the new Patina would never forget the
         // one it replaced, nor update again. The checksum and macOS's verdict were checked.
@@ -773,6 +805,24 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn an_update_is_signed_by_the_same_developer() {
+        let said = "Executable=/A.app/Contents/MacOS/a\nIdentifier=a\nTeamIdentifier=ABCDE12345\nSealed Resources=none\n";
+        assert_eq!(parse_team(said).as_deref(), Some("ABCDE12345"));
+        assert_eq!(
+            parse_team("Signature=adhoc\nTeamIdentifier=not set\n"),
+            None
+        );
+        assert_eq!(parse_team("a: code object is not signed at all\n"), None);
+        assert!(same_maker(Some("A"), Some("A")).is_ok());
+        assert!(
+            same_maker(Some("A"), Some("B"))
+                .unwrap_err()
+                .contains("another developer")
+        );
+        assert!(same_maker(None, Some("B")).is_ok() && same_maker(Some("A"), None).is_ok());
     }
 
     #[test]

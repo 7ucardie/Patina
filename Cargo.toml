@@ -1,6 +1,6 @@
 [package]
 name = "patina-suite"
-version = "0.6.0"
+version = "0.6.1"
 edition = "2024"
 rust-version = "1.95"
 description = "The Patina suite for your Mac in one window: processes, disk usage, AI coding projects, startup items, backups, network connections, threat hunting, your other computers and what protects this one"
@@ -32,14 +32,14 @@ rfd = "0.18.0"
 serde_json = { version = "1", features = ["preserve_order"] }
 # The apps, fetched next to this crate by scripts/fetch-apps.sh. The version is the one fetched, exactly
 # (scripts/app_versions.py): what crates.io builds Patina with is what was tested here.
-hangar = { package = "patina-hangar", path = "apps/hangar", version = "=0.8.8" }
+hangar = { package = "patina-hangar", path = "apps/hangar", version = "=0.8.9" }
 ignition = { package = "patina-ignition", path = "apps/ignition", version = "=0.4.5" }
 relay = { package = "patina-relay", path = "apps/relay", version = "=0.4.7" }
 scout = { package = "patina-scout", path = "apps/scout", version = "=0.2.4" }
-lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.6" }
+lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.7" }
 seatbelt = { package = "patina-seatbelt", path = "apps/seatbelt", version = "=0.2.0" }
-spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.5" }
-redline = { package = "patina-redline", path = "apps/redline", version = "=0.5.3" }
+spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.6" }
+redline = { package = "patina-redline", path = "apps/redline", version = "=0.5.4" }
 rustdu = { package = "patina-rustdu", path = "apps/rustdu", version = "=0.5.5" }
 
 [profile.release]

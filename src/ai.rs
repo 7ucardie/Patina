@@ -27,7 +27,7 @@ pub fn label(kind: Kind) -> &'static str {
 pub fn shares(kind: Kind) -> &'static str {
     match kind {
         Kind::Processes => {
-            "Redline: names, paths, CPU, memory, open files, sockets. Never command lines or environments."
+            "Redline: names, paths, CPU, memory, open files, ports. Never command lines or environments; addresses only with the switch for those."
         }
         Kind::Disk => "RustDU: folder sizes, biggest files, git state. Remotes without passwords.",
         Kind::Projects => "Hangar: projects, agents, time spent, unpushed work.",
@@ -80,6 +80,8 @@ pub struct Ai {
     /// The sheet that asks what to share before AI mode goes on.
     sheet: Option<Sheet>,
     connect: Connect,
+    /// Why the last change was not saved, and so not made: `patina mcp` goes by the file.
+    failed: Option<String>,
 }
 
 /// What `ollama list` said, or why it could not be asked.
@@ -109,14 +111,26 @@ struct Sheet {
 impl Ai {
     /// Applies the start rule to the settings, so `patina mcp` serves nothing until asked again.
     pub fn new(settings: &mut Settings) -> Ai {
-        if off_at_start(settings.get("ai"), settings.get("ai.start_on")) {
-            settings.set("ai", "off");
-        }
+        let failed = if off_at_start(settings.get("ai"), settings.get("ai.start_on")) {
+            settings.try_set("ai", "off").err()
+        } else {
+            None
+        };
         Ai {
-            open: false,
+            // It should be off and is not: say so at once.
+            open: failed.is_some(),
             sheet: None,
             connect: Connect::default(),
+            failed,
         }
+    }
+
+    /// Whether all of these were saved; it stops at the first that was not.
+    fn save(&mut self, settings: &mut Settings, changes: &[(&str, &str)]) -> bool {
+        self.failed = changes
+            .iter()
+            .find_map(|(key, value)| settings.try_set(key, value).err());
+        self.failed.is_none()
     }
 
     pub fn on(settings: &Settings) -> bool {
@@ -151,6 +165,12 @@ impl Ai {
         ui.weak(
             "Experimental: an AI can be wrong about what it reads, so check what it concludes.",
         );
+        if let Some(why) = &self.failed {
+            ui.colored_label(
+                ui.visuals().error_fg_color,
+                format!("Not changed, because the settings could not be saved: {why}"),
+            );
+        }
         ui.add_space(6.0);
         if !Ai::on(settings) {
             ui.horizontal(|ui| {
@@ -173,7 +193,7 @@ impl Ai {
         ui.add_space(4.0);
         let mut kinds = current(settings);
         if kind_boxes(ui, &mut kinds) {
-            settings.set("ai.share", &share_text(&kinds));
+            self.save(settings, &[("ai.share", &share_text(&kinds))]);
         }
         ui.add_space(4.0);
         let mut start_on = settings.get("ai.start_on") == Some("true");
@@ -181,7 +201,8 @@ impl Ai {
             .checkbox(&mut start_on, "Start with AI mode on next time")
             .changed()
         {
-            settings.set("ai.start_on", if start_on { "true" } else { "false" });
+            let start_on = if start_on { "true" } else { "false" };
+            self.save(settings, &[("ai.start_on", start_on)]);
         }
         ui.add_space(6.0);
         warning(ui);
@@ -204,7 +225,7 @@ impl Ai {
         ));
         ui.separator();
         if ui.button("Turn Off").clicked() {
-            settings.set("ai", "off");
+            self.save(settings, &[("ai", "off")]);
         }
     }
 
@@ -241,9 +262,17 @@ impl Ai {
             });
         });
         if decided == Some(true) {
-            settings.set("ai.share", &share_text(&sheet.kinds));
-            settings.set("ai.start_on", if sheet.start_on { "true" } else { "false" });
-            settings.set("ai", "on");
+            let share = share_text(&sheet.kinds);
+            let start_on = if sheet.start_on { "true" } else { "false" };
+            // On comes last: never on with a choice that was not saved.
+            self.save(
+                settings,
+                &[
+                    ("ai.share", &share),
+                    ("ai.start_on", start_on),
+                    ("ai", "on"),
+                ],
+            );
             self.open = true;
         }
         if decided.is_some() {
