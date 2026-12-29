@@ -1,0 +1,56 @@
+name: Screenshots
+
+# New pictures for the README and the website (site/screens/), of the latest release. Start it by hand after a
+# release that changes what a section looks like; it ends with a branch, and a link to open the pull request.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    # Always GitHub's own Mac, never MAC_RUNNER: a clean one is the point.
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir /tmp/patina
+          gh release download -R "$GITHUB_REPOSITORY" -p 'patina-*-darwin-arm64.tar.gz' -O /tmp/patina.tar.gz
+          tar -xzf /tmp/patina.tar.gz -C /tmp/patina
+      - run: sh scripts/shots/shots.sh "$(find /tmp/patina -maxdepth 2 -name Patina.app)" /tmp/screens
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens
+          path: /tmp/screens
+          if-no-files-found: error
+
+  # Apart from the Mac, which runs the app: only this job may write.
+  branch:
+    needs: shots
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read # the pictures
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The pictures of the job above
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rm -f site/screens/*.png
+          gh run download "$GITHUB_RUN_ID" -n screens -D site/screens
+      - name: A branch with the new pictures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/screens
+          git commit -m "New screenshots of the latest release"
+          git push --force origin HEAD:refs/heads/new-screenshots
+          echo "Look at them and [open the pull request](https://github.com/$GITHUB_REPOSITORY/compare/new-screenshots?expand=1)." >> "$GITHUB_STEP_SUMMARY"

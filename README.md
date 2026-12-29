@@ -28,6 +28,11 @@ to, what stands out that you may not trust, how your other computers and cluster
 this Mac's own protection is on. Each is an app of its own; Patina puts them side by side and carries the folder
 you are looking at from one to the next. Rust and egui, for macOS.
 
+![Patina with Redline open: every process with its CPU, memory, disk and network, and Safari picked, with who started and signed it](site/screens/redline.png)
+
+RustDU, Relay, Spare and Seatbelt are on [the website](https://7ucardie.github.io/Patina/#screens). The pictures are
+of a build machine at GitHub, not of anyone's own Mac.
+
 ## Install
 
 Patina needs macOS 26 or newer, on Apple silicon or Intel. On an older macOS, stay on Patina 0.6.0 and do not
@@ -558,6 +563,7 @@ scripts/fetch-apps.sh   clones Redline, RustDU, Hangar, Ignition, Spare, Relay, 
 scripts/apps.lock       the commit of each app Patina is built and tested against
 scripts/update-apps.sh  moves the pins to the apps' newest commits
 scripts/app_versions.py sets each app's version in Cargo.toml to the one fetched (--check in CI)
+scripts/shots/          the pictures in site/screens/, made by the Screenshots workflow (start it by hand)
 scripts/iidy.py         asks isitdeadyet.dev whether the direct dependencies are maintained
 scripts/bom.py          the SBOM and CBOM of a build, CycloneDX; tested by scripts/test_bom.py
 .github/actions/bom     makes and checks them, for this repository's CI and the apps'
