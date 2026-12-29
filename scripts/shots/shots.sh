@@ -4,6 +4,7 @@ set -u
 app="$1/Patina.app/Contents/MacOS/patina"; out="$2"; mkdir -p "$out"
 sw_vers; system_profiler SPDisplaysDataType | grep -iE "resolution|UI Looks"
 swiftc -o /tmp/click "$(dirname "$0")/click.swift"
+swiftc -o /tmp/mode "$(dirname "$0")/mode.swift" && (/tmp/mode & sleep 3)
 mkdir -p ~/Projects; cd ~/Projects
 for r in Redline RustDU Hangar Scout Spare Relay; do git clone -q --depth 30 "https://github.com/7ucardie/$r"; done
 (cd RustDU && cargo build -q --no-default-features --bin rustdu-cli)
@@ -25,4 +26,4 @@ shot hangar hangar
 shot scout scout
 shot spare spare
 shot ignition ignition
-ls -la "$out"
+for f in "$out"/*.png; do echo "IMG $(basename "$f")"; base64 -i "$f" | fold -w 4000; echo "END"; done
