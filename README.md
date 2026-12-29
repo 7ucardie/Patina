@@ -536,7 +536,7 @@ On [crates.io](https://crates.io) the apps are `patina-redline`, `patina-rustdu`
 [7ucardie/Hangar](https://github.com/7ucardie/Hangar)); after trying their
 releases, one tap publishes them all: Patina's Actions › Publish apps › Run workflow publishes every app whose
 latest release is not on crates.io yet, from that release's tag (Dry run checks without uploading). It
-needs the `CARGO_REGISTRY_TOKEN` secret in Patina; each app's own Publish workflow still works for one app. The same run
+needs the `CARGO_REGISTRY_TOKEN` secret in Patina. The same run
 then publishes Patina itself as `patina-suite` (the name `patina` there is another project; the program
 stays `patina`), once every app at the version its latest release asks for is there: `cargo install
 patina-suite` on a Mac.
