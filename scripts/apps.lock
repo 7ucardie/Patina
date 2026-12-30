@@ -6,11 +6,11 @@
 #
 # name     repository                                  branch        commit
 redline    https://github.com/7ucardie/Redline.git     main          728b9abfd00923ca47fab4a156415322fa34250fc4f191b5e1588a4e7b358900
-rustdu     https://github.com/7ucardie/RustDU.git      main          15ac1bb70bb92db8d699f91efda2a0a6d9df7365
-hangar     https://github.com/7ucardie/hangar.git      main          f9a80303f3163eddf8aedfe637070cb964759220ea0df881fe3abacefe52da05
+rustdu     https://github.com/7ucardie/RustDU.git      main          9c61b92bfc8bfdc0beca282a9a4f093231066be1
+hangar     https://github.com/7ucardie/hangar.git      main          e279740a20362119c15b9b7eda87a3ce4d604ea1e339ee64688ea9a664186f00
 ignition   https://github.com/7ucardie/Ignition.git    main          05b008582d044afbef5102b89852df7f0beebe6418089ad400bcf280fc720175
-spare      https://github.com/7ucardie/Spare.git       main          0824c472a73546877aaa950f969de4a1dd3ad1049c91d29270250a7f811901ea
+spare      https://github.com/7ucardie/Spare.git       main          e76019ef48d7ece2e6a1fde504d67b5b2bfe3ea11b064299bf0eb13a7216dbe9
 relay      https://github.com/7ucardie/Relay.git       main          fea0be91b16076b7c621f6b858ea19342958c8676e1e423f382e6c27cf8fb803
 scout      https://github.com/7ucardie/Scout.git       main          8076443580daec8c9f8f9c15de450f244a85b3ebd827e80650abdc685ece10cb
 lookout    https://github.com/7ucardie/Lookout.git     main          43594c98f1b88921d2c9069edbf4370624178d838a626f861aff444879fb2587
-seatbelt   https://github.com/7ucardie/Seatbelt.git    main          b2f49fa9b05347b0151d0521481a495250cc312e
+seatbelt   https://github.com/7ucardie/Seatbelt.git    main          db5d61bd36621fa7129a524b407c542778a27546
