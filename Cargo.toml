@@ -37,7 +37,7 @@ ignition = { package = "patina-ignition", path = "apps/ignition", version = "=0.
 relay = { package = "patina-relay", path = "apps/relay", version = "=0.4.9" }
 scout = { package = "patina-scout", path = "apps/scout", version = "=0.2.7" }
 lookout = { package = "patina-lookout", path = "apps/lookout", version = "=0.2.8" }
-seatbelt = { package = "patina-seatbelt", path = "apps/seatbelt", version = "=0.2.1" }
+seatbelt = { package = "patina-seatbelt", path = "apps/seatbelt", version = "=0.2.2" }
 spare = { package = "patina-spare", path = "apps/spare", version = "=0.5.9" }
 redline = { package = "patina-redline", path = "apps/redline", version = "=0.5.6" }
 rustdu = { package = "patina-rustdu", path = "apps/rustdu", version = "=0.5.11" }
