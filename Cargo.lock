@@ -2618,7 +2618,7 @@ checksum = "73072a9470554c8e794778acece2312661218aaabb635600957d952cf01c716e"
 
 [[package]]
 name = "patina-hangar"
-version = "0.8.11"
+version = "0.8.12"
 dependencies = [
  "eframe",
  "rusqlite",
@@ -2632,7 +2632,7 @@ dependencies = [
 
 [[package]]
 name = "patina-ignition"
-version = "0.4.7"
+version = "0.4.8"
 dependencies = [
  "eframe",
  "egui",
@@ -2657,7 +2657,7 @@ dependencies = [
 
 [[package]]
 name = "patina-redline"
-version = "0.5.5"
+version = "0.5.6"
 dependencies = [
  "eframe",
  "egui",
@@ -2673,7 +2673,7 @@ dependencies = [
 
 [[package]]
 name = "patina-relay"
-version = "0.4.8"
+version = "0.4.9"
 dependencies = [
  "eframe",
  "egui",
@@ -2710,7 +2710,7 @@ dependencies = [
 
 [[package]]
 name = "patina-scout"
-version = "0.2.6"
+version = "0.2.7"
 dependencies = [
  "eframe",
  "egui_extras",
@@ -2730,7 +2730,7 @@ dependencies = [
 
 [[package]]
 name = "patina-spare"
-version = "0.5.8"
+version = "0.5.9"
 dependencies = [
  "eframe",
  "egui",
@@ -2745,7 +2745,7 @@ dependencies = [
 
 [[package]]
 name = "patina-suite"
-version = "0.6.5"
+version = "0.6.6"
 dependencies = [
  "eframe",
  "egui",
