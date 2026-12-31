@@ -50,6 +50,9 @@ shot() { # section, seconds to wait, folder
   wait "$pid" || true
 }
 shot redline 14
+# GitHub's image has something in Library dated 2036, which RustDU rightly shows as "in the future". The log names it.
+# Some folders there cannot be read; that is no reason to stop.
+find "$HOME/Library" -newermt "$(date -v+1H '+%Y-%m-%d %H:%M:%S')" -print -exec touch -h {} + 2>/dev/null || true
 shot rustdu 90 "$HOME" # half a million files
 shot relay 14
 shot spare 14
