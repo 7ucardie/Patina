@@ -238,7 +238,7 @@ pub fn tools() -> Vec<Tool> {
         Tool {
             name: "ai_projects",
             kind: Kind::Projects,
-            description: "The AI coding projects Hangar knows: path, agent, sessions, time spent, git state and work at risk (uncommitted, unpushed, no remote).",
+            description: "The AI coding projects Hangar knows: path, agent, sessions, time spent, git state and work at risk (uncommitted, unpushed, no remote), as Hangar's last scan left it: after a change, the user has Hangar Rescan first.",
             schema: || json!({"type": "object", "properties": {}}),
         },
     ]
@@ -323,7 +323,7 @@ fn instructions(share: &Share) -> String {
     }
     let kinds: Vec<&str> = share.kinds.iter().map(|k| k.key()).collect();
     format!(
-        "Read-only answers about this Mac from the Patina suite (Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout). The user shares: {}. The tools never change anything and never return command lines, program arguments, environments or passwords.",
+        "Read-only answers about this Mac from the Patina suite (Redline, RustDU, Hangar, Ignition, Spare, Relay, Scout). The user shares: {}. The tools never change anything and never return command lines, program arguments, environments or passwords. To act, the user does it in the apps: Contain pauses or ends a process, quarantines a file or blocks an address; Ignition turns off a launch agent; RustDU moves to the Trash. Each asks first.",
         if kinds.is_empty() {
             "nothing yet".into()
         } else {
