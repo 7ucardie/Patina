@@ -2625,7 +2625,7 @@ checksum = "73072a9470554c8e794778acece2312661218aaabb635600957d952cf01c716e"
 
 [[package]]
 name = "patina-hangar"
-version = "0.8.13"
+version = "0.8.14"
 dependencies = [
  "eframe",
  "rusqlite",
@@ -2695,7 +2695,7 @@ dependencies = [
 
 [[package]]
 name = "patina-rustdu"
-version = "0.5.12"
+version = "0.5.13"
 dependencies = [
  "eframe",
  "egui",
@@ -2737,7 +2737,7 @@ dependencies = [
 
 [[package]]
 name = "patina-spare"
-version = "0.5.10"
+version = "0.5.11"
 dependencies = [
  "eframe",
  "egui",
@@ -2752,7 +2752,7 @@ dependencies = [
 
 [[package]]
 name = "patina-suite"
-version = "0.6.7"
+version = "0.6.8"
 dependencies = [
  "eframe",
  "egui",
