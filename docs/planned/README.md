@@ -86,3 +86,16 @@ A bulletin about an exploit asks three questions, and only two are the suite's:
 One narrow part of the third is the suite's, because it knows what runs: `scout-cli --hashes` takes a list of
 hashes from a bulletin and says whether one of those files is running or starts by itself. No scan of the
 disk. The bulletins themselves come from others: CISA's KEV list and OSV, or a paid service.
+
+## Not an app: how it looks, for 1.1
+
+Nothing here changes before 1.0. After a look at other apps for the Mac, in this order:
+
+1. **The icon of an app** in front of its processes in Redline and Relay: recognized before it is read.
+2. **A first page**: one line per app with what it found ("13 folders have no copy", "the firewall is
+   off"), and a click to go there. It starts no app that was not opened before.
+3. **Color where it says something**, the same in every app: a dot for a state, a bar for a share, a small
+   line for the last minute. Always next to the word, as not everyone sees the difference.
+4. **RustDU**: a map of the folder next to the tree, for the one question where a picture is faster.
+
+Not a health score, and not a gauge for its own sake: a number nobody can explain is no fact.
