@@ -1,4 +1,4 @@
-# The website at https://7ucardie.github.io/Patina/: site/ plus the pictures in assets/, published as
+# The website at https://patinasuite.app/: site/ plus the pictures in assets/, published as
 # they are, without a build step. Settings › Pages › Source must be "GitHub Actions".
 name: Pages
 
