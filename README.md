@@ -30,7 +30,7 @@ you are looking at from one to the next. Rust and egui, for macOS.
 
 ![Patina with Redline open: every process with its CPU, memory, disk and network, and Safari picked, with who started and signed it](site/screens/redline.png)
 
-RustDU, Relay, Spare and Seatbelt are on [the website](https://7ucardie.github.io/Patina/#screens). The pictures are
+RustDU, Relay, Spare and Seatbelt are on [the website](https://patinasuite.app/#screens). The pictures are
 of a build machine at GitHub, not of anyone's own Mac.
 
 ## Install
@@ -570,7 +570,7 @@ scripts/bom.py          the SBOM and CBOM of a build, CycloneDX; tested by scrip
 apps/                   the apps, each a library with `App::embedded`; not in this repository
 assets/                 icons
 packaging/              macOS .app script
-site/                   the website at 7ucardie.github.io/Patina, published with the icons in assets/ by .github/workflows/pages.yml
+site/                   the website at patinasuite.app, published with the icons in assets/ by .github/workflows/pages.yml
 src/mcp.rs              `patina mcp`: the apps' command-line answers for an AI tool, gated by AI mode
 src/ai.rs               AI mode: the sheet that asks what to share, the window, and the start rule
 src/connect.rs          Connect: adds `patina mcp` to an AI tool's settings, after the user confirms
