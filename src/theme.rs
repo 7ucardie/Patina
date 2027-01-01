@@ -54,14 +54,48 @@ fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgb(ch(a.r(), b.r()), ch(a.g(), b.g()), ch(a.b(), b.b()))
 }
 
+/// How far two colors are apart, as WCAG counts it: 1 is the same, 21 is black on white.
+fn contrast(a: Color32, b: Color32) -> f32 {
+    let light = |c: Color32| {
+        let c = egui::Rgba::from(c);
+        0.2126 * c.r() + 0.7152 * c.g() + 0.0722 * c.b() + 0.05
+    };
+    let (a, b) = (light(a), light(b));
+    a.max(b) / a.min(b)
+}
+
+/// What WCAG asks for text of this size.
+const READABLE: f32 = 4.5;
+
+/// egui's own look, with text that can be read: its dark one has text at 4.8 and the quiet text, which
+/// the apps use for most of a table, at 2.6.
+fn stock_visuals(dark: bool) -> egui::Visuals {
+    let mut v = if dark {
+        egui::Visuals::dark()
+    } else {
+        egui::Visuals::light()
+    };
+    if dark {
+        v.widgets.noninteractive.fg_stroke.color = Color32::from_gray(190);
+    }
+    readable(&mut v);
+    v
+}
+
+/// Quiet text as quiet as it can be and still be read, also on the stripe of a table.
+fn readable(v: &mut egui::Visuals) {
+    let text = v.text_color();
+    let stripe = mix(v.panel_fill, text, 0.04);
+    v.weak_text_color = (12..20)
+        .map(|step| mix(stripe, text, step as f32 / 20.0))
+        .find(|weak| contrast(*weak, stripe) >= READABLE)
+        .or(Some(text));
+}
+
 impl Theme {
     /// The colors egui itself uses for its dark or light look.
     fn stock(name: &str, dark: bool) -> Theme {
-        let v = if dark {
-            egui::Visuals::dark()
-        } else {
-            egui::Visuals::light()
-        };
+        let v = stock_visuals(dark);
         Theme {
             name: name.to_string(),
             dark,
@@ -135,11 +169,7 @@ impl Theme {
     }
 
     fn visuals(&self) -> egui::Visuals {
-        let mut v = if self.dark {
-            egui::Visuals::dark()
-        } else {
-            egui::Visuals::light()
-        };
+        let mut v = stock_visuals(self.dark);
         let (bg, text) = (self.background, self.text);
         let border = self.border.unwrap_or(mix(bg, text, 0.16));
         v.panel_fill = bg;
@@ -169,6 +199,7 @@ impl Theme {
         w.inactive.bg_stroke.color = border;
         w.hovered.bg_stroke.color = mix(bg, text, 0.4);
         w.active.bg_stroke.color = self.accent;
+        readable(&mut v);
         v
     }
 }
@@ -308,9 +339,9 @@ impl Themes {
         if std::mem::replace(&mut self.applied, true) {
             return;
         }
-        // Back to egui's own colors first: a custom theme overwrites one of the two.
-        ctx.set_visuals_of(egui::Theme::Dark, egui::Visuals::dark());
-        ctx.set_visuals_of(egui::Theme::Light, egui::Visuals::light());
+        // Back to the stock colors first: a custom theme overwrites one of the two.
+        ctx.set_visuals_of(egui::Theme::Dark, stock_visuals(true));
+        ctx.set_visuals_of(egui::Theme::Light, stock_visuals(false));
         match self.selected.as_str() {
             SYSTEM => ctx.set_theme(egui::ThemePreference::System),
             LIGHT => ctx.set_theme(egui::ThemePreference::Light),
@@ -538,6 +569,28 @@ mod tests {
         assert_eq!(theme.background, egui::Visuals::dark().panel_fill);
         assert_eq!(theme.accent, Color32::from_rgb(0x4a, 0xea, 0xbc));
         assert_eq!(theme.border, None);
+    }
+
+    #[test]
+    fn text_can_be_read_in_every_theme_that_ships() {
+        let mut looks = vec![
+            (DARK.to_string(), stock_visuals(true)),
+            (LIGHT.to_string(), stock_visuals(false)),
+        ];
+        for (name, text) in BUNDLED {
+            looks.push((name.into(), Theme::parse(name, text).unwrap().visuals()));
+        }
+        for (name, v) in looks {
+            let stripe = mix(v.panel_fill, v.text_color(), 0.04);
+            for bg in [v.panel_fill, stripe] {
+                let (text, weak) = (
+                    contrast(v.text_color(), bg),
+                    contrast(v.weak_text_color(), bg),
+                );
+                assert!(weak >= READABLE, "{name}: quiet text at {weak}");
+                assert!(text > weak, "{name}: quiet text is as loud as the rest");
+            }
+        }
     }
 
     #[test]
