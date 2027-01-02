@@ -1,0 +1,35 @@
+name: An idea
+description: Something Patina or one of its apps could do.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Until 1.0.0 only repairs go in, so an idea waits. What is planned is in [docs/planned](https://github.com/7ucardie/Patina/blob/main/docs/planned/README.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What do you want to know or do, and what stops you now?
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - Patina itself (window, themes, updates, Apps)
+        - Redline
+        - RustDU
+        - Hangar
+        - Ignition
+        - Spare
+        - Relay
+        - Scout
+        - Lookout
+        - Seatbelt
+        - Contain
+        - Pitstop
+        - AI mode
+        - I do not know
+    validations:
+      required: true
