@@ -530,6 +530,11 @@ What will not break from 1.0.0 on, what may, and what has to be done first:
   blocking an address, live in [Contain](https://github.com/7ucardie/Contain), a separate and optional
   app: each action behind a dialog, in a journal with Undo, never started by AI.
 
+## Help
+
+Try it and say what is wrong, or send a repair: [CONTRIBUTING.md](CONTRIBUTING.md). A vulnerability goes through
+[SECURITY.md](SECURITY.md), not a public issue.
+
 ## Support
 
 Patina and its apps are free and MIT-licensed. If they save you time, you can
