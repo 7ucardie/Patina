@@ -70,7 +70,7 @@ As of 28 December 2026. Privacy weighs in: what shows more about a person waits 
 | --- | --- | --- |
 | **Must** | Patina 1.0.0: what is left is in [Stability](../STABILITY.md#before-100). Until then only repairs, no new section | People have to be able to rely on what is there before there is more of it |
 | **Should** | [Pitstop](https://github.com/7ucardie/Pitstop): the command line is in its repository, next are its Check, the links and a window. Seatbelt has its window and its place in Patina. [Privacy and the GDPR](../PRIVACY.md) | They carry the case for a Mac with no security product. The privacy page is what an organisation asks first |
-| **Could** | [Convoy](convoy.md). [Watch](watch.md): told when something new stands out. The hygiene views. DNS in Relay. Pitstop's inventory for a vulnerability manager, and its findings back | Useful, each on its own; none blocks another |
+| **Could** | [Convoy](convoy.md). [Watch](watch.md): told when something new stands out, and the news with what it means here. The hygiene views. DNS in Relay. Pitstop's inventory for a vulnerability manager, and its findings back | Useful, each on its own; none blocks another |
 | **Won't, for now** | [Gauge](gauge.md). A Windows version. A CVE database of Pitstop's own. Reading AgentsView's transcripts | Thin on Apple silicon; Sysinternals is there already; others keep that database, so Pitstop hands them its inventory instead; the step from what runs to what someone said |
 
 ## From a threat bulletin to the suite

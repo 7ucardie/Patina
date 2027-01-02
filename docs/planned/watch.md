@@ -1,8 +1,8 @@
 # Watch: tell me when something new stands out
 
-**Not an app: a switch in [Scout](https://github.com/7ucardie/Scout), for 1.1.** Scout says what stands out
-when you look. Two questions are left: did something new turn up while I was not looking, and what does the
-threat in the news mean for this Mac?
+**Not an app: a part of [Scout](https://github.com/7ucardie/Scout), for 1.1.** Scout says what stands out when
+you look. Two questions are left: did something new turn up while I was not looking, and what does the threat
+in the news mean for this Mac?
 
 ## 1. Let me know
 
@@ -43,9 +43,41 @@ at**. Looking one up to compare it would tell a DNS server about it, and can war
 The answer has three words, never one: **found**, **not found in what was looked at**, **not looked at**.
 "Not affected" is a promise nobody here can make.
 
-**Who reads the news is not the suite.** It fetches no feed: that would be a server it asks every day and a
-list somebody has to keep good. A person, a paid service or an AI tool reads the bulletin and writes the
-file; the Mac compares, and nothing about it leaves.
+## 3. The news, from a feed you choose
+
+Off until you turn it on. A list of feeds, each an https address of Atom or RSS: add, remove, turn off.
+
+- **The first one offered is [isitdeadyet.dev](https://isitdeadyet.dev)**: packages whose maintenance fades,
+  and supply-chain news. It is made by the maker of Patina, and the window says so next to its name. Any
+  other feed works the same, and none is favored in the order or the looks.
+- **Patina fetches, as it does its catalog**: over https, in src/external.rs, at most once an hour and only
+  while a feed is on. The request is the same for everyone: no id, no version, no name of anything on this
+  Mac. The host is shown before the first one.
+- **Scout shows**, next to its findings: date, headline, source, and what it means here. It stays without a
+  network of its own.
+- **A feed is text by strangers.** It is shown as plain text, a link opens in the browser only on a click,
+  there is a limit on its size, and nothing in it ever becomes a command, a path or a dialog of Contain.
+- **An address can be a key.** A personal feed has its secret in the address: it is kept in the Keychain,
+  never in the settings file, a log or AI mode.
+
+**What it means here** is the reason to have it in the suite and not in a feed reader:
+
+| The item names | Compared with | Today |
+| --- | --- | --- |
+| A package (npm, PyPI, crates.io, Go) | the lock files of your projects, in Hangar: "in 3 of your projects" | missing: Hangar reads no lock file |
+| A program and its versions | what is installed, in Pitstop | there, from a file |
+| Hashes, addresses | what runs and talks, in Scout | hashes there, addresses missing |
+| None of these | nothing: it is news, and says no more | |
+
+The comparing happens on this Mac, and which items matched goes nowhere. A name in a headline is no match:
+only a package with its ecosystem, or a program with versions, is compared. The rest is **not looked at**.
+
+What a feed has to say for that, as categories or fields of an item: the ecosystem and the package, the
+versions, CVE ids, and whether a person checked it or it is a lead. As of 2 January 2027 the Atom feed of
+isitdeadyet.dev has the package and its ecosystem in the title and the link, and only verdicts about
+maintenance; its news has a feed for people with an account.
+
+**In this order:** Hangar's lock files first, since that is useful without any feed; then one feed; then more.
 
 ## Open
 
@@ -53,3 +85,4 @@ file; the Mac compares, and nothing about it leaves.
    whom they talked to would answer "was it ever here". It is also a diary of a person: only if asked for,
    with an end date, and weighed in [Privacy](../PRIVACY.md) first.
 2. Whether a list may stay in place, so that Let me know compares with it at every look.
+3. Whether Scout on its own, outside Patina, gets the news too. It has no network today, and that is a promise.
