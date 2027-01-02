@@ -38,7 +38,7 @@ body:
     id: version
     attributes:
       label: Version of Patina
-      description: Click Apps, at the bottom left; the version is next to Patina.
+      description: In the Finder, pick Patina in Applications and press ⌘I.
   - type: input
     id: mac
     attributes:
