@@ -1,41 +1,16 @@
 #!/bin/sh
-# Screenshots of Patina on a clean Mac at GitHub, so nothing of anyone's own Mac is in them.
-set -u
-app="$1/Patina.app/Contents/MacOS/patina"; out="$2"; mkdir -p "$out"
-sw_vers; system_profiler SPDisplaysDataType | grep -iE "resolution|UI Looks"
-swiftc -o /tmp/click "$(dirname "$0")/click.swift"
-swiftc -o /tmp/mode "$(dirname "$0")/mode.swift" && (/tmp/mode & sleep 3)
-mkdir -p ~/Projects; cd ~/Projects
-for r in Redline RustDU Hangar Scout Spare Relay; do git clone -q --depth 30 "https://github.com/7ucardie/$r"; done
-(cd RustDU && cargo build -q --no-default-features --bin rustdu-cli)
-defaults write com.apple.dock autohide -bool true; killall Dock
+set -eu
+patina="$1/Contents/MacOS/patina"; out="$2"; mac=/tmp/shots-mac; mkdir -p "$out"
+swiftc -o "$mac" "$(dirname "$0")/mac.swift"; "$mac" screen & sleep 4
 osascript -e 'tell application "System Events" to tell appearance preferences to set dark mode to true'
-open -a Safari https://example.com; sleep 6
-shot() { # name section [folder]
-  name="$1"; shift
-  "$app" "$@" >"/tmp/$name.log" 2>&1 & pid=$!
-  sleep 14
-  osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $pid) to true"
-  osascript -e "tell application \"System Events\" to tell (first process whose unix id is $pid) to get {position, size, name} of window 1"
-  sleep 2
-  case "$name" in
-    redline) # Safari in the inspector, with every process in the table again.
-      /tmp/click 360 100; sleep 1; osascript -e 'tell application "System Events" to keystroke "Safari"'; sleep 3
-      /tmp/click 330 171; sleep 2
-      /tmp/click 360 100; sleep 1; osascript -e 'tell application "System Events"' -e 'repeat 6 times' -e 'key code 51' -e 'delay 0.1' -e 'end repeat' -e 'end tell'
-      /tmp/click 819 144; sleep 6 ;;
-    rustdu) sleep 75 ;; # the home folder of a build machine is big
-  esac
-  /tmp/click 1000 1040 move; sleep 1
-  screencapture -x "$out/$name.png"
-  kill $pid; wait $pid 2>/dev/null; tail -3 "/tmp/$name.log"
-}
-shot redline redline
-shot rustdu rustdu ~
-shot hangar hangar
-shot scout scout
-shot spare spare
-shot ignition ignition
-shot relay relay
-shot seatbelt seatbelt
+python3 "$(dirname "$0")/demo.py"
+"$patina" hangar & pid=$!
+sleep 25
+osascript -e "tell application \"System Events\" to set frontmost of (first process whose unix id is $pid) to true"
+osascript -e "tell application \"System Events\" to tell (first process whose unix id is $pid) to set position of window 1 to {180, 51}"
+"$mac" move 1000 1060; sleep 2
+screencapture -x -o -l "$("$mac" window "$pid")" "$out/hangar.png"
+"$mac" click 400 180; sleep 3; "$mac" move 1000 1060; sleep 1
+screencapture -x -o -l "$("$mac" window "$pid")" "$out/hangar-open.png"
+kill "$pid"
 for f in "$out"/*.png; do echo "IMG $(basename "$f")"; base64 -i "$f" | fold -w 4000; echo "END"; done
