@@ -1,0 +1,51 @@
+name: Something is wrong, confusing or slow
+description: Also when you are not sure it is a bug.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is public. Leave out names, folders, servers and addresses, in the text and in screenshots.
+        For a security problem, use **Report a vulnerability** on the Security tab instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      placeholder: I opened Relay and clicked Pause. The list kept moving.
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where?
+      options:
+        - Patina itself (window, themes, updates, Apps)
+        - Redline
+        - RustDU
+        - Hangar
+        - Ignition
+        - Spare
+        - Relay
+        - Scout
+        - Lookout
+        - Seatbelt
+        - Contain
+        - Pitstop
+        - AI mode
+        - I do not know
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Patina
+      description: Click Apps, at the bottom left; the version is next to Patina.
+  - type: input
+    id: mac
+    attributes:
+      label: Your Mac
+      placeholder: macOS 26.2, Apple silicon
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A screenshot, or how to make it happen again.
