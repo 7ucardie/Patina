@@ -518,6 +518,10 @@ employee's machine has to assess first: [docs/PRIVACY.md](docs/PRIVACY.md).
 What will not break from 1.0.0 on, what may, and what has to be done first:
 [docs/STABILITY.md](docs/STABILITY.md).
 
+## Roadmap
+
+What comes next, in which order, and what is not planned: [ROADMAP.md](ROADMAP.md).
+
 ## Not now, on purpose
 
 - **No central management node** that collects from many machines: it would need agents that always run,
