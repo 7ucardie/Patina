@@ -1,0 +1,28 @@
+name: Label
+
+# An issue from the form gets the label of its app. The form itself adds bug or enhancement.
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  app:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          BODY: ${{ github.event.issue.body }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: |
+          label=$(python3 scripts/issue_label.py)
+          [ -n "$label" ] || exit 0
+          gh label create "$label" -R "$GITHUB_REPOSITORY" --color 2A7A73 2>/dev/null || true
+          gh issue edit "$ISSUE" -R "$GITHUB_REPOSITORY" --add-label "$label"

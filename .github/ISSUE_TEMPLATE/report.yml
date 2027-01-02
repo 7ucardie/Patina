@@ -1,5 +1,6 @@
 name: Something is wrong, confusing or slow
 description: Also when you are not sure it is a bug.
+labels: [bug]
 body:
   - type: markdown
     attributes:
